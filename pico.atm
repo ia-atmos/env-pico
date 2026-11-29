@@ -170,6 +170,12 @@
 ;;      :mouse.button.dn [...]
 ;;      :mouse.button.up [...]
 ;;      :window.resize [w=, h=]
+;;
+;; The position of a mouse event is in pixels of the WINDOW, not of the world
+;; (they differ when the world is smaller, 100x100 in a 500x500 window by
+;; default): test it in the frame of the window,
+;; `pico.vs.pos.rect(pico.layer.window, e, nil, rect)`, or read the mouse in
+;; the world, `pico.get.mouse('!')`.
 ;;      :frame [n=, us=]        for the logic of the frame: its number, from
 ;;                              1, and the time since the previous frame, in
 ;;                              microseconds (0 if no time passed); unlike

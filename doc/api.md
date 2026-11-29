@@ -73,7 +73,11 @@ In alphabetical order:
       with the operator `??`, as in `e ?? :key.dn` or `e ?? :mouse`
     - `key` is the name of the key, such as `'A'`, `'Escape'`, `'Up'`, or
       `'Left'`
-    - the mouse position of an event is in pixels of the window
+    - the mouse position of an event is in pixels of the window, not of the
+      world (they differ when the world is smaller, 100x100 in a 500x500
+      window by default): test it in the frame of the window,
+      `pico.vs.pos.rect(pico.layer.window, e, nil, rect)`, or read the mouse
+      in the world with `pico.get.mouse('!')`
 - **Flip**: `:none` | `:horizontal` | `:vertical` | `:both`
 - **Font**: a native value, as loaded by `pico.font.load`
 - **Layer**: a native value, as created by the `pico.layer.*` constructors
