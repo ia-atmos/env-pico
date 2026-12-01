@@ -365,7 +365,7 @@ task Cloud (dps_, G) {
     } with {
         ;; spawn drops at current frequency
         loop {
-            await (freq_cur * 1ms)
+            await (math.floor(freq_cur * 1ms))   ;; time is a whole number of units
             spawn @(G.drops) Drop(phy, G)
         }
     } with {
