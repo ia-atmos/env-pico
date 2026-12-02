@@ -1,5 +1,5 @@
 ;; A program opens pico itself, with no `include` of the binding.
-include "../pico.atm"       ;; harmless: a file is only included once
+include "../env.atm"        ;; harmless: a file is only included once
 
 func fails (msg, f) {
     val ok, err = catch true { f() }

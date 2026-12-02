@@ -1,4 +1,4 @@
-;; Runs with `atmos-pico -t` and no display (see run.sh): under `-t`, pico
+;; Runs with `-t` and no display (see run.sh): under `-t`, pico
 ;; is headless by itself, so that `test` blocks run anywhere.
 
 var n = 0

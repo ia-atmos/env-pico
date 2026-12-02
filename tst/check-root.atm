@@ -17,7 +17,7 @@ func exists (path) {
     }
     !!f
 }
-assert(exists(root ++ "/pico.atm"), "PICO_ROOT is not the root")
+assert(exists(root ++ "/env.atm"), "PICO_ROOT is not the root")
 assert(exists(root ++ "/c/tst/asr/init-01.png"))
 
 ;; from a directory where the relative paths lead nowhere

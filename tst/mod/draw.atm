@@ -1,0 +1,9 @@
+;; A module (taken by `import` in ../import.atm): a C unit of its own, which
+;; sees only the `:prelude.h` of the environment. Its native code calls the C
+;; door of pico directly, and its Atmos code calls the table `pico`.
+func mod_square (x, y) {
+    `pico_output_draw_rect((Pico_Rel_Rect){ '!', {$x.u.i, $y.u.i, 10, 10}, PICO_ANCHOR_NW });`
+}
+func mod_dot (x, y) {
+    pico.output.draw.pixel(['!', x=x, y=y])
+}

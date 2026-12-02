@@ -1,0 +1,11 @@
+;; A program that imports a module whose native code draws with the C of pico
+;; (see mod/draw.atm): the module is compiled apart, with only the
+;; `:prelude.h` of the environment.
+import "mod/draw.atm"
+
+pico.open [ title="Import" ]
+pico.set.pencil [ color=:red ]
+mod_square(20, 20)                  ;; native, in the module
+mod_dot(70, 70)                     ;; Atmos, in the module
+pico.check("import-01")
+pico.close()
