@@ -32,7 +32,7 @@ print("real", real.tag, shape(real), shape(real.anchor))
 assert(real@0=='!' && real.x==30.5 && real.y==40.5)
 
 ;; a scripted event: the tag, the position in the window, the left button
-func check (e, tag, x, y, left) {
+func check (e, tag, px, py, left) {
     print(e.tag, e@0, e.x, e.y, e.anchor.x, e.anchor.y, e.left, e.right, e.middle)
     assert(e.tag == tag)
     assert(e ?? :mouse)
@@ -40,18 +40,18 @@ func check (e, tag, x, y, left) {
     assert(shape(e.anchor) == shape(real.anchor), "shape of anchor")
     ;; pixels of the window, anchor :C
     assert(e@0 == '!')
-    assert(e.x==x+0.5 && e.y==y+0.5)
+    assert(e.x==px+0.5 && e.y==py+0.5)
     assert(e.anchor.x==0.5 && e.anchor.y==0.5)
     assert(e.left==left && e.right==false && e.middle==false)
     ;; `pico.get.mouse` agrees with the event, in any layer and mode
     val m1 = pico.get.mouse(window, '!')
     assert(m1.x==e.x && m1.y==e.y && m1.left==left)
     val m2 = pico.get.mouse(window, ['!', anchor=:NW])
-    assert(m2.x==x && m2.y==y && m2.left==left)
+    assert(m2.x==px && m2.y==py && m2.left==left)
     val m3 = pico.get.mouse(['%', anchor=:NW])     ;; world
-    assert(pico.equal(m3.x,x/500) && pico.equal(m3.y,y/500) && m3.left==left)
+    assert(pico.equal(m3.x,px/500) && pico.equal(m3.y,py/500) && m3.left==left)
     val m4 = pico.get.mouse(['!', anchor=:NW])     ;; world: 100x100
-    assert(pico.equal(m4.x,x/5) && pico.equal(m4.y,y/5))
+    assert(pico.equal(m4.x,px/5) && pico.equal(m4.y,py/5))
 }
 
 var frames = 0      ;; number of :draw

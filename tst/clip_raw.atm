@@ -4,8 +4,8 @@ pico.set.app [ title="Clip" ]
 do {
     print("rect at 30%")
     pico.output.clear()
-    val r1 = ['!', x=30-25, y=30-25, w=50, h=50, anchor=:NW]
-    pico.output.draw.rect(r1)
+    val r0 = ['!', x=30-25, y=30-25, w=50, h=50, anchor=:NW]
+    pico.output.draw.rect(r0)
     pico.check("clip-01")
 }
 

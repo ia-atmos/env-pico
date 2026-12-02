@@ -100,8 +100,8 @@ do {
     val dim = ['!', w=log.w*2, h=log.h*2]
     pico.set.scene [ dim=dim ]
     pico.output.clear()
-    val r = ['!', x=log.w-25, y=log.h-25, w=50, h=50, anchor=:NW]
-    pico.output.draw.rect(r)
+    val r2 = ['!', x=log.w-25, y=log.h-25, w=50, h=50, anchor=:NW]
+    pico.output.draw.rect(r2)
     pico.check("size_raw-08")
 }
 
@@ -110,8 +110,8 @@ do {
     val dim = ['!', w=log.w/2, h=log.h/2]
     pico.set.scene [ dim=dim ]
     pico.output.clear()
-    val r = ['!', x=log.w/4-25, y=log.w/4-25, w=50, h=50, anchor=:NW]
-    pico.output.draw.rect(r)
+    val r2 = ['!', x=log.w/4-25, y=log.w/4-25, w=50, h=50, anchor=:NW]
+    pico.output.draw.rect(r2)
     pico.check("size_raw-09")
 }
 

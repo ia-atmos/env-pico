@@ -18,9 +18,9 @@ do {
     assert(pico.vs.pos.rect(p, r))
 
     print('', 2)
-    val r = ['!', x=25, y=25, w=50, h=50, anchor=:NW]
-    val p = ['!', x=10, y=10, anchor=:NW]
-    assert(!   pico.vs.pos.rect(p, r))
+    val r_2 = ['!', x=25, y=25, w=50, h=50, anchor=:NW]
+    val p_2 = ['!', x=10, y=10, anchor=:NW]
+    assert(!   pico.vs.pos.rect(p_2, r_2))
 }
 
 print("pico.vs.rect.rect (cur vs cur, 2-arg)")
@@ -31,9 +31,9 @@ do {
     assert(pico.vs.rect.rect(r1, r2))
 
     print('', 2)
-    val r1 = ['!', x=10, y=10, w=30, h=30, anchor=:NW]
-    val r2 = ['!', x=50, y=50, w=30, h=30, anchor=:NW]
-    assert(!   pico.vs.rect.rect(r1, r2))
+    val r1_2 = ['!', x=10, y=10, w=30, h=30, anchor=:NW]
+    val r2_2 = ['!', x=50, y=50, w=30, h=30, anchor=:NW]
+    assert(!   pico.vs.rect.rect(r1_2, r2_2))
 }
 
 print("pico.vs.pos.pos (cur vs cur, 2-arg)")
@@ -44,9 +44,9 @@ do {
     assert(pico.vs.pos.pos(p1, p2))
 
     print('', 2)
-    val p1 = ['!', x=50, y=50, anchor=:NW]
-    val p2 = ['!', x=51, y=50, anchor=:NW]
-    assert(!   pico.vs.pos.pos(p1, p2))
+    val p1_2 = ['!', x=50, y=50, anchor=:NW]
+    val p2_2 = ['!', x=51, y=50, anchor=:NW]
+    assert(!   pico.vs.pos.pos(p1_2, p2_2))
 }
 
 print("child layer projection (4-arg)")
@@ -60,13 +60,13 @@ do {
     assert(pico.vs.pos.rect(sub_vs, p1, nil, r2))
 
     print('', 'pos in cur vs sub bounds (r2=nil)')
-    val p1 = ['%', x=0.5, y=0.5, anchor=:NW]
-    assert(pico.vs.pos.rect(nil, p1, sub_vs, nil))
+    val p1_2 = ['%', x=0.5, y=0.5, anchor=:NW]
+    assert(pico.vs.pos.rect(nil, p1_2, sub_vs, nil))
 
     print('', 'pos_pos across layers')
-    val p1 = ['!', x=10, y=20, anchor=:NW]
-    val p2 = ['!', x=20, y=40, anchor=:NW]
-    assert(pico.vs.pos.pos(sub_vs, p1, nil, p2))
+    val p1_3 = ['!', x=10, y=20, anchor=:NW]
+    val p2_3 = ['!', x=20, y=40, anchor=:NW]
+    assert(pico.vs.pos.pos(sub_vs, p1_3, nil, p2_3))
 }
 
 print("rect_rect bounds (2-string)")

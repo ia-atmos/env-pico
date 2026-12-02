@@ -38,7 +38,7 @@ do {
 }
 
 do {
-    val pixmap = [
+    val pixmap2 = [
         [
             :black,
             0xFFFF00,
@@ -56,7 +56,7 @@ do {
     pico.set.effect [ color=:white ]
     pico.output.clear()
     val r = ['%', x=1, y=1, anchor=:SE]
-    pin buf2 = pico.layer.pixmap [ pixels=pixmap ]
+    pin buf2 = pico.layer.pixmap [ pixels=pixmap2 ]
     pico.output.draw.layer(buf2, r)
     pico.check("pixmap-02")
 }

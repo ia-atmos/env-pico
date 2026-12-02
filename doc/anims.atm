@@ -42,8 +42,8 @@ val paths = [
 ;; `fstep` cycles the animation frame independently from position advancement.
 
 val steps = 40
-func walk (side, t, ft) {
-    val step  = t  // 50                    ;; 20 FPS -> 50 ms/frame
+func walk (side, tm, ft) {
+    val step  = tm // 50                    ;; 20 FPS -> 50 ms/frame
     val fstep = ft // 50
     val path = paths@side
     val leg = path@((step // steps) % #path)

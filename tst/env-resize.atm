@@ -9,9 +9,9 @@ val window = pico.layer.window
 
 func wdim () {
     pico.set.layer(window)
-    val d = pico.get.scene().dim
+    val dim = pico.get.scene().dim
     pico.set.layer(pico.layer.world)
-    d
+    dim
 }
 
 var frame = 0
@@ -23,8 +23,8 @@ par :any {
 } with {
     loop e on :window.resize {
         ;; the window layer already follows the new size
-        val d = wdim()
-        assert(d.w==e.w && d.h==e.h)
+        val wd = wdim()
+        assert(wd.w==e.w && wd.h==e.h)
         set got@+ = [frame, e.w, e.h]
     }
 } with {

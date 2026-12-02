@@ -79,9 +79,9 @@ do {
 
     ;; `false` does not select the built-in font: a wrong type as any other
     val func bad (v) {
-        val ok, err = catch true { pico.set.pencil [ text=[font=v] ] }
-        assert(!ok, "expected error")
-        assert(string.find(err, "invalid font : expected font, path, or true"), err)
+        val ok2, err2 = catch true { pico.set.pencil [ text=[font=v] ] }
+        assert(!ok2, "expected error")
+        assert(string.find(err2, "invalid font : expected font, path, or true"), err2)
         print(err)
     }
     pico.set.pencil [ text=[font=FONT] ]
