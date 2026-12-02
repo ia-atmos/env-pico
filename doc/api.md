@@ -833,7 +833,7 @@ order:
 
 ## Tests
 
-With the flag `-t` (`atmos --env=<root>/ -t prog.atm`), which enables the `test`
+With the flag `--test` (`atmos --env=<root>/ --test prog.atm`), which enables the `test`
 blocks of a program, pico runs headless by itself: no window on the screen,
 no sound, and the software renderer, so that the tests run with no display.
 The field `pico.test` is `true` in this mode, and `nil` otherwise:
@@ -842,7 +842,7 @@ The field `pico.test` is `true` in this mode, and `nil` otherwise:
 pico.open()
 pico.output.draw.rect ['!', x=50, y=50, w=10, h=10]
 test {
-    pico.check("rect-01")       ;; only with -t
+    pico.check("rect-01")       ;; only with --test
 }
 ```
 

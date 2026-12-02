@@ -8,7 +8,7 @@
 # (`atmos --env=<root>/`, which also compiles the C of c/src, once, into
 # tst/build/). ATMOS is a checkout of
 # https://github.com/ia-atmos/lang, already built (default: ../lang, next to
-# the root). Needs xvfb-run. Set ATMOS_ASAN=1 to run under the address
+# the root). Needs xvfb-run. Set PICO_ASAN=1 to run under the address
 # sanitizer.
 
 cd "$(dirname "$(realpath "$0")")" || exit 1
@@ -24,8 +24,12 @@ ATM="$(realpath "$ATMOS")/atmos --env=$ROOT/"
 # the root of the repository, for `pico.check` (c/tst/out, c/tst/asr)
 export PICO_ROOT="$ROOT"
 
-# ATMOS_ASAN=1: ignores the leaks of the libraries under SDL
-if [ -n "$ATMOS_ASAN" ] && [ -z "$LSAN_OPTIONS" ]; then
+# PICO_ASAN=1: builds with --debug=asan, and ignores the leaks of the
+# libraries under SDL
+if [ -n "$PICO_ASAN" ]; then
+    ATM="$ATM --debug=asan"
+fi
+if [ -n "$PICO_ASAN" ] && [ -z "$LSAN_OPTIONS" ]; then
     export LSAN_OPTIONS="suppressions=$PWD/lsan.supp:print_suppressions=0"
 fi
 
@@ -36,9 +40,9 @@ fi
 mkdir -p ../c/tst/out
 fail=0
 for t in "$@"; do
-    # t-*.atm: under `-t`, pico is headless by itself (no display, no xvfb)
+    # t-*.atm: under `--test`, pico is headless by itself (no display, no xvfb)
     case "$t" in
-        t-*) run="env -u DISPLAY PICO_CHECK_INT= PICO_CHECK_ASR=1 $ATM -t" ;;
+        t-*) run="env -u DISPLAY PICO_CHECK_INT= PICO_CHECK_ASR=1 $ATM --test" ;;
         *)   run="env PICO_TESTS=1 PICO_CHECK_INT= PICO_CHECK_ASR=1 SDL_AUDIODRIVER=dummy xvfb-run -a $ATM" ;;
     esac
     if $run "$t.atm" > "../c/tst/out/$t.log" 2>&1
