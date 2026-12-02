@@ -6,7 +6,7 @@ pico.set.dim ['!', w=640, h=480]
 
 math.randomseed(os.time())
 
-include "battle.atm" ;; actual battle gameplay
+val game = import "battle.atm" ;; actual battle gameplay
 
 spawn {    ;; BACKGROUND
     ;;;
@@ -69,7 +69,7 @@ loop {
     pico.output.sound "snds/start.wav"
 
     ;; spawns the actual battle
-    pin battle = spawn Battle()
+    pin battle = spawn game.Battle()
 
     ;; Pause with 'P':
     ;;  * awaits 'P' to mute battle

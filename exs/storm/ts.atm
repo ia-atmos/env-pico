@@ -774,3 +774,6 @@ task Collisions (G) {
         }
     }
 }
+
+;; the tasks that main.atm spawns
+[Car=Car, Clouds=Clouds, Collisions=Collisions, Light=Light]

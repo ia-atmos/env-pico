@@ -190,3 +190,6 @@ task Ship (V, shots) {
 
     pub.tag
 }
+
+;; the tasks that battle.atm spawns
+[Meteor=Meteor, Shot=Shot, Ship=Ship]

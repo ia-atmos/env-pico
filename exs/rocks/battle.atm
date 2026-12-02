@@ -1,4 +1,4 @@
-include "ts.atm" ;; task prototypes for Ship, Shot, Meteor
+val ts = import "ts.atm" ;; task prototypes for Ship, Shot, Meteor
 
 ;; Left/Right ship constant parameters
 
@@ -48,8 +48,8 @@ task Battle () {
 
     ;; holds l/r ships
     pin ships = tasks(2)
-    spawn @ships Ship(V.l, shots_l)
-    spawn @ships Ship(V.r, shots_r)
+    spawn @ships ts.Ship(V.l, shots_l)
+    spawn @ships ts.Ship(V.r, shots_r)
 
     ;; `s` becomes the tag of a collided ship within ships
 
@@ -64,7 +64,7 @@ task Battle () {
             loop {
                 val dt = math.random(1000, 5000)
                 await (dt * 1ms)
-                spawn @meteors Meteor()
+                spawn @meteors ts.Meteor()
             }
         } with {
             loop on :clock { ;; COLLISIONS
@@ -116,3 +116,6 @@ task Battle () {
         :R => :L
     }
 }
+
+;; the task that main.atm spawns
+[Battle=Battle]
