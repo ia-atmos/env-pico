@@ -2,7 +2,7 @@
 ;; Two pixels on a 10x10 screen: one follows the mouse, the other responds to
 ;; the arrow keys (guide.md, section 8.2).
 ;;
-;;      atmos-pico rects.atm
+;;      atmos rects                 ;; reads rects.cfg
 
 pico.open [ title="2x Rects" ]
 

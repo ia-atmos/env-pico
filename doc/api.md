@@ -1,18 +1,19 @@
-# API: atmos-pico
+# API: pico for Atmos
 
-The binding is the file [`pico.atm`](../pico.atm).
-A program runs with `atmos-pico`, the [Atmos](https://github.com/ia-atmos/lang)
-compiler dedicated to pico, built with `make` at the root of the repository
-(see the [README](../README.md)):
+The binding is the file [`env.atm`](../env.atm), the environment of the root
+of the repository. A program runs with the [Atmos](https://github.com/ia-atmos/lang)
+compiler and that directory as its environment (see the [README](../README.md)):
 
 ```
-$ atmos-pico file.atm
+$ atmos --env=/path/to/env-pico/ file.atm
 ```
 
-- The program does not include the binding: `atmos-pico` compiles it after
-  `pico.atm`, such that the table `pico` is available from its first line.
-  (An `include` of `pico.atm` in the program is harmless: a file is only
-  included once.)
+- The program does not include the binding: `--env` compiles it after
+  `env.atm`, such that the table `pico` is available from its first line, and
+  builds what `env.cfg` lists (the SDL2 packages, and the C of `c/src`,
+  compiled once and kept in the directory `build`).
+- A program may have a `.cfg` beside it, `game.cfg` with
+  `[ env=["/path/to/env-pico/"] ]`, and then runs with `atmos game`.
 - The program opens pico itself, with `pico.open`, before any other
   operation:
 
@@ -23,8 +24,6 @@ $ atmos-pico file.atm
 
 - The relative paths that a program uses at run time (images, sounds) are
   relative to the current directory: run a program from its own directory.
-- The plain compiler also works, if the program includes `pico.atm` itself
-  and the flags of the `Makefile` go in `ATMOS_CFLAGS` and `ATMOS_LDFLAGS`.
 
 Everything lives in the single table `pico`.
 All operations, except `pico.open`, `pico.color.*`, and `pico.equal`, raise the
@@ -834,7 +833,7 @@ order:
 
 ## Tests
 
-With the flag `-t` (`atmos-pico -t prog.atm`), which enables the `test`
+With the flag `-t` (`atmos --env=<root>/ -t prog.atm`), which enables the `test`
 blocks of a program, pico runs headless by itself: no window on the screen,
 no sound, and the software renderer, so that the tests run with no display.
 The field `pico.test` is `true` in this mode, and `nil` otherwise:
@@ -869,7 +868,7 @@ at frame 7, and saves the window at frame 8:
 ```
 $ PICO_ATM_FRAMES=12:20 PICO_ATM_KEYS=4:dn:A,6:up:A \
     PICO_ATM_MOUSE=7:dn:250:100,7:up:250:100 PICO_ATM_SHOT=8:out.png \
-    atmos-pico game.atm
+    atmos --env=/path/to/env-pico/ game.atm
 ```
 
 - With `PICO_ATM_FRAMES=n:0`, the frames are the real ones, which wait as the

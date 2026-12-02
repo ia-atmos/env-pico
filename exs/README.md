@@ -4,23 +4,24 @@ Games written in [Atmos][atmos] with the [pico](../) binding.
 
 | Game | What it is | Run |
 |------|------------|-----|
-| [`birds/`](birds/) | A tutorial in 11 steps (`birds-01.atm` .. `birds-11.atm`): tasks, pools, collisions, pause. | `../../atmos-pico birds-11.atm` |
-| [`rocks/`](rocks/) | A spaceship shooter for 2 simultaneous players. | `../../atmos-pico main.atm` |
-| [`storm/`](storm/) | Clouds, rain, lightning and a car: a port of `ceu-sdl-storm`. | `../../atmos-pico main.atm` |
+| [`birds/`](birds/) | A tutorial in 11 steps (`birds-01.atm` .. `birds-11.atm`): tasks, pools, collisions, pause. | `$LANG/atmos birds-11` |
+| [`rocks/`](rocks/) | A spaceship shooter for 2 simultaneous players. | `$LANG/atmos main` |
+| [`storm/`](storm/) | Clouds, rain, lightning and a car: a port of `ceu-sdl-storm`. | `$LANG/atmos main` |
 
 Each game is run from its own directory, since it loads its images and
 sounds with relative paths:
 
 ```
 cd birds/
-../../atmos-pico birds-11.atm
+$LANG/atmos birds-11
 ```
 
-`atmos-pico` is the compiler dedicated to pico, built with `make` at the root
-of the repository (see the [main README](../README.md), which also lists the
-SDL2 packages required).
+`$LANG` is a checkout of the compiler, and `--env=../../` the root of this
+repository, the environment of pico (see the [main README](../README.md),
+which also lists the SDL2 packages). Each game also has a `.cfg` beside it
+(`[ env=["../../"] ]`), so that `$LANG/atmos birds-11` is enough.
 
-A game does not include the binding: `atmos-pico` makes the table `pico`
+A game does not include the binding: `--env` makes the table `pico`
 available.
 A game opens the window explicitly, as its first statement:
 
@@ -31,14 +32,14 @@ pico.open()
 # Running without a display
 
 The loop of the binding has a test mode, driven by environment
-variables (see the header of [`pico.atm`](../pico.atm)):
+variables (see the header of [`env.atm`](../env.atm)):
 
 ```
 PICO_TESTS=1 SDL_AUDIODRIVER=dummy              \
 PICO_ATM_FRAMES=200:33                          \
 PICO_ATM_KEYS=100:dn:P,150:dn:P                 \
 PICO_ATM_SHOT=120:/tmp/birds.png                \
-xvfb-run -a ../../atmos-pico birds-11.atm
+xvfb-run -a $LANG/atmos birds-11
 ```
 
 It runs 200 frames of 33ms each, presses `P` at frames 100 and 150, saves

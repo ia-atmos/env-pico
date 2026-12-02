@@ -9,13 +9,11 @@
 
 A 2D graphics library for [Atmos][atmos], built on [pico-sdl](c/).
 
-- [`pico.atm`](pico.atm): the Atmos binding and environment (its header
-  documents the API).
-- [`atmos-pico`](atmos-pico): builds and runs an Atmos program with the
-  binding.
+- [`env.atm`](env.atm): the Atmos binding and environment (its header
+  documents the API), with [`env.cfg`](env.cfg), what its build needs.
 - [`doc/guide.md`](doc/guide.md): a tutorial;
   [`doc/api.md`](doc/api.md): the reference.
-- [`tst/`](tst/): tests of the binding (`make tests`).
+- [`tst/`](tst/): tests of the binding (`ATMOS=/path/to/lang tst/run.sh`).
 - [`c/`](c/): the C library (`pico-sdl`), with its tests and documentation.
 - Games:
     - [`exs/birds/`](exs/birds/): a tutorial in 11 steps
@@ -30,15 +28,15 @@ A 2D graphics library for [Atmos][atmos], built on [pico-sdl](c/).
 sudo apt-get install libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libsdl2-gfx-dev
 git clone https://github.com/ia-atmos/lang
 make -C lang
-make ATMOS=lang             # builds ./atmos-pico
 cd exs/birds/
-../../atmos-pico birds-11.atm
+../../lang/atmos birds-11           # reads birds-11.cfg: [ env=["../../"] ]
 ```
 
-`atmos-pico` is the Atmos compiler dedicated to pico: a program is only its
-own code, with no `include` of the binding.
-It keeps depending on the checkout of the compiler, on a C compiler, and on
-the SDL2 packages above.
+The root of this repository is the environment of the program: `env.atm`
+comes before the program, and `env.cfg` says what the build needs (the SDL2
+packages, and the C of `c/src`, compiled once and kept in `build/`).
+A program is only its own code, with no `include` of the binding: with no
+`.cfg` beside it, it runs with `atmos --env=/path/to/env-pico/ prog.atm`.
 
 ```
 pico.open()

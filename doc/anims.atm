@@ -2,7 +2,7 @@
 ;; Two characters walk along rectangular paths, in opposite directions and at
 ;; different speeds (guide.md, section 8.3).
 ;;
-;;      atmos-pico anims.atm
+;;      atmos anims                 ;; reads anims.cfg
 
 pico.open()
 

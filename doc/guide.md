@@ -13,7 +13,7 @@
 
 ## 1. Introduction
 
-`atmos-pico` is a graphics library for 2D games and applications, written for
+pico is a graphics library for 2D games and applications, written for
 the programming language [Atmos](https://github.com/ia-atmos/lang).
 It is designed around 4 groups of APIs:
 
@@ -23,12 +23,12 @@ It is designed around 4 groups of APIs:
     such as current drawing color, and window dimensions.
 - `pico.layer.*`: structure graphics in hierarchical scenes.
 
-This guide is a walk-through of `atmos-pico`.
+This guide is a walk-through of pico.
 It is not meant to be exhaustive.
 Consult the [API](api.md) for completeness.
 
-Atmos has no interactive prompt: a program is a file, which `atmos-pico`
-builds and runs.
+Atmos has no interactive prompt: a program is a file, which the compiler
+builds and runs, with pico as its environment.
 Save the next program as `hello.atm` in this directory (`doc/`):
 
 ```
@@ -37,17 +37,17 @@ pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
 pico.input.loop()           ;; keeps the window until it is closed
 ```
 
-Then, from the command line, execute `atmos-pico` with the file:
+Then, from the command line, run the compiler with the file and the root of
+the repository as the environment:
 
 ```bash
-$ ../atmos-pico hello.atm
+$ /path/to/lang/atmos --env=../ hello.atm
 ```
 
-`atmos-pico` is the Atmos compiler dedicated to pico, built with `make` at
-the root of the repository (see the [README](../README.md)).
+(See the [README](../README.md) for the compiler and the SDL2 packages.)
 
-A program does not include the binding ([`pico.atm`](../pico.atm)):
-`atmos-pico` makes the table `pico` available.
+A program does not include the binding ([`env.atm`](../env.atm)):
+`--env` makes the table `pico` available.
 A program starts with a call to `pico.open`, which opens the window.
 A program terminates with its last line, which also closes the window.
 For this reason, the example ends with a call to `pico.input.loop`, which waits
@@ -58,7 +58,7 @@ In the rest of this guide, we only show the lines in between:
 - The examples assume a program in this directory, such that the files in
   `../c/res/` are found.
 - The examples continue each other: the state of an example carries over to the
-  next one, until an example restarts `atmos-pico`.
+  next one, until an example restarts pico.
 - To follow the examples step by step, you may insert a
   `pico.input.event(:key.dn)` after a step, which waits for a key press.
 
@@ -72,7 +72,7 @@ The manual of Atmos lists all
 
 ### 2.1. Open
 
-To initialize `atmos-pico`, we call `pico.open`:
+To initialize pico, we call `pico.open`:
 
 <table>
 <tr><td><pre>
@@ -86,10 +86,10 @@ pico.open()
 We immediately see a window of `100x100` **logical pixels**, built on top of
 `500x500` **physical pixels** divided in small `5x5` rectangles.
 
-In the context of `atmos-pico`, we use the term **world** to designate the
+In the context of pico, we use the term **world** to designate the
 logical layer, and **window** for the physical layer.
 
-By default, note that `atmos-pico` conventionally exhibits the grid and
+By default, note that pico conventionally exhibits the grid and
 coordinate labels to aid development with visual inspection.
 You may click the image to zoom in.
 
@@ -141,7 +141,7 @@ pico.set.dim [ '!', w=200, h=200 ]
 ### 2.3. Close
 
 In the end of the session, we should call `pico.close` to properly finalize
-`atmos-pico`:
+pico:
 
 <table>
 <tr><td><pre>
@@ -152,10 +152,10 @@ pico.close()
 </td></tr>
 </table>
 
-If the program terminates with `atmos-pico` still open, then it is closed
+If the program terminates with pico still open, then it is closed
 automatically.
 
-Then, we can restart `atmos-pico` by calling `pico.open` again:
+Then, we can restart pico by calling `pico.open` again:
 
 <table>
 <tr><td><pre>
@@ -170,7 +170,7 @@ We can see that grid and dimensions are now reset to default.
 
 ## 3. Basic Drawing
 
-To ease prototyping, drawing operations in `atmos-pico` take immediate effect.
+To ease prototyping, drawing operations in pico take immediate effect.
 
 ### 3.1. Shapes
 
@@ -204,11 +204,11 @@ The table specifies a rectangle at position `(20,20)` with size `30x30`.
 With the aid of the tick marks, we can see that the rectangle is actually
 **centered** at the given position.
 
-Unlike most graphics libraries, by default `atmos-pico` anchors an object at
+Unlike most graphics libraries, by default pico anchors an object at
 its center.
 We discuss [#Anchors](#4-positioning-modes--anchors) further.
 
-Note that `atmos-pico` retains both shapes on the screen, i.e., drawing
+Note that pico retains both shapes on the screen, i.e., drawing
 operations are cumulative.
 
 Other drawing operations include `pico.output.draw.line`,
@@ -229,7 +229,7 @@ pico.output.clear()
 
 Now the pixel and rectangle are gone.
 
-By default, `atmos-pico` uses black to clear the screen and white to draw
+By default, pico uses black to clear the screen and white to draw
 shapes.
 
 To pick different colors, we use `pico.set.effect` and `pico.set.pencil`
@@ -272,7 +272,7 @@ pico.output.draw.pixel [ '!', x=73, y=73 ]
 </td></tr>
 </table>
 
-Let's restart `atmos-pico` for the next examples:
+Let's restart pico for the next examples:
 
 <table>
 <tr><td><pre>
@@ -308,7 +308,7 @@ The pencil has a part `text` for text (`font`, `smooth`, `bold`, `italic`)
 and a part `shape` for shapes (`style`), while its `color` applies to
 everything: `pico.set.pencil [ color=:red, text=[bold=true] ]`.
 
-Note that `atmos-pico` preserves the correct text aspect ratio when we omit the
+Note that pico preserves the correct text aspect ratio when we omit the
 width `w`.
 
 The field `font` also accepts a font loaded with `pico.font.load(path)`, or
@@ -337,7 +337,7 @@ pico.output.draw.image('../c/res/open.png', ['!', x=50, y=50])
 For images, we can omit both width `w` and height `h` to preserve original
 dimensions and aspect ratio.
 
-`atmos-pico` also supports pixmaps, which are custom arrays of colored pixels:
+pico also supports pixmaps, which are custom arrays of colored pixels:
 
 <table>
 <tr><td><pre>
@@ -373,13 +373,13 @@ Note that a pixmap takes two steps: `pico.layer.pixmap` creates a layer with
 the pixels, which we hold in the variable `pi`, and `pico.output.draw.layer`
 draws it.
 
-Internally, `atmos-pico` keeps the texts, images and fonts that we pass as
+Internally, pico keeps the texts, images and fonts that we pass as
 strings, such that they are reused on subsequent redraws.
 We detail layers and their memory in [#Layers](#7-layers).
 
 ## 4. Positioning: Modes & Anchors
 
-In `atmos-pico`, we describe positions, dimensions, and shapes using standard
+In pico, we describe positions, dimensions, and shapes using standard
 Atmos tables with named fields (e.g., `w` for width).
 In addition to the usual fields, tables also describe
     a **mode** at index `0`, and
@@ -413,7 +413,7 @@ The **anchor** determines the reference point **within** shapes:
 ```
 
 When drawing, the anchor pins an inner shape position to the given coordinate.
-As shown in the previous examples, by default, `atmos-pico` uses the center
+As shown in the previous examples, by default, pico uses the center
 anchor `:C`.
 
 Let's draw a pixel and three rectangles, all at the same position, but using
@@ -614,7 +614,7 @@ source, resulting in a scroll down.
 
 ## 6. Events
 
-In addition to output and drawing operations, `atmos-pico` also provides
+In addition to output and drawing operations, pico also provides
 functions to handle time and user input.
 
 ### 6.1. Delay
@@ -711,7 +711,7 @@ print(e2)   ;; nil, after 5000 if no keys pressed
 
 ### 6.3. Default Key Bindings
 
-By default, `atmos-pico` provides key bindings to zoom and scroll the current
+By default, pico provides key bindings to zoom and scroll the current
 view:
 
 - `CTRL` / `+`,`-`: zoom in / out
@@ -733,7 +733,7 @@ pico.input.loop()
 </td></tr>
 </table>
 
-The call to `pico.input.loop()` passes full control to `atmos-pico` to handle
+The call to `pico.input.loop()` passes full control to pico to handle
 events internally.
 
 Now, try `CTRL` pressing `+` to zoom in and the arrow keys to scroll around.
@@ -781,7 +781,7 @@ There are no layer names.
 
 **A layer lives as long as the block that owns its value.**
 Like a table or a function in Atmos, a new layer is declared with `pin`, which
-attaches it to the enclosing block: when the block terminates, `atmos-pico`
+attaches it to the enclosing block: when the block terminates, pico
 releases the layer.
 A `val` or `var` may also hold a new layer, which is then released with the
 name; `pin` is recommended, since it says which block owns the layer.
@@ -896,7 +896,7 @@ be stored where it would outlive it, and is released before it.
 
 ### 7.4. Hierarchy
 
-Layers in `atmos-pico` can form a tree hierarchy which `pico.output.present`
+Layers in pico can form a tree hierarchy which `pico.output.present`
 traverses automatically to compose the full scene onto the screen.
 
 When creating a new layer, we can pass an `up` layer to become its parent:
@@ -975,7 +975,7 @@ they would outlive `panel`, and are released before it.
 Layers, fonts, and sounds are memory resources that require a mechanism for
 consistent allocations and matching deallocations.
 
-In `atmos-pico`, these resources are values of the language, and follow its
+In pico, these resources are values of the language, and follow its
 lexical memory management: **a resource belongs to a block, and is released
 when the block terminates**.
 There are no explicit scopes to open and close.
@@ -1041,7 +1041,7 @@ The values from before the call become invalid, even after a new `pico.open()`,
 and any use of them raises an error.
 This includes the values that we took from `pico.layer.world` and
 `pico.layer.window`, which hold new layers after each `pico.open()` (and `nil`
-while `atmos-pico` is closed).
+while pico is closed).
 
 As the next example illustrates, lifetimes are convenient for applications that
 move through long sequences of scenes (e.g., menu `->` game `->` game-over
@@ -1067,7 +1067,7 @@ In the example, the loop represents a continuous, possibly infinite, sequence
 of scenes, each with its own text.
 
 However, `pico.output.draw.text` allocates implicitly: like for images,
-`atmos-pico` keeps a texture for each distinct text until `pico.close()`.
+pico keeps a texture for each distinct text until `pico.close()`.
 This is fine for constant texts, but not for texts that keep changing, such as
 clocks and counters, which would accumulate over time.
 
@@ -1096,7 +1096,7 @@ immediately visible on the screen.
 However, to keep visual objects in perfect sync, most games and non-trivial
 applications require to draw them all simultaneously on every frame.
 
-For this reason, `atmos-pico` supports an expert mode that buffers drawing
+For this reason, pico supports an expert mode that buffers drawing
 operations until an explicit call to `pico.output.present`, which updates the
 screen with all objects at once:
 
@@ -1140,7 +1140,7 @@ These applications follow the structure of a continuous "main loop":
     redraw the whole scene (a frame), and
     repeat at a given *FPS rate* (frames per second).
 
-This is what a main loop in `atmos-pico` looks like:
+This is what a main loop in pico looks like:
 
 ```
 ;; (this is just a sketch - do not execute)
@@ -1194,7 +1194,7 @@ The complete source code is [here](rects.atm) (`~50` lines of code).
 Run the program:
 
 ```
-$ ../atmos-pico rects.atm
+$ /path/to/lang/atmos rects          # reads rects.cfg: [ env=["../"] ]
 ```
 
 Now, let's discuss the implementation:
@@ -1284,7 +1284,7 @@ The complete source code is [here](anims.atm) (`~90` lines of code).
 Run the program:
 
 ```
-$ ../atmos-pico anims.atm
+$ /path/to/lang/atmos anims          # reads anims.cfg
 ```
 
 Now, let's discuss the implementation.
@@ -1365,11 +1365,11 @@ returns the appropriate layer of `frames`.
 ### 8.4. Reactive Mode
 
 The main loops of the previous sections all have the same structure, which
-`atmos-pico` can also provide by itself.
+pico can also provide by itself.
 
 Atmos is a reactive language, in which tasks `await` events.
-When the main body of a program awaits while `atmos-pico` is open, the
-program runs inside the main loop of `atmos-pico`, which emits the events to
+When the main body of a program awaits while pico is open, the
+program runs inside the main loop of pico, which emits the events to
 the program.
 On each frame, the loop emits, in this order:
 
@@ -1420,7 +1420,7 @@ Instead, the three lines of execution of the `par :any` run concurrently:
 - The second awakes every `100ms` to update the position of the square.
 - The third awaits the key `Escape`.
   When it terminates, the `par :any` aborts the other two, the program
-  reaches its end, and so does the loop of `atmos-pico`.
+  reaches its end, and so does the loop of pico.
 
 The loop also terminates when we close the window: it emits `:quit` and then
 aborts the program.
@@ -1530,7 +1530,7 @@ print(pico.vs.rect.rect (
 Here, we compare the whole world with a centered `50%` region of the window,
 which must overlap since the world is inside the window by default.
 
-For the sake of completion, `atmos-pico` also provides `pico.vs.pos.pos` and
+For the sake of completion, pico also provides `pico.vs.pos.pos` and
 `pico.vs.rect.pos`.
 
 ### 9.3. Nesting Rects
@@ -1556,7 +1556,7 @@ With `anchor=:NW` in the child, the result is exactly `0.25` and `0.75`.
 Nesting is useful, for instance, to check mouse collisions against shapes drawn
 inside shapes inside layers.
 
-For the sake of completion, `atmos-pico` also provides `pico.in.rect` and
+For the sake of completion, pico also provides `pico.in.rect` and
 `pico.in.dim`.
 
 ## 10. Extras
