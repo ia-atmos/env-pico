@@ -49,6 +49,8 @@ section numbers for what was already written.
 | #32 | Step 1 of the author's include plan (atmos-lang#158/#162, resumed reduced #167, criteria atmos#56): `env.atm` + shim `pico.atm`, `env.cfg` that compiles `c/src` (pkg, cc.inc, cc.src), `:prelude.h` with the C door for modules, a `.cfg` per program, no Makefile and no `atmos-pico`, runner and docs with `atmos --env` | done 2026-12-02 (#33a): 75/75 plain and ASAN, games via their `.cfg`; `tst/import.atm` + `tst/mod/draw.atm`. Own includes (3) wait for the new `import` (#166); the shim goes at step 3 |
 
 | #33 | After an interruption, how to go on with the plan (a: go on, b: undo, c: leave) | the author: #33a |
+| #34 | Excerpt, idiomatic (env as a directory): `exs/birds/birds-11.cfg`, `[ env=["../../"] ]`: the program is only its code, and `atmos birds-11` builds and runs it | shown 2026-12-02 |
+| #35 | Excerpt, bad (module calling the C door): `tst/mod/draw.atm:5`, native code reads numbers as `$x.u.i`. Why: the native side must know the runtime's layout of a value (`u.i` for an integer; a float would be `u.f`), and nothing converts or checks it; a typed native parameter (`:int x`) or a helper in the binding would hide it | shown 2026-12-02 |
 
 ## A. Decisions waiting for an answer
 
