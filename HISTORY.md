@@ -50,6 +50,11 @@ Layout:
   `pico.set.pencil [ color=:red, text=[bold=true] ]`; in C,
   `Pico_Pencil_Shape`, `Pico_Pencil_Text`, `pico_set_pencil_shape_style`,
   `pico_set_pencil_text_font[_path]`, `pico_set_pencil_text_smooth/bold/italic`
+- the environment is the root of the repository: `env.atm` (was `pico.atm`,
+  now a shim that includes it) and `env.cfg`; a program runs with
+  `atmos --env=<root>/ prog.atm`, or `atmos prog` with a `prog.cfg`; the C of
+  `c/src` is compiled with the program (cached in `build/`); no Makefile and no
+  `atmos-pico` (`make env`); the C door for modules is in `:prelude.h`
 - text is UTF-8 (was Latin-1)
 - pencil `text.smooth`: text with smooth
   (anti-aliased) edges, off by default

@@ -26,15 +26,17 @@ gcc /path/to/program.c -I c/src -L c/src -lpico-sdl \
 
 ### Atmos Programs
 
-The binding is `pico.atm`; the compiler is https://github.com/ia-atmos/lang.
-
-`atmos-pico` is the compiler dedicated to pico, built by the root `Makefile`
-from a checkout of the compiler (it is not versioned):
+The binding is `env.atm`, with `env.cfg` (what its build needs); the root is
+the environment of a program. The compiler is https://github.com/ia-atmos/lang.
 
 ```bash
-make ATMOS=/path/to/lang                # builds ./atmos-pico
-cd dir/of/program && /path/to/atmos-pico program.atm
+cd dir/of/program && /path/to/lang/atmos --env=/path/to/env-pico/ program.atm
+cd exs/birds && /path/to/lang/atmos birds-11    # reads birds-11.cfg
 ```
+
+No Makefile and no dedicated compiler: the C of `c/src` is compiled with the
+program (once, kept in `build/`). `pico.atm` is only a shim that includes
+`env.atm`, until `include` goes away.
 
 Before writing Atmos, read the idioms that came out of the author's reviews:
 `.claude/plans/IDIOMS.md` of https://github.com/ia-atmos/lang (author,
@@ -47,7 +49,7 @@ session `atmos`, with a before and an after.
 
 ```bash
 cd c/ && make tests                     # C library
-tst/run.sh [name]                       # Atmos binding (tst/*.atm)
+ATMOS=/path/to/lang tst/run.sh [name]   # Atmos binding (tst/*.atm)
 ```
 
 ### Visual Regression
