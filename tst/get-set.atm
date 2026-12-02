@@ -68,7 +68,7 @@ do {
     pico.set.pencil [ color=:white, shape=[style=:fill], text=[bold=false, italic=false, smooth=false] ]
 
     ;; the fields of before the split say where they went
-    func fails (msg, f) {
+    val func fails (msg, f) {
         val ok, err = catch true { f() }
         assert(!ok && string.find(err, msg), "expected error : " ++ msg)
     }

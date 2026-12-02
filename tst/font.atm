@@ -78,7 +78,7 @@ do {
     print(err)
 
     ;; `false` does not select the built-in font: a wrong type as any other
-    func bad (v) {
+    val func bad (v) {
         val ok, err = catch true { pico.set.pencil [ text=[font=v] ] }
         assert(!ok, "expected error")
         assert(string.find(err, "invalid font : expected font, path, or true"), err)

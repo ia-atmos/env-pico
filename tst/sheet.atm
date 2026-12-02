@@ -116,7 +116,7 @@ pico.output.draw.layer(expl.right,
 pico.check("sheet-04")
 
 do {   ;; invalid grids
-    func fails (msg, f) {
+    val func fails (msg, f) {
         val ok, err = catch true { f() }
         assert(!ok && string.find(err, msg), "expected error : " ++ msg)
     }
