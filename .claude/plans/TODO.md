@@ -52,6 +52,8 @@ section numbers for what was already written.
 | #34 | Excerpt, idiomatic (env as a directory): `exs/birds/birds-11.cfg`, `[ env=["../../"] ]`: the program is only its code, and `atmos birds-11` builds and runs it | shown 2026-12-02 |
 | #35 | Excerpt, bad (module calling the C door): `tst/mod/draw.atm:5`, native code reads numbers as `$x.u.i`. Why: the native side must know the runtime's layout of a value (`u.i` for an integer; a float would be `u.f`), and nothing converts or checks it; a typed native parameter (`:int x`) or a helper in the binding would hide it | shown 2026-12-02 |
 | #36 | New environment protocol (atmos-envs, lang faefe2d/9b93163/4b3d349, the author's #18c): env.atm ends with `nil` now (done); later, pico leaves its own C main for the table `[sleep=, wake=, step=, finalize=]` (sleep with SDL_WaitEventTimeout, wake with SDL_PushEvent) | waiting for pico's turn in the include plan |
+| #37 | Excerpt, idiomatic (closed modules): `exs/storm/main.atm`, `val ts = import "ts.atm"` + `spawn ts.Car(G)`: the module already took everything through `G`, so only the prefix changed | shown 2026-12-02 |
+| #38 | Excerpt, bad (closed modules): the end of `exs/rocks/ts.atm`, `[Meteor=Meteor, Shot=Shot, Ship=Ship]`. Why: each exported name is written twice, and a task added to the file is silently left out if forgotten; a shorthand that lists names as fields of the same name (language) would remove it | shown 2026-12-02 |
 
 ## A. Decisions waiting for an answer
 
