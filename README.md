@@ -35,7 +35,7 @@ cd exs/birds/
 The root of this repository is the environment of the program: `env.atm`
 comes before the program, and `env.cfg` says what the build needs (the SDL2
 packages, and the C of `c/src`, compiled once and kept in `build/`).
-A program is only its own code, with no `include` of the binding: with no
+A program is only its own code, with nothing to load the binding: with no
 `.cfg` beside it, it runs with `atmos --env=/path/to/env-pico/ prog.atm`.
 
 ```

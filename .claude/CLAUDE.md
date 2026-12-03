@@ -35,8 +35,8 @@ cd exs/birds && /path/to/lang/atmos birds-11    # reads birds-11.cfg
 ```
 
 No Makefile and no dedicated compiler: the C of `c/src` is compiled with the
-program (once, kept in `build/`). `pico.atm` is only a shim that includes
-`env.atm`, until `include` goes away.
+program (once, kept in `build/`). There is no `include` in Atmos: a program's
+own files are modules (`val m = import "m.atm"`).
 
 Before writing Atmos, read the idioms that came out of the author's reviews:
 `.claude/plans/IDIOMS.md` of https://github.com/ia-atmos/lang (author,

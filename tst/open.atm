@@ -1,5 +1,4 @@
-;; A program opens pico itself, with no `include` of the binding.
-include "../env.atm"        ;; harmless: a file is only included once
+;; A program opens pico itself: the binding comes from --env.
 
 func fails (msg, f) {
     val ok, err = catch true { f() }

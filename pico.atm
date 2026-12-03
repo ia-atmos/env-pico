@@ -1,3 +1,0 @@
-;; The environment is `env.atm`: load it with `atmos --env=<this dir>/`.
-;; This file only keeps old includes working until they move.
-include "env.atm"
