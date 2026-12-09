@@ -56,7 +56,7 @@ section numbers for what was already written.
 | #38 | Excerpt, bad (closed modules): the end of `exs/rocks/ts.atm`, `[Meteor=Meteor, Shot=Shot, Ship=Ship]`. Why: each exported name is written twice, and a task added to the file is silently left out if forgotten; a shorthand that lists names as fields of the same name (language) would remove it | shown 2026-12-02 |
 | #39 | Excerpt, idiomatic (lang-next, atmos#191): `doc/anims.atm:28` + `:53`, `[x=0.1, y=0.1, dir=:right, ...]` read as `dirs@(leg.dir)`: a direction is a tag, a key by name, with no text in between | shown 2026-12-09 |
 | #40 | Excerpt, bad (lang-next, atmos#191): `exs/rocks/ts.atm:121`, `ships@(to.tag(V.img, true))`, with the table keyed `@(:"imgs/ship-L.gif")`. Why: a text is a key by identity, so a dictionary by a path needs the path made a tag; written with the text, the lookup gives `nil` silently. Better in the port: key the frames by the ship's own tag (`:L`/`:R`), not by its image path | shown 2026-12-09 |
-| #41 | Push of the local branch `lang-next` (3 commits over main faf0e531: binding, mechanical pass, semantic round; 75/75 plain and ASAN, games by screenshots). The standing rule is main only; atmos#191 asks for the branch | waiting for the author |
+| #41 | Push of the local branch `lang-next` (3 commits over main faf0e531: binding, mechanical pass, semantic round; 75/75 plain and ASAN, games by screenshots). The standing rule is main only; atmos#191 asks for the branch | done 2026-12-09 (the author: "#41 ok"): pushed as `origin/lang-next` at e8010eb1 |
 
 ## A. Decisions waiting for an answer
 
