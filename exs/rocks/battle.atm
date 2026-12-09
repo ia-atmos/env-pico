@@ -63,7 +63,7 @@ task Battle () {
         par {                   ;; METEORS
             ;; Spawns new meteros in the game every period:
             loop {
-                val dt = math.random(1000, 5000)
+                val dt = math.random(1000, 5001)
                 await (dt * 1ms)
                 spawn @meteors ts.Meteor()
             }

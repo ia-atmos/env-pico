@@ -210,7 +210,7 @@ pico.check("guide-06-01-01")
 ;; §6.1.b: circle drawn pixel-by-pixel
 pico.output.clear()
 pico.set.app [ title="guide-06-01-02" ]
-loop i in (1,400) {
+loop i in (1, 401) {
     val rad = i * math.pi / 180
     pico.output.draw.pixel [ '%',
         x = 0.5 + 0.3*math.cos(rad),
@@ -308,7 +308,7 @@ pico.check("guide-07-04-02")
 ;;                (delay omitted in tests)
 pico.close(); pico.open()
 pico.set.app [ title="guide-07-05-01" ]
-loop i in (1,5) {
+loop i in (1, 6) {
     pico.output.clear()
     pico.output.draw.text(i, ['%', x=0.5, y=0.5, h=0.7])
     if i==3 { pico.check("guide-07-05-01") }

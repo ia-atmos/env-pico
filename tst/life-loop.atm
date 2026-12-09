@@ -62,5 +62,5 @@ val got = bytes(pico.output.screenshot(pico.layer.window, OUT ++ "life-loop-01.p
 pico.output.clear()
 mark(4)
 pico.output.present()
-assert(got == bytes(pico.output.screenshot(pico.layer.window, OUT ++ "life-loop-02.png")))
+assert(got ?? bytes(pico.output.screenshot(pico.layer.window, OUT ++ "life-loop-02.png")))
 print("ok")

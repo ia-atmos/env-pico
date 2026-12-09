@@ -1,10 +1,10 @@
 ;; A program opens pico itself: the binding comes from --env.
-import string
+import vector
 
 func fails (msg, f) {
     val ok, err = catch true { f() }
     assert(!ok, "expected error : " ++ msg)
-    assert(string.find(err, msg), "unexpected error : " ++ err)
+    assert(vector.find(err, msg), "unexpected error : " ++ err)
     print("error", err)
 }
 

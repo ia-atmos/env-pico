@@ -12,7 +12,7 @@ assert(ms0 == -1)
 ;; test 3: frame timing
 pico.set.expert(true, 40)
 val t0 = pico.get.now()
-loop i in (1, 4) {
+loop i in (1, 5) {
     pico.input.event()
 }
 val elapsed = pico.get.now() - t0

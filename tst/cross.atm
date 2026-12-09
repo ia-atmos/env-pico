@@ -3,7 +3,7 @@
 pico.open()
 pico.set.app [ title = "Hello World!" ]
 
-loop i in (0, 99) {
+loop i in (0, 100) {
     ;;pico.output.screenshot(pico.layer.window, string.format("/tmp/cross/%02d.png", i))
 
     pico.output.draw.pixel ['!', x=i,    y=i]

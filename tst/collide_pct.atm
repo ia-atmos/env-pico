@@ -11,8 +11,8 @@ val r = ['%', x=0.5, y=0.5, w=0.5, h=0.5]
 
 print("pos_vs_rect")
 ;; (`on` is a keyword in Atmos: the Lua variable `on` is `on_`)
-loop y in (-1, 10) {
-    loop x in (-1, 10) {
+loop y in (-1, 11) {
+    loop x in (-1, 11) {
         pico.output.clear()
         pico.set.pencil [ color=:white ]
         pico.output.draw.rect(r)
@@ -84,8 +84,8 @@ loop j in 16 {
 }
 
 print("rect_vs_rect - diff anchor")
-loop y in (-5, 10) {
-    loop x in (-5, 10) {
+loop y in (-5, 11) {
+    loop x in (-5, 11) {
         pico.output.clear()
         pico.set.pencil [ color=:white ]
         pico.output.draw.rect(r)

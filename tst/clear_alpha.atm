@@ -56,6 +56,6 @@ func slurp (p) {
     io.close(f)
     return d
 }
-assert(slurp("../c/tst/out/clear_alpha-transp-ref.png") == slurp("../c/tst/out/clear_alpha-transp-01.png"), "transparent clear must wipe the layer")
+assert(slurp("../c/tst/out/clear_alpha-transp-ref.png") ?? slurp("../c/tst/out/clear_alpha-transp-01.png"), "transparent clear must wipe the layer")
 
 pico.close()

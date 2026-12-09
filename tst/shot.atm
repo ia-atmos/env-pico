@@ -12,7 +12,7 @@ func check (out, asr) {
     val c2 = io.read(f2, :all)
     io.close(f1)
     io.close(f2)
-    assert(c1 == c2, "files differ: " ++ out ++ " vs " ++ asr)
+    assert(c1 ?? c2, "files differ: " ++ out ++ " vs " ++ asr)
 }
 
 pico.open()
@@ -39,7 +39,7 @@ do {
     pico.set.layer(window)
     val f = pico.output.screenshot(nil, OUT ++ "shot-02.png")
     pico.set.layer(world)
-    assert(f == OUT ++ "shot-02.png")
+    assert(f ?? OUT ++ "shot-02.png")
     check(f, ASR ++ "shot-02.png")
 }
 
@@ -74,7 +74,7 @@ do {
     pico.set.pencil [ color=['!', r=0xFF, g=0x00, b=0x00] ]
     pico.output.draw.rect(['!', x=10, y=10, w=30, h=30, anchor=:NW])
     val f = pico.output.screenshot(nil, OUT ++ "shot-world.png")
-    assert(f == OUT ++ "shot-world.png")
+    assert(f ?? OUT ++ "shot-world.png")
     check(f, ASR ++ "shot-world.png")
 }
 
@@ -88,7 +88,7 @@ do {
     pico.output.draw.rect(['!', x=5, y=5, w=10, h=10, anchor=:NW])
     val f = pico.output.screenshot(nil, OUT ++ "shot-empty.png")
     pico.set.layer(world)
-    assert(f == OUT ++ "shot-empty.png")
+    assert(f ?? OUT ++ "shot-empty.png")
     check(f, ASR ++ "shot-empty.png")
 }
 
@@ -99,7 +99,7 @@ do {
         [[r=  0, g=  0, b=255, a=255], [r=255, g=255, b=  0, a=255]],
     ] ]
     val f = pico.output.screenshot(pmap1, OUT ++ "shot-pixmap.png")
-    assert(f == OUT ++ "shot-pixmap.png")
+    assert(f ?? OUT ++ "shot-pixmap.png")
     check(f, ASR ++ "shot-pixmap.png")
 }
 
@@ -110,7 +110,7 @@ do {
     pico.set.layer(sub1)
     val f = pico.output.screenshot(nil, OUT ++ "shot-sub.png")
     pico.set.layer(world)
-    assert(f == OUT ++ "shot-sub.png")
+    assert(f ?? OUT ++ "shot-sub.png")
     check(f, ASR ++ "shot-sub.png")
 }
 
@@ -120,7 +120,7 @@ do {
     pico.set.layer(img1)
     val f = pico.output.screenshot(nil, OUT ++ "shot-image.png")
     pico.set.layer(world)
-    assert(f == OUT ++ "shot-image.png")
+    assert(f ?? OUT ++ "shot-image.png")
     check(f, ASR ++ "shot-image.png")
 }
 
@@ -131,7 +131,7 @@ do {
     pico.set.layer(txt1)
     val f = pico.output.screenshot(nil, OUT ++ "shot-text.png")
     pico.set.layer(world)
-    assert(f == OUT ++ "shot-text.png")
+    assert(f ?? OUT ++ "shot-text.png")
     check(f, ASR ++ "shot-text.png")
 }
 
@@ -142,7 +142,7 @@ do {
     assert(pico.set.video(vid1, 0) == true)
     val f = pico.output.screenshot(nil, OUT ++ "shot-video.png")
     pico.set.layer(world)
-    assert(f == OUT ++ "shot-video.png")
+    assert(f ?? OUT ++ "shot-video.png")
     check(f, ASR ++ "shot-video.png")
 }
 
@@ -155,7 +155,7 @@ do {
     pico.set.layer(snap)
     val f = pico.output.screenshot(nil, OUT ++ "shot-snap-empty.png")
     pico.set.layer(world)
-    assert(f == OUT ++ "shot-snap-empty.png")
+    assert(f ?? OUT ++ "shot-snap-empty.png")
     check(f, ASR ++ "shot-empty.png")
 }
 
@@ -197,7 +197,7 @@ do {
     pico.set.layer(snap)
     val f = pico.output.screenshot(nil, OUT ++ "shot-snap-half.png")
     pico.set.layer(world)
-    assert(f == OUT ++ "shot-snap-half.png")
+    assert(f ?? OUT ++ "shot-snap-half.png")
     check(f, ASR ++ "shot-snap-half.png")
 }
 
@@ -219,7 +219,7 @@ do {
     pico.output.clear()
     pico.output.draw.layer(snap)
     val f = pico.output.screenshot(world, OUT ++ "shot-snap-target.png")
-    assert(f == OUT ++ "shot-snap-target.png")
+    assert(f ?? OUT ++ "shot-snap-target.png")
     check(f, ASR ++ "shot-snap-target.png")
 }
 

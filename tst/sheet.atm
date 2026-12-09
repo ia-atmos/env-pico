@@ -1,4 +1,4 @@
-import string, vector
+import vector
 pico.open()
 
 ;; Create a 4x4 "sprite sheet" layer with colored quadrants
@@ -71,8 +71,8 @@ pin grid = pico.layer.images [
     sheet=['#', w=2, h=1],
 ]
 assert(#grid == 2)
-assert(type(grid@0) == :native)
-assert(type(grid@1) == :native)
+assert(type(grid@0) ?? :native)
+assert(type(grid@1) ?? :native)
 
 pico.set.effect [ color=:black ]
 pico.output.clear()
@@ -119,7 +119,7 @@ pico.check("sheet-04")
 do {   ;; invalid grids
     val func fails (msg, f) {
         val ok, err = catch true { f() }
-        assert(!ok && string.find(err, msg), "expected error : " ++ msg)
+        assert(!ok && vector.find(err, msg), "expected error : " ++ msg)
     }
     val P = "../c/res/open.png"
     fails("integers 'w' and 'h'", \{ pico.layer.images [ path=P, sheet=['#', w=1.5, h=2] ] })
