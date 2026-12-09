@@ -339,6 +339,12 @@ int pico_input_event_timeout (Pico_Event* evt, int type, int timeout);
 /// Equivalent to `pico_input_event(NULL, PICO_EVENT_QUIT)`.
 void pico_input_loop (void);
 
+/// @brief Ends the current wait for an event, from any thread.
+/// Pushes an event that pico does not forward: the wait returns with
+/// PICO_EVENT_NONE, and a paced frame (expert mode) does not advance its
+/// clock for it. Safe to call from another thread (`SDL_PushEvent`).
+void pico_input_wake (void);
+
 /// @}
 
 /// @defgroup Output

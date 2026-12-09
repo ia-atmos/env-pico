@@ -226,6 +226,20 @@ static void _sdl_to_pico (SDL_Event* sdl, Pico_Event* pico) {
     }
 }
 
+// the code of the user event pushed by `pico_input_wake`
+#define PICO_WAKE_CODE 0x5057414B   // "PWAK"
+
+// a wait that ended by `pico_input_wake`, not by its deadline
+static int _woken = 0;
+
+void pico_input_wake (void) {
+    SDL_Event e;
+    SDL_zero(e);
+    e.type = SDL_USEREVENT;
+    e.user.code = PICO_WAKE_CODE;
+    SDL_PushEvent(&e);
+}
+
 int pico_input_event_timeout (Pico_Event* evt, int type, int timeout) {
     _pico_guard();
     int t0 = SDL_GetTicks();
@@ -243,6 +257,14 @@ int pico_input_event_timeout (Pico_Event* evt, int type, int timeout) {
             continue;
         }
         if (!has && timeout!=-1) {
+            if (evt != NULL) {
+                evt->type = PICO_EVENT_NONE;
+            }
+            return tn - t0;
+        }
+
+        if (has && sdl.type==SDL_USEREVENT && sdl.user.code==PICO_WAKE_CODE) {
+            _woken = 1;
             if (evt != NULL) {
                 evt->type = PICO_EVENT_NONE;
             }
@@ -301,10 +323,12 @@ int pico_input_event (Pico_Event* evt, int type) {
     if (evt == NULL) {
         evt = &xevt;
     }
+    _woken = 0;
     int dt = pico_input_event_timeout(evt, type, cur);
-    if (evt->type == PICO_EVENT_NONE) {
+    if (evt->type==PICO_EVENT_NONE && !_woken) {
         G.expert.t0 += G.expert.ms;
     }
+    _woken = 0;
     return dt;
 }
 
