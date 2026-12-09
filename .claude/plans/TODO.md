@@ -54,6 +54,9 @@ section numbers for what was already written.
 | #36 | New environment protocol (atmos-envs, lang faefe2d/9b93163/4b3d349, the author's #18c): env.atm ends with `nil` now (done); later, pico leaves its own C main for the table `[sleep=, wake=, step=, finalize=]` (sleep with SDL_WaitEventTimeout, wake with SDL_PushEvent); atmos-envs#19 (lang e4d4103): `sleep` may return the elapsed time, so PICO_ATM_FRAMES could return a fixed step there | waiting for pico's turn in the include plan |
 | #37 | Excerpt, idiomatic (closed modules): `exs/storm/main.atm`, `val ts = import "ts.atm"` + `spawn ts.Car(G)`: the module already took everything through `G`, so only the prefix changed | shown 2026-12-02 |
 | #38 | Excerpt, bad (closed modules): the end of `exs/rocks/ts.atm`, `[Meteor=Meteor, Shot=Shot, Ship=Ship]`. Why: each exported name is written twice, and a task added to the file is silently left out if forgotten; a shorthand that lists names as fields of the same name (language) would remove it | shown 2026-12-02 |
+| #39 | Excerpt, idiomatic (lang-next, atmos#191): `doc/anims.atm:28` + `:53`, `[x=0.1, y=0.1, dir=:right, ...]` read as `dirs@(leg.dir)`: a direction is a tag, a key by name, with no text in between | shown 2026-12-09 |
+| #40 | Excerpt, bad (lang-next, atmos#191): `exs/rocks/ts.atm:121`, `ships@(to.tag(V.img, true))`, with the table keyed `@(:"imgs/ship-L.gif")`. Why: a text is a key by identity, so a dictionary by a path needs the path made a tag; written with the text, the lookup gives `nil` silently. Better in the port: key the frames by the ship's own tag (`:L`/`:R`), not by its image path | shown 2026-12-09 |
+| #41 | Push of the local branch `lang-next` (3 commits over main faf0e531: binding, mechanical pass, semantic round; 75/75 plain and ASAN, games by screenshots). The standing rule is main only; atmos#191 asks for the branch | waiting for the author |
 
 ## A. Decisions waiting for an answer
 
