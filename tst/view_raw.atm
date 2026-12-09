@@ -1,10 +1,11 @@
+import to
 pico.open()
 
 ;; TITLE
 print("title: set and get")
 pico.set.app [ title="Test Title" ]
 val win = pico.get.app()
-assert(win.title == "Test Title", "title mismatch: " ++ tostring(win.title))
+assert(win.title ?? ("Test Title"), "title mismatch: " ++ to.string(win.title))
 pico.set.app [ title="View Raw" ]
 
 pico.set.layer(pico.layer.window)

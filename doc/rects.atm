@@ -29,18 +29,18 @@ loop {
     val e = pico.input.event()
     assert(e, "no FPS set here")
     ifs {
-        e.tag == :quit => {
+        tag(e) == :quit => {
             break
         }
-        e.tag == :mouse.motion => {
+        tag(e) == :mouse.motion => {
             set m = pico.get.mouse('!')
         }
-        e.tag == :key.dn => {
+        tag(e) == :key.dn => {
             match e.key {
-                'Up'    => { set k.y = k.y - 1 }
-                'Down'  => { set k.y = k.y + 1 }
-                'Left'  => { set k.x = k.x - 1 }
-                'Right' => { set k.x = k.x + 1 }
+                :Up    => { set k.y = k.y - 1 }
+                :Down  => { set k.y = k.y + 1 }
+                :Left  => { set k.x = k.x - 1 }
+                :Right => { set k.x = k.x + 1 }
             }
         }
     }

@@ -1,3 +1,4 @@
+import io
 pico.open()
 pico.set.layer(pico.layer.window)
 pico.set.scene [ dim=['!', w=640, h=360] ]

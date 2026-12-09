@@ -26,7 +26,7 @@ par :any {
 assert(got.R.ctrl && !got.R.shift && !got.R.alt && !got.R.caps)
 assert(got.kb_ctrl, "pico.get.keyboard() sees the scripted ctrl")
 ;; the modifier key itself carries its own state
-val lctrl = got@('Left Ctrl')
+val lctrl = got@(:"Left Ctrl")
 assert(lctrl.ctrl)
 ;; shift held at frame 5 only
 assert(got.A.shift && !got.A.ctrl)

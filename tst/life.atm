@@ -1,4 +1,5 @@
 ;; Lifetime of layers, fonts, and sounds.
+import string, io
 
 val OUT = "../c/tst/out/"
 
@@ -47,10 +48,10 @@ fails("pico is not open", \{ pico.close() })
 
 ;; the first open, with the defaults
 pico.open()
-assert(pico.get.app().title == "pico-SDL")
+assert(pico.get.app().title ?? ("pico-SDL"))
 fails("pico is already open", \{ pico.open() })
 val first = pico.layer.world
-assert(type(first)=='native' && type(pico.layer.window)=='native')
+assert(type(first) == :native && type(pico.layer.window) == :native)
 assert(first==pico.layer.world && first!=pico.layer.window)
 assert(pico.get.layer() == pico.layer.world)
 ;; the roots belong to the binding: a program cannot pin them
@@ -238,7 +239,7 @@ do {
     pin named = pico.layer.images [ path="../c/res/open.png",
         sheet=['!', a=['!',x=0,y=0,w=10,h=10,anchor=:NW],
                     b=['!',x=10,y=10,w=20,h=20,anchor=:NW]] ]
-    assert(type(named.a)=='native' && type(named.b)=='native' && #named==0)
+    assert(type(named.a) == :native && type(named.b) == :native && #named==0)
     val old = pico.set.layer(named.b)
     assert(pico.get.scene().dim.w == 20)
     pico.set.layer(old)
@@ -352,13 +353,13 @@ fails("expected layer",        \{ pico.set.layer(nil) })
 fails("expected layer",        \{ pico.set.layer("world") })
 fails("expected rect table",   \{ pico.output.draw.rect(10) })
 fails("invalid mode at index 0", \{ pico.output.draw.rect([x=1, y=1]) })
-fails("invalid mode '?'",      \{ pico.output.draw.rect(['?', x=1, y=1]) })
+fails("invalid mode '?'",      \{ pico.output.draw.rect(["?", x=1, y=1]) })
 fails("expected numeric field 'x'", \{ pico.output.draw.rect(['!', y=1]) })
-fails("invalid anchor \"X\"",  \{ pico.output.draw.rect(['!', x=1, y=1, anchor='X']) })
-fails("invalid color \"xxx\"", \{ pico.set.pencil [ color='xxx' ] })
-fails("invalid style",         \{ pico.set.pencil [ shape=[style='xxx'] ] })
-fails("invalid flip",          \{ pico.set.effect [ flip='xxx' ] })
-fails("invalid event",         \{ pico.input.event('xxx') })
+fails("invalid anchor \"X\"",  \{ pico.output.draw.rect(['!', x=1, y=1, anchor="X"]) })
+fails("invalid color \"xxx\"", \{ pico.set.pencil [ color="xxx" ] })
+fails("invalid style",         \{ pico.set.pencil [ shape=[style="xxx"] ] })
+fails("invalid flip",          \{ pico.set.effect [ flip="xxx" ] })
+fails("invalid event",         \{ pico.input.event("xxx") })
 fails("'dim' required",        \{ pico.layer.empty [] })
 fails("unexpected 'clear'",    \{ pico.layer.empty [ clear=true, dim=['!',w=1,h=1] ] })
 fails("required 'path'",       \{ pico.layer.image [] })
@@ -384,7 +385,7 @@ fails("pico is not open", \{ pico.get.layer() })
 
 print("10. open again: the values from before are invalid")
 pico.open [ title="Life", show=true ]
-assert(pico.get.app().title == "Life")
+assert(pico.get.app().title ?? ("Life"))
 fails("invalid layer", \{ pico.set.layer(kept) })
 fails("invalid layer", \{ pico.set.layer(world) })
 fails("invalid layer", \{ pico.output.draw.layer(ksub) })

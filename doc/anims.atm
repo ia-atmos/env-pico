@@ -25,16 +25,16 @@ val dirs = [
 ;; start (x,y), direction, target (tx,ty)
 val paths = [
     clock = [
-        [x=0.1, y=0.1, dir='right', tx=0.5, ty=0.1],
-        [x=0.5, y=0.1, dir='down',  tx=0.5, ty=0.5],
-        [x=0.5, y=0.5, dir='left',  tx=0.1, ty=0.5],
-        [x=0.1, y=0.5, dir='up',    tx=0.1, ty=0.1],
+        [x=0.1, y=0.1, dir="right", tx=0.5, ty=0.1],
+        [x=0.5, y=0.1, dir="down",  tx=0.5, ty=0.5],
+        [x=0.5, y=0.5, dir="left",  tx=0.1, ty=0.5],
+        [x=0.1, y=0.5, dir="up",    tx=0.1, ty=0.1],
     ],
     counter = [
-        [x=0.4, y=0.4, dir='down',  tx=0.4, ty=0.8],
-        [x=0.4, y=0.8, dir='right', tx=0.8, ty=0.8],
-        [x=0.8, y=0.8, dir='up',    tx=0.8, ty=0.4],
-        [x=0.8, y=0.4, dir='left',  tx=0.4, ty=0.4],
+        [x=0.4, y=0.4, dir="down",  tx=0.4, ty=0.8],
+        [x=0.4, y=0.8, dir="right", tx=0.8, ty=0.8],
+        [x=0.8, y=0.8, dir="up",    tx=0.8, ty=0.4],
+        [x=0.8, y=0.4, dir="left",  tx=0.4, ty=0.4],
     ],
 ]
 
@@ -58,8 +58,8 @@ func walk (side, tm, ft) {
 ;; everything at once (expert mode).
 ;; The clockwise character advances at twice the pace (t*2).
 
-var f1, x1, y1 = walk('clock',   0, 0)
-var f2, x2, y2 = walk('counter', 0, 0)
+var f1, x1, y1 = walk("clock",   0, 0)
+var f2, x2, y2 = walk("counter", 0, 0)
 
 var t = 0
 
@@ -77,8 +77,8 @@ loop {
     }
 
     set t = t + dt
-    set f1, x1, y1 = walk('clock',   t*2, t)
-    set f2, x2, y2 = walk('counter', t,   t)
+    set f1, x1, y1 = walk("clock",   t*2, t)
+    set f2, x2, y2 = walk("counter", t,   t)
 }
 
 pico.close()

@@ -12,12 +12,12 @@ pico.set.scene [ dim=log ]
 
 print("pico.vs.pos.rect (cur vs cur, 2-arg)")
 do {
-    print('', 1)
+    print("", 1)
     val r = ['!', x=25, y=25, w=50, h=50, anchor=:NW]
     val p = ['!', x=50, y=50, anchor=:NW]
     assert(pico.vs.pos.rect(p, r))
 
-    print('', 2)
+    print("", 2)
     val r_2 = ['!', x=25, y=25, w=50, h=50, anchor=:NW]
     val p_2 = ['!', x=10, y=10, anchor=:NW]
     assert(!   pico.vs.pos.rect(p_2, r_2))
@@ -25,12 +25,12 @@ do {
 
 print("pico.vs.rect.rect (cur vs cur, 2-arg)")
 do {
-    print('', 1)
+    print("", 1)
     val r1 = ['!', x=20, y=20, w=40, h=40, anchor=:NW]
     val r2 = ['!', x=30, y=30, w=40, h=40, anchor=:NW]
     assert(pico.vs.rect.rect(r1, r2))
 
-    print('', 2)
+    print("", 2)
     val r1_2 = ['!', x=10, y=10, w=30, h=30, anchor=:NW]
     val r2_2 = ['!', x=50, y=50, w=30, h=30, anchor=:NW]
     assert(!   pico.vs.rect.rect(r1_2, r2_2))
@@ -38,12 +38,12 @@ do {
 
 print("pico.vs.pos.pos (cur vs cur, 2-arg)")
 do {
-    print('', 1)
+    print("", 1)
     val p1 = ['!', x=50, y=50, anchor=:NW]
     val p2 = ['%', x=0.5, y=0.5, anchor=:NW]
     assert(pico.vs.pos.pos(p1, p2))
 
-    print('', 2)
+    print("", 2)
     val p1_2 = ['!', x=50, y=50, anchor=:NW]
     val p2_2 = ['!', x=51, y=50, anchor=:NW]
     assert(!   pico.vs.pos.pos(p1_2, p2_2))
@@ -53,17 +53,17 @@ print("child layer projection (4-arg)")
 pin sub_vs = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
 
-    print('', 'pos in sub vs rect in cur')
+    print("", "pos in sub vs rect in cur")
     ;; sub:10,20 -> cur:20,40 (sub 50x50 fills cur 100x100, scale 2x)
     val p1 = ['!', x=10, y=20, anchor=:NW]
     val r2 = ['!', x=15, y=35, w=20, h=20, anchor=:NW]
     assert(pico.vs.pos.rect(sub_vs, p1, nil, r2))
 
-    print('', 'pos in cur vs sub bounds (r2=nil)')
+    print("", "pos in cur vs sub bounds (r2=nil)")
     val p1_2 = ['%', x=0.5, y=0.5, anchor=:NW]
     assert(pico.vs.pos.rect(nil, p1_2, sub_vs, nil))
 
-    print('', 'pos_pos across layers')
+    print("", "pos_pos across layers")
     val p1_3 = ['!', x=10, y=20, anchor=:NW]
     val p2_3 = ['!', x=20, y=40, anchor=:NW]
     assert(pico.vs.pos.pos(sub_vs, p1_3, nil, p2_3))
@@ -200,14 +200,14 @@ do {
     val p_in  = ['!', x= 75, y= 75, anchor=:NW]      ;; inside world
     val p_out = ['!', x=200, y=200, anchor=:NW]      ;; outside world
 
-    print('', "explicit r2 = '%' full of grandchild (r!=NULL path)")
+    print("", "explicit r2 = '%' full of grandchild (r!=NULL path)")
     val r_pct = ['%', x=0, y=0, w=1, h=1, anchor=:NW]
     assert(    pico.vs.pos.rect(nil, p_in,  sub_sub_vs, r_pct))
     assert(!   pico.vs.pos.rect(nil, p_out, sub_sub_vs, r_pct))
     assert(    pico.vs.rect.pos(sub_sub_vs, r_pct, nil, p_in))
     assert(!   pico.vs.rect.pos(sub_sub_vs, r_pct, nil, p_out))
 
-    print('', "default r2 = grandchild bounds (r==NULL path)")
+    print("", "default r2 = grandchild bounds (r==NULL path)")
     ;; 2-arg / nil-r2 shortcut must produce the same answer.
     assert(    pico.vs.pos.rect(p_in,  sub_sub_vs))
     assert(!   pico.vs.pos.rect(p_out, sub_sub_vs))
@@ -230,14 +230,14 @@ do {
     val p_in  = ['!', x=15, y=15, anchor=:NW]
     val p_out = ['!', x=30, y=30, anchor=:NW]
 
-    print('', "explicit r2 = '%' full of grandchild (r!=NULL path)")
+    print("", "explicit r2 = '%' full of grandchild (r!=NULL path)")
     val r_pct = ['%', x=0, y=0, w=1, h=1, anchor=:NW]
     assert(    pico.vs.pos.rect(nil, p_in,  sub_sub_tight, r_pct))
     assert(!   pico.vs.pos.rect(nil, p_out, sub_sub_tight, r_pct))
     assert(    pico.vs.rect.pos(sub_sub_tight, r_pct, nil, p_in))
     assert(!   pico.vs.rect.pos(sub_sub_tight, r_pct, nil, p_out))
 
-    print('', "default r2 = grandchild bounds (r==NULL path)")
+    print("", "default r2 = grandchild bounds (r==NULL path)")
     assert(    pico.vs.pos.rect(p_in,  sub_sub_tight))
     assert(!   pico.vs.pos.rect(p_out, sub_sub_tight))
     assert(    pico.vs.pos.rect(nil, p_in,  sub_sub_tight, nil))
@@ -257,19 +257,19 @@ do {
     pico.set.scene [ target = ['!', x=10, y=10, w=40, h=40, anchor=:NW] ]
     pico.set.layer(pico.layer.world)
 
-    print('', 'p in world vs det bounds (r2=nil)')
+    print("", "p in world vs det bounds (r2=nil)")
     val p_in  = ['!', x=20, y=20, anchor=:NW]
     val p_out = ['!', x=60, y=60, anchor=:NW]
     assert(    pico.vs.pos.rect(nil, p_in,  det_vs, nil))
     assert(!   pico.vs.pos.rect(nil, p_out, det_vs, nil))
 
-    print('', 'point in det frame maps to world (scale 0.8)')
+    print("", "point in det frame maps to world (scale 0.8)")
     ;; det (25,25) -> world (10+25*0.8, 10+25*0.8) = (30,30)
     val d1 = ['!', x=25, y=25, anchor=:NW]
     val w1 = ['!', x=30, y=30, anchor=:NW]
     assert(pico.vs.pos.pos(det_vs, d1, nil, w1))
 
-    print('', 'detached matches attached sibling')
+    print("", "detached matches attached sibling")
     pico.set.layer(att_vs)
     pico.set.scene [ target = ['!', x=10, y=10, w=40, h=40, anchor=:NW] ]
     pico.set.layer(pico.layer.world)
@@ -283,7 +283,7 @@ print("detached target: lazy aspect-fill and '%' mode")
 pin det_asp = pico.layer.empty [ dim=['!', w=50, h=50] ]
 pin det_pct = pico.layer.empty [ dim=['!', w=50, h=50] ]
 do {
-    print('', 'h=0 aspect-fills lazily from the layer dim')
+    print("", "h=0 aspect-fills lazily from the layer dim")
     ;; det_asp dim 50x50 (1:1): (10,10,40,0) fills to (10,10,40,40)
     pico.set.layer(det_asp)
     pico.set.scene [ target = ['!', x=10, y=10, w=40, h=0, anchor=:NW] ]
@@ -293,7 +293,7 @@ do {
     assert(    pico.vs.pos.rect(nil, p_in,  det_asp, nil))
     assert(!   pico.vs.pos.rect(nil, p_out, det_asp, nil))
 
-    print('', "'%' target resolves against the current layer")
+    print("", "'%' target resolves against the current layer")
     ;; world 100x100: (0.5,0.5,0.4,0.4) C -> (30,30,40,40)
     pico.set.layer(det_pct)
     pico.set.scene [ target = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=:C] ]

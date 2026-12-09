@@ -1,5 +1,6 @@
 ;; `target=` in `pico.layer.images`: the placement of every sub-layer, as in
 ;; `pico.layer.image` and `pico.layer.sub`.
+import string, io
 
 pico.open [ title="Images Target" ]
 

@@ -1,5 +1,6 @@
 ;; A layer with live sub-layers cannot be resized: `pico.set.scene [dim=]`
 ;; and `pico.set.dim` replace the texture that the sub-layers borrow.
+import string
 
 pico.open [ title="Layer sub resize" ]
 

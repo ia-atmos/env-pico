@@ -4,6 +4,7 @@
 ;; Ported from ceu-sdl-storm (Céu + SDL) to Atmos over pico.
 ;; Original by Psyny: https://github.com/psyny
 ;;
+import math
 
 val DROPS_PERSEC_MIN =  10
 val DROPS_PERSEC_MAX = 100
@@ -207,16 +208,16 @@ task Car (G) {
 
     par {
         loop {
-            await :key.dn [key='Left']
+            await :key.dn [key=:Left]
             set phy.x.acc = -400
-            await :key.up [key='Left']
+            await :key.up [key=:Left]
             set phy.x.acc = 0
         }
     } with {
         loop {
-            await :key.dn [key='Right']
+            await :key.dn [key=:Right]
             set phy.x.acc = 400
-            await :key.up [key='Right']
+            await :key.up [key=:Right]
             set phy.x.acc = 0
         }
     }
@@ -300,7 +301,7 @@ task Drop (cloud_phy, G) {
         }
     } with {
         ;; decay: wait for ground hit, then fade out
-        watching until pub.has_collided {
+        watching true -> filter \{ pub.has_collided } {
             await false
         }
         await (DROPS_DECAY_MS * 1ms)

@@ -1,6 +1,7 @@
 ;; A layer and a font released while they are the current layer and the
 ;; font of its pencil, in the loop: in a `:frame` and in a `:draw` handler.
 ;; The world is the current layer again, and the loop goes on with it.
+import io
 `setenv("PICO_ATM_FRAMES", "4:20", 0);`
 
 pico.open [ title="Life loop" ]

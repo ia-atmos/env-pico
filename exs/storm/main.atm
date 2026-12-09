@@ -1,3 +1,4 @@
+import math, os
 val W = 640
 val H = 480
 
@@ -30,7 +31,7 @@ spawn ts.Collisions(G)
 ;; DEBUG: press Down to spawn lightning
 spawn {
     loop {
-        await :key.dn [key='Down']
+        await :key.dn [key=:Down]
         spawn @(G.lights) ts.Light(
             G, [ x=300, y=0 ], 270, 50, false
         )

@@ -1,3 +1,4 @@
+import io, os
 val OUT = "../c/tst/out/"
 val ASR = "../c/tst/asr/"
 

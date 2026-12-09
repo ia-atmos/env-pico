@@ -1,3 +1,4 @@
+import math, string
 val FONT = "../c/res/DejaVuSans.ttf"
 
 pico.open()
@@ -60,7 +61,7 @@ do {
 ;; pico.set.pencil [ text=[font=box] ]: a font loaded explicitly draws the same
 do {
     pin f = pico.font.load(FONT)
-    assert(type(f) == 'native')
+    assert(type(f) == :native)
     pico.set.pencil [ text=[font=f] ]
     assert(pico.get.pencil().text.font == f)
     pico.output.clear()
