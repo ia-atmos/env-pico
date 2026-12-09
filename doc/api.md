@@ -62,16 +62,19 @@ In alphabetical order:
 - **Event**: a table tagged with the type of the event (`tag(e)`)
     - `:quit []`
     - `:window.resize [ w: integer, h: integer ]`
-    - `:key.dn [ key: string, ctrl: boolean, shift: boolean, alt: boolean ]`
+    - `:key.dn [ key: tag, ctrl: boolean, shift: boolean, alt: boolean ]`
     - `:key.up [ ... ]`
     - `:mouse.motion [ '!', x: number, y: number, anchor: Anchor,
         left: boolean, right: boolean, middle: boolean ]`
     - `:mouse.button.dn [ ... ]`
     - `:mouse.button.up [ ... ]`
-    - the tag is a string, as in `tag(e) == :key.dn`, which is also testable
+    - the tag of the event, as in `tag(e) == :key.dn`, which is also testable
       with the operator `??`, as in `e ?? :key.dn` or `e ?? :mouse`
-    - `key` is the name of the key, such as `'A'`, `'Escape'`, `'Up'`, or
-      `'Left'`
+    - `key` is the name of the key as a tag, such as `:A`, `:Escape`, `:Up`, or
+      `:Left`; the modifiers are hierarchical tags, `:Ctrl.Left`,
+      `:Ctrl.Right`, `:Shift.Left`, `:Shift.Right`, `:Alt.Left`,
+      `:Alt.Right`, `:Meta.Left`, `:Meta.Right`, so that `e.key ?? :Shift`
+      tells either Shift (atmos-envs#21)
     - the mouse position of an event is in pixels of the window, not of the
       world (they differ when the world is smaller, 100x100 in a 500x500
       window by default): test it in the frame of the window,
@@ -281,8 +284,8 @@ In alphabetical order:
             - `pico.get.image(['%', w=0.5], "cat.png")` — fills `h`
     - **pico.get.keyboard**: Gets keyboard modifier state.
         - `pico.get.keyboard () ->
-          [ key: string, ctrl: boolean, shift: boolean, alt: boolean ]`
-        - `key` is always the empty string: the call polls the modifiers
+          [ key: tag, ctrl: boolean, shift: boolean, alt: boolean ]`
+        - `key` is always the empty tag (`:""`): the call polls the modifiers
           only, and the key itself only comes in the events `:key.dn` and
           `:key.up`.
     - **pico.get.layer**: Gets the current layer.
@@ -796,7 +799,7 @@ order:
 | Event | Description |
 |-------|-------------|
 | `:quit []` | the window was closed: the loop terminates |
-| `:key.dn [key='A', ctrl=, shift=, alt=, caps=]` | a key was pressed (`caps`: Caps Lock is on) |
+| `:key.dn [key=:A, ctrl=, shift=, alt=, caps=]` | a key was pressed (`caps`: Caps Lock is on) |
 | `:key.up [...]` | a key was released |
 | `:mouse.motion ['!', x=, y=, anchor=, left=, right=, middle=]` | the mouse moved |
 | `:mouse.button.dn [...]` | a mouse button was pressed |
@@ -855,7 +858,7 @@ interaction:
 | Variable | Description |
 |----------|-------------|
 | `PICO_ATM_FRAMES=n:ms` | runs `n` frames, then emits `:quit`; if `ms` is not `0`, each frame lasts exactly `ms` milliseconds and does not wait |
-| `PICO_ATM_KEYS=f:dn:A,...` | presses (`dn`) or releases (`up`) keys at the given frames, as `:key.dn` and `:key.up` events with the given key names; a `dn`/`up` of a modifier (`Left Ctrl`, `Right Ctrl`, `Left Shift`, `Right Shift`, `Left Alt`, `Right Alt`) holds or releases it and a `dn` of `CapsLock` toggles it, so that the following scripted keys carry `ctrl`, `shift`, `alt`, `caps` (also in `pico.get.keyboard()`); e.g. `5:dn:Left Ctrl,6:dn:R,7:up:Left Ctrl` |
+| `PICO_ATM_KEYS=f:dn:A,...` | presses (`dn`) or releases (`up`) keys at the given frames, as `:key.dn` and `:key.up` events with the given key names; a `dn`/`up` of a modifier (`Ctrl.Left`, `Ctrl.Right`, `Shift.Left`, `Shift.Right`, `Alt.Left`, `Alt.Right`, or SDL's names, `Left Ctrl`, ...) holds or releases it and a `dn` of `CapsLock` toggles it, so that the following scripted keys carry `ctrl`, `shift`, `alt`, `caps` (also in `pico.get.keyboard()`); e.g. `5:dn:Ctrl.Left,6:dn:R,7:up:Ctrl.Left` |
 | `PICO_ATM_MOUSE=f:dn:x:y,...` | presses (`dn`) or releases (`up`) the left button, or only moves the mouse (`mv`), at the pixel `(x,y)` of the window at the given frames, as `:mouse.button.dn`, `:mouse.button.up`, and `:mouse.motion` events |
 | `PICO_ATM_RESIZE=f:w:h,...` | resizes the window to `w`x`h` pixels at the given frames, as by the user: the window layer follows, and one `:window.resize` event is emitted |
 | `PICO_ATM_SHOT=f:x.png,...` | saves the window to the given files at the given frames, after the present |
