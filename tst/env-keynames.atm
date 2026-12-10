@@ -1,49 +1,44 @@
-;; Key names are plain tags (no quoted tags, atmos#174): a key of the
-;; keypad is its meaning, then its place (atmos-envs#23), symbols take the names of SDL's keycodes, and any other
-;; character is :U and its code point.
-`setenv("PICO_ATM_FRAMES", "6:20", 0);`
-`setenv("PICO_ATM_KEYS", "2:dn:Keypad Enter,2:dn:-,2:dn:=,3:dn:0,3:dn:Keypad 0,3:dn:Keypad +,4:dn:AC Back,4:dn:\xC3\xA9,4:dn:Keypad &&", 0);`
-
-;; every name SDL gives to a keycode is plain
-```
-for (int i=0; i<512; i++) {
-    SDL_Keycode ks[] = { i, SDL_SCANCODE_TO_KEYCODE(i) };
-    for (int j=0; j<2; j++) {
-        const char* s = _pico_atmos_key_name(SDL_GetKeyName(ks[j]));
-        assert(s[0] != '\0');
-        for (const char* c=s; *c; c++) {
-            assert(_pico_atmos_key_plain(*c));
-        }
-    }
-}
-```
+;; Keys (atmos-envs#23): `char` is the byte of a printable ASCII key,
+;; `key` a tag for a key with no char (and Enter, Space, Tab), `keypad` true
+;; for the keypad; with NumLock off, the keypad gives its navigation keys.
+`setenv("PICO_ATM_FRAMES", "8:20", 0);`
+`setenv("PICO_ATM_KEYS", "2:dn:A,2:dn:-,2:dn:Enter,2:dn:Space,3:dn:Keypad 1,3:dn:Keypad Enter,3:dn:Arrow.Left,3:dn:Function.5,4:dn:Lock.Num,5:dn:Keypad 1,5:dn:Keypad .,6:dn:Page.Up,6:dn:Escape,6:dn:Tab", 0);`
 
 pico.open()
-
-;; NumLock off: the digits of the keypad are their other keys
-```
-SDL_SetModState(KMOD_NONE);
-assert(!strcmp(_pico_atmos_key_name(_pico_atmos_key_numlock("Keypad 1")), "End.Keypad"));
-assert(!strcmp(_pico_atmos_key_name(_pico_atmos_key_numlock("Keypad .")), "Delete.Keypad"));
-SDL_SetModState(KMOD_NUM);
-assert(!strcmp(_pico_atmos_key_name(_pico_atmos_key_numlock("Keypad 1")), "1.Keypad"));
-SDL_SetModState(KMOD_NONE);
-```
 
 pin got = []
 par :any {
     loop k on :key.dn {
-        set got@(k.key) = true
+        set got@+ = k
     }
 } with {
     await :quit
 }
 
-loop _, k in [:Return.Keypad, :Minus, :Equals, :0, :0.Keypad, :Plus.Keypad,
-           :ACBack, :U00E9, :AmpersandAmpersand.Keypad] {
-    assert(got@k, k)
+func is (k, chr, key, keypad) {
+    (k.char == chr) && (k.key == key) && (k.keypad == keypad)
 }
-assert(:0.Keypad ?? :0)
-assert(:Return.Keypad ?? :Return)
-assert(pico.get.keyboard().key == :Unknown)
+
+val ks = got
+assert(is(ks@0, 'a',  nil, nil), "a")
+assert(is(ks@1, '-',  nil, nil), "-")
+assert(is(ks@2, '\n', :Enter, nil), "Enter")
+assert(is(ks@3, ' ',  :Space, nil), "Space")
+assert(is(ks@4, '1',  nil, true), "Keypad 1")
+assert(is(ks@5, '\n', :Enter, true), "Keypad Enter")
+assert(is(ks@6, nil,  :Arrow.Left, nil), "Left")
+assert(is(ks@7, nil,  :Function.5, nil), "F5")
+assert(is(ks@8, nil,  :Lock.Num, nil), "NumLock")
+;; NumLock off: the keypad is navigation
+assert(is(ks@9,  nil, :End, true), "Keypad 1 / End")
+assert(is(ks@10, nil, :Delete, true), "Keypad . / Delete")
+assert(is(ks@11, nil, :Page.Up, nil), "PageUp")
+assert(is(ks@12, nil, :Escape, nil), "Escape")
+assert(is(ks@13, '\t', :Tab, nil), "Tab")
+assert(ks@11.key ?? :Page)
+assert(ks@6.key ?? :Arrow)
+
+;; no key: neither field
+val kb = pico.get.keyboard()
+assert(kb.char == nil && kb.key == nil && kb.keypad == nil)
 print("ok")

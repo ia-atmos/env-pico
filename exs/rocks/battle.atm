@@ -8,7 +8,7 @@ val V = [
         tag = :L,
         pos = 0.1,                  ;; x,y initial position
         ctl = [                     ;; key controls
-            move  = [ l=:A, r=:D, u=:W, d=:S],
+            move  = [ l='a', r='d', u='w', d='s'],
             frame = [ l=0, r=1, u=2, d=3 ],
             shot  = :Shift.Left,
         ],
@@ -19,7 +19,7 @@ val V = [
         tag = :R,
         pos = 0.9,
         ctl = [
-            move = [ l=:Left, r=:Right, u=:Up, d=:Down ],
+            move = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
             frame = [ l=1, r=0, u=2, d=3 ],
             shot = :Shift.Right,
         ],

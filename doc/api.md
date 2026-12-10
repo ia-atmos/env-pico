@@ -62,7 +62,8 @@ In alphabetical order:
 - **Event**: a table tagged with the type of the event (`tag(e)`)
     - `:quit []`
     - `:window.resize [ w: integer, h: integer ]`
-    - `:key.dn [ key: tag, ctrl: boolean, shift: boolean, alt: boolean ]`
+    - `:key.dn [ char: byte, key: tag, keypad: boolean, ctrl: boolean,
+        shift: boolean, alt: boolean, caps: boolean ]`
     - `:key.up [ ... ]`
     - `:mouse.motion [ '!', x: number, y: number, anchor: Anchor,
         left: boolean, right: boolean, middle: boolean ]`
@@ -70,26 +71,27 @@ In alphabetical order:
     - `:mouse.button.up [ ... ]`
     - the tag of the event, as in `tag(e) == :key.dn`, which is also testable
       with the operator `??`, as in `e ?? :key.dn` or `e ?? :mouse`
-    - `key` is the name of the key as a tag, such as `:A`, `:Escape`, `:Up`, or
-      `:Left`; the modifiers are hierarchical tags, `:Ctrl.Left`,
-      `:Ctrl.Right`, `:Shift.Left`, `:Shift.Right`, `:Alt.Left`,
-      `:Alt.Right`, `:Meta.Left`, `:Meta.Right`, so that `e.key ?? :Shift`
-      tells either Shift (atmos-envs#21)
-    - every key name is a plain tag (letters, digits, `_` and `.`; atmos#174):
-        - a key of the keypad is its meaning, then its place
-          (atmos-envs#23): `:1.Keypad`, `:Return.Keypad`, `:Plus.Keypad`,
-          so that `e.key ?? :1` matches both 1s; with NumLock off, the
-          digits and the period are their other keys, `:End.Keypad`,
-          `:Insert.Keypad`, `:Delete.Keypad`, ...
-        - a digit is itself, `:0` ... `:9`
-        - a symbol takes the name of its SDL keycode: `:Minus` (`-`),
-          `:Equals` (`=`), `:Comma`, `:Period`, `:Slash`, `:Semicolon`,
-          `:Quote`, `:LeftBracket`, `:RightBracket`, `:Backslash`,
-          `:Backquote`, `:Plus`, `:Asterisk`, ...; a run of symbols is
-          their names joined, `Keypad &&` is `:AmpersandAmpersand.Keypad`
-        - a name of words loses its spaces, `AC Back` is `:ACBack`
-        - any other character is `:U` and its hex code point, `é` is
-          `:U00E9`; no key is `:Unknown`
+    - a key (atmos-envs#23):
+        - `char` is the byte of a printable ASCII key, lowercase (`'a'`,
+          `'1'`, `'-'`, `' '`), and `'\n'` for Enter, `'\t'` for Tab; `nil`
+          otherwise
+        - `key` is a tag for a key with no char, and for Enter, Space and Tab
+          (which set both fields): `:Enter`, `:Escape`, `:Backspace`, `:Tab`,
+          `:Space`, `:Delete`, `:Insert`, `:Home`, `:End`, `:Menu`,
+          `:PrintScreen`, `:Pause`, `:Page.Up`, `:Page.Down`, `:Arrow.Left`,
+          `:Arrow.Right`, `:Arrow.Up`, `:Arrow.Down`, `:Lock.Caps`,
+          `:Lock.Scroll`, `:Lock.Num`, `:Function.1` ... `:Function.24`;
+          the modifiers `:Ctrl.Left`, `:Ctrl.Right`, `:Shift.Left`,
+          `:Shift.Right`, `:Alt.Left`, `:Alt.Right`, `:Meta.Left`,
+          `:Meta.Right`, so that `e.key ?? :Shift` tells either Shift
+          (atmos-envs#21); another key of SDL is its name with no spaces
+          (`:AudioPlay`); `nil` otherwise
+        - `keypad` is `true` for a key of the keypad, `nil` otherwise; with
+          NumLock off, the digits and the period of the keypad are their
+          navigation keys (`:End`, `:Arrow.Down`, `:Insert`, `:Delete`, ...)
+        - a key that is not ASCII (`ç`) sets neither `char` nor `key`
+        - to match either, `e.key || e.char`, as in
+          `match e.key || e.char { 'a' => ..., :Arrow.Left => ... }`
     - the mouse position of an event is in pixels of the window, not of the
       world (they differ when the world is smaller, 100x100 in a 500x500
       window by default): test it in the frame of the window,
@@ -299,8 +301,8 @@ In alphabetical order:
             - `pico.get.image(['%', w=0.5], "cat.png")` — fills `h`
     - **pico.get.keyboard**: Gets keyboard modifier state.
         - `pico.get.keyboard () ->
-          [ key: tag, ctrl: boolean, shift: boolean, alt: boolean ]`
-        - `key` is always `:Unknown`: the call polls the modifiers
+          [ ctrl: boolean, shift: boolean, alt: boolean, caps: boolean ]`
+        - `char`, `key` and `keypad` are always `nil`: the call polls the modifiers
           only, and the key itself only comes in the events `:key.dn` and
           `:key.up`.
     - **pico.get.layer**: Gets the current layer.
@@ -814,7 +816,7 @@ order:
 | Event | Description |
 |-------|-------------|
 | `:quit []` | the window was closed: the loop terminates |
-| `:key.dn [key=:A, ctrl=, shift=, alt=, caps=]` | a key was pressed (`caps`: Caps Lock is on) |
+| `:key.dn [char='a', key=, keypad=, ctrl=, shift=, alt=, caps=]` | a key was pressed (`caps`: Caps Lock is on) |
 | `:key.up [...]` | a key was released |
 | `:mouse.motion ['!', x=, y=, anchor=, left=, right=, middle=]` | the mouse moved |
 | `:mouse.button.dn [...]` | a mouse button was pressed |
@@ -873,7 +875,7 @@ interaction:
 | Variable | Description |
 |----------|-------------|
 | `PICO_ATM_FRAMES=n:ms` | runs `n` frames, then emits `:quit`; if `ms` is not `0`, each frame lasts exactly `ms` milliseconds and does not wait |
-| `PICO_ATM_KEYS=f:dn:A,...` | presses (`dn`) or releases (`up`) keys at the given frames, as `:key.dn` and `:key.up` events with the given key names; a `dn`/`up` of a modifier (`Ctrl.Left`, `Ctrl.Right`, `Shift.Left`, `Shift.Right`, `Alt.Left`, `Alt.Right`, or SDL's names, `Left Ctrl`, ...; any SDL name is also accepted, as `Keypad Enter` or `-`, and becomes its plain tag) holds or releases it and a `dn` of `CapsLock` toggles it, so that the following scripted keys carry `ctrl`, `shift`, `alt`, `caps` (also in `pico.get.keyboard()`); e.g. `5:dn:Ctrl.Left,6:dn:R,7:up:Ctrl.Left` |
+| `PICO_ATM_KEYS=f:dn:a,...` | presses (`dn`) or releases (`up`) keys at the given frames, as `:key.dn` and `:key.up` events; a key is one ASCII character (`a`, `A` is also `a`, `-`), a name of `key` (`Enter`, `Arrow.Left`, `Function.5`, `Ctrl.Left`), or a name of SDL (`Keypad 1`, `Left Ctrl`); a `dn`/`up` of a modifier holds or releases it, and a `dn` of `Lock.Caps` or `Lock.Num` toggles it (NumLock starts on), so that the following scripted keys carry `ctrl`, `shift`, `alt`, `caps` (also in `pico.get.keyboard()`); e.g. `5:dn:Ctrl.Left,6:dn:r,7:up:Ctrl.Left` |
 | `PICO_ATM_MOUSE=f:dn:x:y,...` | presses (`dn`) or releases (`up`) the left button, or only moves the mouse (`mv`), at the pixel `(x,y)` of the window at the given frames, as `:mouse.button.dn`, `:mouse.button.up`, and `:mouse.motion` events |
 | `PICO_ATM_RESIZE=f:w:h,...` | resizes the window to `w`x`h` pixels at the given frames, as by the user: the window layer follows, and one `:window.resize` event is emitted |
 | `PICO_ATM_SHOT=f:x.png,...` | saves the window to the given files at the given frames, after the present |

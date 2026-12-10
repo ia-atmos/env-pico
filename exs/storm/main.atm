@@ -31,7 +31,7 @@ spawn ts.Collisions(G)
 ;; DEBUG: press Down to spawn lightning
 spawn {
     loop {
-        await :key.dn [key=:Down]
+        await :key.dn [key=:Arrow.Down]
         spawn @(G.lights) ts.Light(
             G, [ x=300, y=0 ], 270, 50, false
         )

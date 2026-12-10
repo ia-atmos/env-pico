@@ -1228,10 +1228,10 @@ loop {                              ;; main loop
         }
         tag(e) == :key.dn => {
             match e.key {
-                :Up    => { set k.y = k.y - 1 }
-                :Down  => { set k.y = k.y + 1 }
-                :Left  => { set k.x = k.x - 1 }
-                :Right => { set k.x = k.x + 1 }
+                :Arrow.Up    => { set k.y = k.y - 1 }
+                :Arrow.Down  => { set k.y = k.y + 1 }
+                :Arrow.Left  => { set k.x = k.x - 1 }
+                :Arrow.Right => { set k.x = k.x + 1 }
             }
         }
     }
@@ -1447,10 +1447,10 @@ par {
 } with {
     loop e on :key.dn {
         match e.key {
-            :Up    => { set k.y = k.y - 1 }
-            :Down  => { set k.y = k.y + 1 }
-            :Left  => { set k.x = k.x - 1 }
-            :Right => { set k.x = k.x + 1 }
+            :Arrow.Up    => { set k.y = k.y - 1 }
+            :Arrow.Down  => { set k.y = k.y + 1 }
+            :Arrow.Left  => { set k.x = k.x - 1 }
+            :Arrow.Right => { set k.x = k.x + 1 }
         }
     }
 }

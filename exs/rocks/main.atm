@@ -48,9 +48,9 @@ spawn {    ;; POINTS
 ;;;
 loop {
     ;; ENTER-TO-START
-    watching :key.dn [key=:Return] {
+    watching :key.dn [key=:Enter] {
         ;;;
-        ;; Spawns the blinking message, and awaits a :Return press.
+        ;; Spawns the blinking message, and awaits a :Enter press.
         ;;;
         loop {
             ;; 500ms on
@@ -78,7 +78,7 @@ loop {
     ;;  * awaits 'P' to unmute battle
     spawn {
         loop {
-            await :key.dn [key=:P]
+            await :key.dn [char='p']
             mute battle(true)
             spawn {
                 val p = [ '%', x=0.5, y=0.5 ]
@@ -86,7 +86,7 @@ loop {
                     pico.output.draw.image("imgs/pause.png", p)
                 }
             }
-            await :key.dn [key=:P]
+            await :key.dn [char='p']
             mute battle(false)
         }
     }

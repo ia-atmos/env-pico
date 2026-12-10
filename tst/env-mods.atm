@@ -9,12 +9,12 @@ pico.open()
 pin got = []
 par :any {
     loop k on :key.dn {
-        val key = k.key
+        val key = k.key || k.char
         set got@key = k
     }
 } with {
     loop on :frame {
-        if got.R && (got.kb_ctrl == nil) {
+        if got@('r') && (got.kb_ctrl == nil) {
             set got.kb_ctrl = pico.get.keyboard().ctrl
         }
     }
@@ -23,7 +23,7 @@ par :any {
 }
 
 ;; ctrl held from frame 2 to 4
-assert(got.R.ctrl && !got.R.shift && !got.R.alt && !got.R.caps)
+assert(got@('r').ctrl && !got@('r').shift && !got@('r').alt && !got@('r').caps)
 assert(got.kb_ctrl, "pico.get.keyboard() sees the scripted ctrl")
 ;; the modifier key itself carries its own state
 val lctrl = got@(:Ctrl.Left)
@@ -33,13 +33,13 @@ assert(lctrl.ctrl)
 assert(lctrl.key ?? :Ctrl)
 assert(got@(:Shift.Right).key ?? :Shift)
 assert(got@(:Alt.Left).key ?? :Alt)
-assert(got.A.key !? :Shift)
+assert(got@('a').key !? :Shift)
 ;; shift held at frame 5 only
-assert(got.A.shift && !got.A.ctrl)
-assert(!got.B.shift)
+assert(got@('a').shift && !got@('a').ctrl)
+assert(!got@('b').shift)
 ;; caps toggled on at 7, off at 9
-assert(got.C.caps && !got.C.shift)
-assert(!got.D.caps)
+assert(got@('c').caps && !got@('c').shift)
+assert(!got@('d').caps)
 ;; alt pressed before E in the same frame
-assert(got.E.alt && !got.D.alt)
+assert(got@('e').alt && !got@('d').alt)
 print("ok")
