@@ -1,8 +1,7 @@
 import math, os, to
 val W, H = 640, 480
 
-pico.open()
-pico.set.app [ title="The Battle of Ships" ]
+pico.open [ title="The Battle of Ships" ]
 pico.set.dim ['!', w=640, h=480]
 
 math.randomseed(os.time())

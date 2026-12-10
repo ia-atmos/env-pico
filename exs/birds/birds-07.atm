@@ -1,7 +1,6 @@
 import math, os
 
-pico.open()
-pico.set.app [ title="Birds - 07 (collision)" ]
+pico.open [ title="Birds - 07 (collision)" ]
 pico.set.dim ['!', w=640, h=480]
 
 

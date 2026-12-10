@@ -1,7 +1,6 @@
 import math, os
 
-pico.open()
-pico.set.app [ title="Birds - 06 (pool/scope)" ]
+pico.open [ title="Birds - 06 (pool/scope)" ]
 pico.set.dim ['!', w=640, h=480]
 
 
