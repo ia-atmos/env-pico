@@ -62,7 +62,7 @@ In alphabetical order:
 - **Event**: a table tagged with the type of the event (`tag(e)`)
     - `:quit []`
     - `:window.resize [ w: integer, h: integer ]`
-    - `:key.dn [ char: byte, key: tag, keypad: boolean, ctrl: boolean,
+    - `:key.dn [ char: byte, key: tag, keypad: boolean, raw: integer, ctrl: boolean,
         shift: boolean, alt: boolean, caps: boolean ]`
     - `:key.up [ ... ]`
     - `:mouse.motion [ '!', x: number, y: number, anchor: Anchor,
@@ -89,7 +89,10 @@ In alphabetical order:
         - `keypad` is `true` for a key of the keypad, `nil` otherwise; with
           NumLock off, the digits and the period of the keypad are their
           navigation keys (`:End`, `:Arrow.Down`, `:Insert`, `:Delete`, ...)
-        - a key that is not ASCII (`ç`) sets neither `char` nor `key`
+        - `raw` is the keycode of SDL, always set, not portable across
+          environments (atmos-envs#23)
+        - a key that is not ASCII (`ç`) sets neither `char` nor `key`, only
+          `raw`
         - to match either, `e.key || e.char`, as in
           `match e.key || e.char { 'a' => ..., :Arrow.Left => ... }`
     - the mouse position of an event is in pixels of the window, not of the
@@ -301,8 +304,8 @@ In alphabetical order:
             - `pico.get.image(['%', w=0.5], "cat.png")` — fills `h`
     - **pico.get.keyboard**: Gets keyboard modifier state.
         - `pico.get.keyboard () ->
-          [ ctrl: boolean, shift: boolean, alt: boolean, caps: boolean ]`
-        - `char`, `key` and `keypad` are always `nil`: the call polls the modifiers
+          [ raw: integer, ctrl: boolean, shift: boolean, alt: boolean, caps: boolean ]`
+        - `char`, `key` and `keypad` are always `nil`, and `raw` is `0`: the call polls the modifiers
           only, and the key itself only comes in the events `:key.dn` and
           `:key.up`.
     - **pico.get.layer**: Gets the current layer.
@@ -816,7 +819,7 @@ order:
 | Event | Description |
 |-------|-------------|
 | `:quit []` | the window was closed: the loop terminates |
-| `:key.dn [char='a', key=, keypad=, ctrl=, shift=, alt=, caps=]` | a key was pressed (`caps`: Caps Lock is on) |
+| `:key.dn [char='a', key=, keypad=, raw=, ctrl=, shift=, alt=, caps=]` | a key was pressed (`caps`: Caps Lock is on) |
 | `:key.up [...]` | a key was released |
 | `:mouse.motion ['!', x=, y=, anchor=, left=, right=, middle=]` | the mouse moved |
 | `:mouse.button.dn [...]` | a mouse button was pressed |

@@ -37,8 +37,12 @@ assert(is(ks@12, nil, :Escape, nil), "Escape")
 assert(is(ks@13, '\t', :Tab, nil), "Tab")
 assert(ks@11.key ?? :Page)
 assert(ks@6.key ?? :Arrow)
+;; raw: the keycode of SDL, also for the keypad
+assert(ks@0.raw == 'a')
+assert(ks@4.raw == `:number SDLK_KP_1`)
+assert(ks@9.raw == `:number SDLK_KP_1`)
 
 ;; no key: neither field
 val kb = pico.get.keyboard()
-assert(kb.char == nil && kb.key == nil && kb.keypad == nil)
+assert(kb.char == nil && kb.key == nil && kb.keypad == nil && kb.raw == 0)
 print("ok")
