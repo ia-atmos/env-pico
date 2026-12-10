@@ -18,14 +18,11 @@ task Bird (y, speed) {
     var img = dn
     watching true -> filter \{ (it ?? :collided) || (rect.x > 1) } {
         par {
-            var ang = 0
             loop us on :clock {
-                val v = speed*us / 1000
-                set rect.x = rect.x + v/1000
-                set rect.y = y - (speed * math.sin(ang) / 5)
-                set ang = ang + (math.pi * v /100)
-                val tmp = ((ang + math.pi/2) / math.pi) --> math.floor
-                set img = if (tmp%2)==0 => up => dn
+                set rect.x = rect.x + speed*us/1000000
+                val ang = 10 * math.pi * rect.x
+                set rect.y = y - speed/5 * math.sin(ang)
+                set img = if math.cos(ang) >= 0 => up => dn
             }
         } with {
             loop on :draw {
