@@ -1,0 +1,38 @@
+;; Key names are plain tags (no quoted tags, atmos#174): the keypad is
+;; hierarchical, symbols take the names of SDL's keycodes, and any other
+;; character is :U and its code point.
+`setenv("PICO_ATM_FRAMES", "6:20", 0);`
+`setenv("PICO_ATM_KEYS", "2:dn:Keypad Enter,2:dn:-,2:dn:=,3:dn:0,3:dn:Keypad 0,3:dn:Keypad +,4:dn:AC Back,4:dn:\xC3\xA9,4:dn:Keypad &&", 0);`
+
+;; every name SDL gives to a keycode is plain
+```
+for (int i=0; i<512; i++) {
+    SDL_Keycode ks[] = { i, SDL_SCANCODE_TO_KEYCODE(i) };
+    for (int j=0; j<2; j++) {
+        const char* s = _pico_atmos_key_name(SDL_GetKeyName(ks[j]));
+        assert(s[0] != '\0');
+        for (const char* c=s; *c; c++) {
+            assert(_pico_atmos_key_plain(*c));
+        }
+    }
+}
+```
+
+pico.open()
+
+pin got = []
+par :any {
+    loop k on :key.dn {
+        set got@(k.key) = true
+    }
+} with {
+    await :quit
+}
+
+loop _, k in [:Keypad.Enter, :Minus, :Equals, :0, :Keypad.0, :Keypad.Plus,
+           :ACBack, :U00E9, :Keypad.AmpersandAmpersand] {
+    assert(got@k, k)
+}
+assert(:Keypad.Enter ?? :Keypad)
+assert(pico.get.keyboard().key == :Unknown)
+print("ok")

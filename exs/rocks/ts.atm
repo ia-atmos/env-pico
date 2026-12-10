@@ -107,18 +107,18 @@ task Shot (V, pos, vy) {
 }
 
 pin ships = [
-    @(:"imgs/ship-L.gif") = pico.layer.images [
+    L = pico.layer.images [
         path  = "imgs/ship-L.gif",
         sheet = ['#', w=1, h=SHIP_FRAMES],
     ],
-    @(:"imgs/ship-R.gif") = pico.layer.images [
+    R = pico.layer.images [
         path  = "imgs/ship-R.gif",
         sheet = ['#', w=1, h=SHIP_FRAMES],
     ],
 ]
 
 task Ship (V, shots) {
-    val frames = ships@(to.tag(V.img, true))     ;; keyed by the tag of the path
+    val frames = ships@(V.tag)     ;; keyed by the tag of the ship
     val vel = [x=0,y=0]
     val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.075 ]
 
