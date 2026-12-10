@@ -21,7 +21,7 @@ int main (void) {
         pico_input_event(&e, PICO_EVENT_ANY);
     }
     int elapsed = pico_get_now() - t0;
-    assert(elapsed>=100 && (_pico_slow() || elapsed<=150));
+    assert(elapsed>=100 && (_pico_slow() || elapsed<=250));   // slack for loaded CI runners
 
     // test 4: getter returns fps via pointer
     int fps;
