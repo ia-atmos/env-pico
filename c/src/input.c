@@ -226,6 +226,20 @@ static void _sdl_to_pico (SDL_Event* sdl, Pico_Event* pico) {
     }
 }
 
+// the code of the user event pushed by `pico_input_wake`
+#define PICO_WAKE_CODE 0x5057414B   // "PWAK"
+
+// a wait that ended by `pico_input_wake`, not by its deadline
+static int _woken = 0;
+
+void pico_input_wake (void) {
+    SDL_Event e;
+    SDL_zero(e);
+    e.type = SDL_USEREVENT;
+    e.user.code = PICO_WAKE_CODE;
+    SDL_PushEvent(&e);
+}
+
 int pico_input_event_timeout (Pico_Event* evt, int type, int timeout) {
     _pico_guard();
     int t0 = SDL_GetTicks();
@@ -243,6 +257,14 @@ int pico_input_event_timeout (Pico_Event* evt, int type, int timeout) {
             continue;
         }
         if (!has && timeout!=-1) {
+            if (evt != NULL) {
+                evt->type = PICO_EVENT_NONE;
+            }
+            return tn - t0;
+        }
+
+        if (has && sdl.type==SDL_USEREVENT && sdl.user.code==PICO_WAKE_CODE) {
+            _woken = 1;
             if (evt != NULL) {
                 evt->type = PICO_EVENT_NONE;
             }
@@ -271,12 +293,28 @@ int pico_input_event_timeout (Pico_Event* evt, int type, int timeout) {
     }
 }
 
-int pico_input_event (Pico_Event* evt, int type) {
+int pico_input_event_max (Pico_Event* evt, int type, int max, int* frame) {
     _pico_guard();
+    Pico_Event xevt;
+    if (evt == NULL) {
+        evt = &xevt;
+    }
+    int xframe;
+    if (frame == NULL) {
+        frame = &xframe;
+    }
+    *frame = 1;
 
-    // no pacing: poll (ms==0) or block forever (ms==-1)
-    if (G.expert.ms==0 || G.expert.ms==-1) {
-        return pico_input_event_timeout(evt, type, G.expert.ms);
+    // no pacing: poll (ms==0), or block until an event (ms==-1), up to max
+    if (G.expert.ms == 0) {
+        return pico_input_event_timeout(evt, type, 0);
+    }
+    if (G.expert.ms == -1) {
+        _woken = 0;
+        int dt = pico_input_event_timeout(evt, type, max);
+        *frame = (evt->type != PICO_EVENT_NONE);
+        _woken = 0;
+        return dt;
     }
 
     // late frame: resync t0, tick now with no event
@@ -286,26 +324,29 @@ int pico_input_event (Pico_Event* evt, int type) {
         while (G.expert.t0+G.expert.ms <= now) {
             G.expert.t0 += G.expert.ms;
         }
-#if 0
-        cur = 0;
-#else
-        if (evt != NULL) {
-            evt->type = PICO_EVENT_NONE;
-        }
+        evt->type = PICO_EVENT_NONE;
         return 0;
-#endif
     }
 
-    // wait until deadline: NONE means frame tick, so advance t0
-    Pico_Event xevt;
-    if (evt == NULL) {
-        evt = &xevt;
-    }
-    int dt = pico_input_event_timeout(evt, type, cur);
+    // wait until the deadline, or up to max: NONE at the deadline is the
+    // tick of the frame, so t0 advances; NONE before it (max, or a wake)
+    // is no frame
+    int bounded = (max>=0 && max<cur);
+    _woken = 0;
+    int dt = pico_input_event_timeout(evt, type, bounded ? max : cur);
     if (evt->type == PICO_EVENT_NONE) {
-        G.expert.t0 += G.expert.ms;
+        if (_woken || bounded) {
+            *frame = 0;
+        } else {
+            G.expert.t0 += G.expert.ms;
+        }
     }
+    _woken = 0;
     return dt;
+}
+
+int pico_input_event (Pico_Event* evt, int type) {
+    return pico_input_event_max(evt, type, -1, NULL);
 }
 
 int pico_input_delay (int ms) {

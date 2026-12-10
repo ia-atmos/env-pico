@@ -1,6 +1,7 @@
 ;; `pico.check` does not depend on the current directory: `tst/run.sh`
 ;; exports PICO_ROOT, the absolute root of the repository, and the files are
 ;; `$PICO_ROOT/c/tst/out/<name>.png` and `$PICO_ROOT/c/tst/asr/<name>.png`.
+import io, os, vector
 
 ```:prelude.c
 #include <unistd.h>
@@ -8,7 +9,7 @@
 
 val root = os.getenv("PICO_ROOT")
 assert(root, "PICO_ROOT is not set")
-assert(string.sub(root,0,0) == "/", "PICO_ROOT is not absolute")
+assert(root@0 == '/', "PICO_ROOT is not absolute")
 
 func exists (path) {
     pin f = io.open(path, "rb")
@@ -32,9 +33,9 @@ assert(exists(root ++ "/c/tst/out/init-01.png"), "no output")
 ;; a picture with no reference still fails
 do {
     val ok, err = catch true { pico.check("check-root-none") }
-    if os.getenv("PICO_CHECK_ASR") == "1" {
+    if os.getenv("PICO_CHECK_ASR") ?? ("1") {
         assert(!ok)
-        assert(string.find(err, "FAIL: check-root-none"), err)
+        assert(vector.find(err, "FAIL: check-root-none"), err)
     }
     os.remove(root ++ "/c/tst/out/check-root-none.png")
 }

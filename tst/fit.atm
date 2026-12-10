@@ -1,3 +1,4 @@
+import vector
 pico.open()
 pico.set.app [ title="Fit" ]
 val window = pico.layer.window
@@ -60,7 +61,7 @@ pico.check("fit-05")
 ;; an invalid name is an error
 do {
     val ok, err = catch true { pico.set.scene [ fit=:crop ] }
-    assert(!ok && string.find(err, "invalid fit"))
+    assert(!ok && vector.find(err, "invalid fit"))
 }
 
 pico.close()

@@ -1,0 +1,16 @@
+;; Expert mode with no fps: frames come only with input events, but a timer
+;; still awakes the program, with no frame (atmos-envs#22).
+pico.open [ show=false ]
+pico.set.expert(true)
+var frames = 0
+spawn {
+    loop on :frame {
+        set frames = frames + 1
+    }
+}
+val t0 = pico.get.now()
+await 100ms
+val dt = pico.get.now() - t0
+assert(dt>=100 && dt<1000, "timer late")
+assert(frames <= 1, "no frames with no input")
+print("ok")

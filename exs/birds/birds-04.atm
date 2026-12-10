@@ -1,3 +1,4 @@
+import math, os
 pico.open()
 pico.set.app [ title="Birds - 04 (bounded)" ]
 pico.set.dim ['!', w=640, h=480]

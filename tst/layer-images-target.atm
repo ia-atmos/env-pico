@@ -1,5 +1,6 @@
 ;; `target=` in `pico.layer.images`: the placement of every sub-layer, as in
 ;; `pico.layer.image` and `pico.layer.sub`.
+import io, vector
 
 pico.open [ title="Images Target" ]
 
@@ -73,8 +74,8 @@ do {
     val a = shot("01", \{ pico.output.draw.layer(grid@3) })
     val b = shot("02", \{ pico.output.draw.layer(plain@3, R) })
     val c = shot("03", \{ pico.output.draw.layer(plain@3) })
-    assert(a == b, "target vs rect")
-    assert(a != c, "target vs default")
+    assert(a ?? b, "target vs rect")
+    assert(a !? c, "target vs default")
 }
 
 print("attached: the same as pico.layer.sub with the target")
@@ -98,8 +99,8 @@ do {
         set b = shot("05", \{})
     }
     val c = shot("06", \{})
-    assert(a == b, "images vs sub")
-    assert(a != c, "attached vs nothing")
+    assert(a ?? b, "images vs sub")
+    assert(a !? c, "attached vs nothing")
 }
 
 print("invalid target")
@@ -110,7 +111,7 @@ do {
         ]
     }
     assert(!ok)
-    assert(string.find(err, "expected rect table"), err)
+    assert(vector.find(err, "expected rect table"), err)
     print("error", err)
 }
 

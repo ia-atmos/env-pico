@@ -1,3 +1,4 @@
+import math, os
 pico.open()
 pico.set.app [ title="Birds - 09 (blink)" ]
 pico.set.dim ['!', w=640, h=480]
@@ -16,7 +17,7 @@ task Bird (y, speed) {
         rect  = rect,
     ]
     var img = dn
-    watching until (rect.x>1) {
+    watching true -> filter \{ rect.x>1 } {
         watching :collided {
             par {
                 var ang = 0
@@ -35,7 +36,7 @@ task Bird (y, speed) {
             }
         }
         set pub.alive = false
-        watching until (rect.y>0.9) {
+        watching true -> filter \{ rect.y>0.9 } {
             par {
                 loop us on :clock {
                     set rect.y = rect.y + ((us/1000)/1000)
@@ -69,8 +70,8 @@ par {
     }
 } with {
     loop on :clock {
-        loop _,b1 in birds {
-            loop _,b2 in birds {
+        loop b1 in birds {
+            loop b2 in birds {
                 val col = (b1!=b2) && b1.pub.alive && b2.pub.alive &&
                             pico.vs.rect.rect(b1.pub.rect,b2.pub.rect)
                 if col {

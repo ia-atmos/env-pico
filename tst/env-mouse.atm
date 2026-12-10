@@ -3,6 +3,7 @@
 ;;  - the mouse moves at frame 2, presses at frame 4, drags at frame 6,
 ;;    releases and moves away at frame 8 (in pixels of the window, 500x500)
 ;;  - screenshot at frame 7
+import io, vector, to, string
 `setenv("PICO_ATM_FRAMES", "12:20", 0);`
 `setenv("PICO_ATM_MOUSE", "2:mv:100:50,4:dn:250:250,6:mv:300:260,8:up:300:260,8:mv:10:20", 0);`
 `setenv("PICO_ATM_SHOT", "7:../c/tst/out/env-mouse-01.png", 0);`
@@ -14,7 +15,7 @@ val window = pico.layer.window
 func shape (t) {
     val ks = []
     loop k,v in t {
-        set ks@+ = tostring(k) ++ ":" ++ type(v)
+        set ks@+ = string.format("%s:%s", k, type(v))
     }
     vector.sort(ks)
     var s = ""
@@ -28,16 +29,16 @@ func shape (t) {
 pico.set.mouse(window, ['!', x=30, y=40, anchor=:NW])
 val real = pico.input.event(:mouse.motion, 500)
 assert(real, "no real event")
-print("real", real.tag, shape(real), shape(real.anchor))
+print("real", tag(real), shape(real), shape(real.anchor))
 assert(real@0=='!' && real.x==30.5 && real.y==40.5)
 
 ;; a scripted event: the tag, the position in the window, the left button
-func check (e, tag, px, py, left) {
-    print(e.tag, e@0, e.x, e.y, e.anchor.x, e.anchor.y, e.left, e.right, e.middle)
-    assert(e.tag == tag)
+func check (e, etag, px, py, left) {
+    print(tag(e), e@0, e.x, e.y, e.anchor.x, e.anchor.y, e.left, e.right, e.middle)
+    assert(tag(e) == etag)
     assert(e ?? :mouse)
-    assert(shape(e) == shape(real), "shape")
-    assert(shape(e.anchor) == shape(real.anchor), "shape of anchor")
+    assert(shape(e) ?? shape(real), "shape")
+    assert(shape(e.anchor) ?? shape(real.anchor), "shape of anchor")
     ;; pixels of the window, anchor :C
     assert(e@0 == '!')
     assert(e.x==px+0.5 && e.y==py+0.5)
@@ -104,7 +105,7 @@ par :any {
     await false
 } with {
     val e = await :quit
-    print("quit", e.tag, frames, n)
+    print("quit", tag(e), frames, n)
 }
 assert(frames==12 && n==5)
 print("rect", x, y)
@@ -130,7 +131,7 @@ func same (a, b) {
     val c2 = io.read(f2, :all)
     io.close(f1)
     io.close(f2)
-    c1 == c2
+    c1 ?? c2
 }
 assert(same("../c/tst/out/env-mouse-01.png", "../c/tst/out/env-mouse-02.png"), "env-mouse-01 vs env-mouse-02")
 

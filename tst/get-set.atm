@@ -1,3 +1,4 @@
+import vector
 pico.open()
 pico.set.app [ title="Get-Set" ]
 pico.set.layer(pico.layer.window)
@@ -70,7 +71,7 @@ do {
     ;; the fields of before the split say where they went
     val func fails (msg, f) {
         val ok, err = catch true { f() }
-        assert(!ok && string.find(err, msg), "expected error : " ++ msg)
+        assert(!ok && vector.find(err, msg), "expected error : " ++ msg)
     }
     fails("unexpected field 'style' : expected in 'shape'", \{ pico.set.pencil [ style=:fill ] })
     fails("unexpected field 'bold' : expected in 'text'",   \{ pico.set.pencil [ bold=true ] })
@@ -113,7 +114,7 @@ do {
     pico.set.app(w1)
     val w2 = pico.get.app()
     assert(w2.fullscreen == w1.fullscreen)
-    assert(w2.title == w1.title)
+    assert(w2.title ?? w1.title)
     pico.set.layer(pico.layer.window)
     val c = pico.get.effect().color
     val d = pico.get.scene().dim

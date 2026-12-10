@@ -1,5 +1,6 @@
 ;; §7 (dim, tile) joint resolution: assert texture dim (D) and stored
 ;; tile (T). Mirrors c/tst/tile-modes.c. Behavioral (no image).
+import string
 
 pico.open()
 

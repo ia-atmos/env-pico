@@ -1,3 +1,4 @@
+import math, os
 pico.open()
 pico.set.app [ title="Birds - 07 (collision)" ]
 pico.set.dim ['!', w=640, h=480]
@@ -15,7 +16,7 @@ task Bird (y, speed) {
         rect = rect,
     ]
     var img = dn
-    watching <:collided || until (rect.x>1)> {
+    watching true -> filter \{ (it ?? :collided) || (rect.x > 1) } {
         par {
             var ang = 0
             loop us on :clock {
@@ -44,8 +45,8 @@ par {
     }
 } with {
     loop on :clock {
-        loop _,b1 in birds {
-            loop _,b2 in birds {
+        loop b1 in birds {
+            loop b2 in birds {
                 val col = (b1!=b2) && pico.vs.rect.rect(b1.pub.rect,b2.pub.rect)
                 if col {
                     emit @b1 :collided

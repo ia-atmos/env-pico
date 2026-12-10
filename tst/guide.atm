@@ -2,6 +2,7 @@
 ;; Mirrors the scenes of the user guide (lua/doc/guide.md) for interactive
 ;; inspection.
 ;; State carries between scenes; restarts only where the guide explicitly does.
+import math
 
 ;;-----------------------------------------------------------------------------
 ;; Section 2: Initialization
@@ -81,14 +82,14 @@ pico.check("guide-02-01-01")
 ;; §3.3.a: two texts, second uses DejaVu
 pico.set.app [ title="guide-03-03-01" ]
 pico.output.draw.text("Hello", ['!', x=50, y=33, h=30])
-pico.set.pencil [ text=[font='../c/res/DejaVuSans.ttf'] ]
+pico.set.pencil [ text=[font="../c/res/DejaVuSans.ttf"] ]
 pico.output.draw.text("Hello", ['!', x=50, y=66, h=30])
 pico.check("guide-03-03-01")
 
 ;; §3.3.b: image (clear + draw)
 pico.set.app [ title="guide-03-03-02" ]
 pico.output.clear()
-pico.output.draw.image('../c/res/open.png', ['!', x=50, y=50])
+pico.output.draw.image("../c/res/open.png", ['!', x=50, y=50])
 pico.check("guide-03-03-02")
 
 ;; §3.3.c: pixmap (PI = 10x10 blue circle with silver pi inside)
@@ -149,7 +150,7 @@ pico.check("guide-04-01-01")
 ;; §5: target moves world to a smaller bottom-right region
 pico.close(); pico.open()
 pico.set.app [ title="guide-05-00-01" ]
-pico.output.draw.image('../c/res/open.png',
+pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
 pico.set.scene [ target = ['%', x=0.8, y=0.8, w=0.3, h=0.2] ]
 pico.check("guide-05-00-01")
@@ -165,7 +166,7 @@ pico.check("guide-05-00-02")
 pico.close(); pico.open()
 pico.set.app [ title="guide-05-00-03" ]
 pico.set.scene [ clip = ['%', x=0.5, y=0.5, w=0.25, h=0.25] ]
-pico.output.draw.image('../c/res/open.png',
+pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
 pico.check("guide-05-00-03")
 
@@ -175,7 +176,7 @@ pico.set.app [ title="guide-05-01-01" ]
 pico.set.layer(pico.layer.window)
 pico.set.effect [ color=:black ]
 pico.set.layer(pico.layer.world)
-pico.output.draw.image('../c/res/open.png',
+pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
 pico.check("guide-05-01-01")
 
@@ -209,7 +210,7 @@ pico.check("guide-06-01-01")
 ;; §6.1.b: circle drawn pixel-by-pixel
 pico.output.clear()
 pico.set.app [ title="guide-06-01-02" ]
-loop i in (1,400) {
+loop i in (1, 401) {
     val rad = i * math.pi / 180
     pico.output.draw.pixel [ '%',
         x = 0.5 + 0.3*math.cos(rad),
@@ -221,7 +222,7 @@ pico.check("guide-06-01-02")
 ;; §6.3: image (pico.input.loop omitted; would block tests)
 pico.output.clear()
 pico.set.app [ title="guide-06-03-01" ]
-pico.output.draw.image('../c/res/open.png',
+pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
 pico.check("guide-06-03-01")
 
@@ -307,7 +308,7 @@ pico.check("guide-07-04-02")
 ;;                (delay omitted in tests)
 pico.close(); pico.open()
 pico.set.app [ title="guide-07-05-01" ]
-loop i in (1,5) {
+loop i in (1, 6) {
     pico.output.clear()
     pico.output.draw.text(i, ['%', x=0.5, y=0.5, h=0.7])
     if i==3 { pico.check("guide-07-05-01") }
@@ -391,7 +392,7 @@ pico.set.app [ title="guide-10-01-01" ]
 pico.set.pencil [ color=:red ]
 pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
 val path = pico.output.screenshot(pico.layer.window, "../c/tst/out/guide-10-01-01.png")
-assert(path == "../c/tst/out/guide-10-01-01.png")
+assert(path ?? ("../c/tst/out/guide-10-01-01.png"))
 pico.check("guide-10-01-01")
 
 ;; §10.1.b: screenshot with crop rect

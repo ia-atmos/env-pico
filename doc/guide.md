@@ -291,7 +291,7 @@ To write a text, we call `pico.output.draw.text`:
 <table>
 <tr><td><pre>
 pico.output.draw.text("Hello", ['!', x=50, y=33, h=30])
-pico.set.pencil [ text=[font='../c/res/DejaVuSans.ttf'] ]
+pico.set.pencil [ text=[font="../c/res/DejaVuSans.ttf"] ]
 pico.output.draw.text("Hello", ['!', x=50, y=66, h=30])
 </pre>
 </td><td>
@@ -315,7 +315,7 @@ The field `font` also accepts a font loaded with `pico.font.load(path)`, or
 `true` to switch back to the built-in font:
 
 ```
-pin font = pico.font.load('../c/res/DejaVuSans.ttf')
+pin font = pico.font.load("../c/res/DejaVuSans.ttf")
 pico.set.pencil [ text=[font=font] ]       ;; same effect as the path
 pico.set.pencil [ text=[font=true] ]       ;; back to the built-in font
 ```
@@ -325,7 +325,7 @@ To draw an [image](../c/res/open.png), we call `pico.output.draw.image`:
 <table>
 <tr><td><pre>
 pico.output.clear()
-pico.output.draw.image('../c/res/open.png', ['!', x=50, y=50])
+pico.output.draw.image("../c/res/open.png", ['!', x=50, y=50])
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-03-03-02.png" width="200">
@@ -491,7 +491,7 @@ window:
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-pico.output.draw.image('../c/res/open.png',
+pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
 pico.set.scene [
     target = ['%', x=0.8, y=0.8, w=0.3, h=0.2],
@@ -532,7 +532,7 @@ pico.close() ; pico.open()
 pico.set.scene [
     clip = ['%', x=0.5, y=0.5, w=0.25, h=0.25],
 ]
-pico.output.draw.image('../c/res/open.png',
+pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
 </pre>
 </td><td>
@@ -558,7 +558,7 @@ pico.close() ; pico.open()
 pico.set.layer(pico.layer.window) ;; (typically grey to distinguish from world)
 pico.set.effect [ color=:black ]
 pico.set.layer(pico.layer.world)
-pico.output.draw.image('../c/res/open.png',
+pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
 </pre>
 </td><td>
@@ -645,7 +645,7 @@ Here, we draw a circle pixel by pixel:
 <table>
 <tr><td><pre>
 pico.output.clear()
-loop i in (1,400) {
+loop i in (1, 401) {
     val rad = i * math.pi / 180
     pico.output.draw.pixel [ '%',
         x = 0.5 + 0.3*math.cos(rad),
@@ -671,11 +671,11 @@ Let's create a simple loop to explore the possibilities:
 ```
 loop {
     val e,ms = pico.input.event()
-    print("EVENT", ms, e.tag)
+    print("EVENT", ms, tag(e))
     loop k,v in e {
-        print('', k, v)
+        print("", k, v)
     }
-    if e.tag==:key.dn && e.key=='Escape' {
+    if tag(e)==:key.dn && e.key==:Escape {
         break
     }
 }
@@ -724,7 +724,7 @@ Let's draw a centered image and use the key bindings to explore it:
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-pico.output.draw.image('../c/res/open.png',
+pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
 pico.input.loop()
 </pre>
@@ -1050,7 +1050,7 @@ move through long sequences of scenes (e.g., menu `->` game `->` game-over
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-loop i in (1,5) {
+loop i in (1, 6) {
     pico.output.clear()
     pico.output.draw.text(i, ['%', x=0.5, y=0.5, h=0.7])
     pico.input.delay(500)
@@ -1075,7 +1075,7 @@ In these cases, each scene should pin its own layers in its block, which
 releases them when the scene terminates:
 
 ```
-loop i in (1,5) {
+loop i in (1, 6) {
     pin txt = pico.layer.text [ dim=['!', h=70], text=i ]
     pico.output.clear()
     pico.output.draw.layer(txt, ['%', x=0.5, y=0.5, h=0.7])
@@ -1220,18 +1220,18 @@ loop {                              ;; main loop
     val e = pico.input.event()
     assert(e, "no FPS set here")
     ifs {
-        e.tag == :quit => {
+        tag(e) == :quit => {
             break
         }
-        e.tag == :mouse.motion => {
+        tag(e) == :mouse.motion => {
             set m = pico.get.mouse('!')
         }
-        e.tag == :key.dn => {
+        tag(e) == :key.dn => {
             match e.key {
-                'Up'    => { set k.y = k.y - 1 }
-                'Down'  => { set k.y = k.y + 1 }
-                'Left'  => { set k.x = k.x - 1 }
-                'Right' => { set k.x = k.x + 1 }
+                :Up    => { set k.y = k.y - 1 }
+                :Down  => { set k.y = k.y + 1 }
+                :Left  => { set k.x = k.x - 1 }
+                :Right => { set k.x = k.x + 1 }
             }
         }
     }
@@ -1295,8 +1295,8 @@ The overall structure is always the same:
 
 pico.set.expert(true, 20)
 
-var f1, x1, y1 = walk('clock',   0, 0)      ;; clockwise (faster)
-var f2, x2, y2 = walk('counter', 0, 0)      ;; counter clockwise
+var f1, x1, y1 = walk(:clock,   0, 0)      ;; clockwise (faster)
+var f2, x2, y2 = walk(:counter, 0, 0)      ;; counter clockwise
 
 var t = 0
 
@@ -1324,8 +1324,8 @@ loop {                                      ;; main loop
     }
 
     set t = t + dt                          ;; handle animations
-    set f1, x1, y1 = walk('clock',   t*2, t)
-    set f2, x2, y2 = walk('counter', t,   t)
+    set f1, x1, y1 = walk(:clock,   t*2, t)
+    set f2, x2, y2 = walk(:counter, t,   t)
 }
 ```
 
@@ -1406,7 +1406,7 @@ par :any {
         set x = (x + 1) % 100
     }
 } with {
-    await :key.dn [ key='Escape' ]      ;; terminates the program
+    await :key.dn [ key=:Escape ]      ;; terminates the program
 }
 
 pico.close()
@@ -1447,10 +1447,10 @@ par {
 } with {
     loop e on :key.dn {
         match e.key {
-            'Up'    => { set k.y = k.y - 1 }
-            'Down'  => { set k.y = k.y + 1 }
-            'Left'  => { set k.x = k.x - 1 }
-            'Right' => { set k.x = k.x + 1 }
+            :Up    => { set k.y = k.y - 1 }
+            :Down  => { set k.y = k.y + 1 }
+            :Left  => { set k.x = k.x - 1 }
+            :Right => { set k.x = k.x + 1 }
         }
     }
 }

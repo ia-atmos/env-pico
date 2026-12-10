@@ -27,5 +27,5 @@ $LANG/atmos main
 - Hit the other ship.
 - Avoid the rocks!
 - Controls:
-    - Left Ship: `WASD` to move, `Shift Left` to shoot.
-    - Right Ship: Arrow keys to move, `Shift Right` to shoot.
+    - Left Ship: `WASD` to move, Left Shift (`:Shift.Left`) to shoot.
+    - Right Ship: Arrow keys to move, Right Shift (`:Shift.Right`) to shoot.

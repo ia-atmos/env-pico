@@ -1,3 +1,4 @@
+import math, to
 val SHIP_FRAMES   = 4
 val SHIP_ACC_DIV  = 10
 val SHIP_VEL_MAX  = [ '%', x=0.4, y=0.4 ]
@@ -14,7 +15,7 @@ func between (min, v, max) {
 }
 
 func random_signal () {
-    if (math.random(0,1) == 1) => 1 => -1
+    if (math.random(0,2) == 1) => 1 => -1
 }
 
 ;; Simple "physics" to update Meteor/Shot `rect` position based on `vel` speed:
@@ -22,7 +23,7 @@ func random_signal () {
 ;;  * terminates when rect leaves the screen
 
 task Move_T (rect, vel) {
-    watching until (out_of_screen()) {
+    watching true -> filter \{ out_of_screen() } {
         loop us on :clock {
             val dt = us / 1000000
             set rect.x = rect.x + (vel.x * dt)
@@ -64,7 +65,7 @@ task Meteor () {
     ]
 
     par :any {
-        val dt = math.random(1, METEOR_AWAIT)
+        val dt = math.random(1, METEOR_AWAIT + 1)
         await (dt * 1ms)
         par :any {
             await Move_T(rect, [x=vx,y=vy])
@@ -106,18 +107,18 @@ task Shot (V, pos, vy) {
 }
 
 pin ships = [
-    @("imgs/ship-L.gif") = pico.layer.images [
+    @(:"imgs/ship-L.gif") = pico.layer.images [
         path  = "imgs/ship-L.gif",
         sheet = ['#', w=1, h=SHIP_FRAMES],
     ],
-    @("imgs/ship-R.gif") = pico.layer.images [
+    @(:"imgs/ship-R.gif") = pico.layer.images [
         path  = "imgs/ship-R.gif",
         sheet = ['#', w=1, h=SHIP_FRAMES],
     ],
 ]
 
 task Ship (V, shots) {
-    val frames = ships@(V.img)
+    val frames = ships@(to.tag(V.img, true))     ;; keyed by the tag of the path
     val vel = [x=0,y=0]
     val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.075 ]
 

@@ -1,3 +1,4 @@
+import math, string
 pico.open()
 val world  = pico.layer.world
 val window = pico.layer.window

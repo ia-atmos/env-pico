@@ -322,6 +322,18 @@ int pico_input_delay (int ms);
 /// @sa pico_input_event_timeout
 int pico_input_event (Pico_Event* evt, int type);
 
+/// @brief As pico_input_event, but waits at most `max` milliseconds.
+/// In expert mode, a wait that ends at `max` (or by pico_input_wake) before
+/// the deadline of the frame is no frame: `*frame` is 0, evt->type is
+/// PICO_EVENT_NONE, and the frame keeps its deadline. Otherwise `*frame`
+/// is 1 (an event, or the tick of the frame).
+/// @param evt where to save the event data, or NULL to ignore
+/// @param type type of event to wait for (PICO_EVENT_ANY for any)
+/// @param max time limit in milliseconds, or -1 for none
+/// @param frame where to save whether the wait was a frame, or NULL
+/// @return elapsed time in milliseconds (delta time)
+int pico_input_event_max (Pico_Event* evt, int type, int max, int* frame);
+
 /// @brief Stops the program until a matching event occurs or a timeout is reached.
 /// All input functions delegate to this one.
 /// Internal events (quit/exit, window resize, ctrl+zoom/scroll/grid) are
@@ -338,6 +350,12 @@ int pico_input_event_timeout (Pico_Event* evt, int type, int timeout);
 /// @brief Blocks in an event loop until the window is closed.
 /// Equivalent to `pico_input_event(NULL, PICO_EVENT_QUIT)`.
 void pico_input_loop (void);
+
+/// @brief Ends the current wait for an event, from any thread.
+/// Pushes an event that pico does not forward: the wait returns with
+/// PICO_EVENT_NONE, and a paced frame (expert mode) does not advance its
+/// clock for it. Safe to call from another thread (`SDL_PushEvent`).
+void pico_input_wake (void);
 
 /// @}
 

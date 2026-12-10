@@ -1,6 +1,7 @@
 ;; The reference images come from the C test (`srand(0)`, `rand()%3 - 1`).
 ;; `math.random(3)` also draws from `rand()`, but scales it instead of taking
 ;; the remainder, so it walks a different path: the steps use `rand()%3` of C.
+import math
 
 pico.open()
 pico.set.app [ title="Moving Around" ]
@@ -11,7 +12,7 @@ pico.set.scene [ dim=['!', w=64, h=18] ]
 math.randomseed(0)
 
 val pos = ['!', x=32, y=9]
-loop i in (0,99) {
+loop i in (0, 100) {
     pico.set.pencil [ color=[r=0xFF, g=0xFF, b=0xFF] ]
     pico.output.draw.pixel(pos)
 

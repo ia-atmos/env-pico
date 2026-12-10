@@ -5,7 +5,7 @@ pico.quit()
 
 val e = pico.input.event(:quit, 100)
 assert(e)
-assert(e.tag == :quit)
+assert(tag(e) == :quit)
 assert(e ?? :quit)
 
 pico.close()

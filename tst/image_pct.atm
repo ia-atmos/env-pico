@@ -1,3 +1,4 @@
+import math
 val IMG = "../c/res/open.png"
 
 func round (v) {
