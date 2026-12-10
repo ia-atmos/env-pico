@@ -1,5 +1,5 @@
-;; Key names are plain tags (no quoted tags, atmos#174): the keypad is
-;; hierarchical, symbols take the names of SDL's keycodes, and any other
+;; Key names are plain tags (no quoted tags, atmos#174): a key of the
+;; keypad is its meaning, then its place (atmos-envs#23), symbols take the names of SDL's keycodes, and any other
 ;; character is :U and its code point.
 `setenv("PICO_ATM_FRAMES", "6:20", 0);`
 `setenv("PICO_ATM_KEYS", "2:dn:Keypad Enter,2:dn:-,2:dn:=,3:dn:0,3:dn:Keypad 0,3:dn:Keypad +,4:dn:AC Back,4:dn:\xC3\xA9,4:dn:Keypad &&", 0);`
@@ -20,6 +20,16 @@ for (int i=0; i<512; i++) {
 
 pico.open()
 
+;; NumLock off: the digits of the keypad are their other keys
+```
+SDL_SetModState(KMOD_NONE);
+assert(!strcmp(_pico_atmos_key_name(_pico_atmos_key_numlock("Keypad 1")), "End.Keypad"));
+assert(!strcmp(_pico_atmos_key_name(_pico_atmos_key_numlock("Keypad .")), "Delete.Keypad"));
+SDL_SetModState(KMOD_NUM);
+assert(!strcmp(_pico_atmos_key_name(_pico_atmos_key_numlock("Keypad 1")), "1.Keypad"));
+SDL_SetModState(KMOD_NONE);
+```
+
 pin got = []
 par :any {
     loop k on :key.dn {
@@ -29,10 +39,11 @@ par :any {
     await :quit
 }
 
-loop _, k in [:Keypad.Enter, :Minus, :Equals, :0, :Keypad.0, :Keypad.Plus,
-           :ACBack, :U00E9, :Keypad.AmpersandAmpersand] {
+loop _, k in [:Return.Keypad, :Minus, :Equals, :0, :0.Keypad, :Plus.Keypad,
+           :ACBack, :U00E9, :AmpersandAmpersand.Keypad] {
     assert(got@k, k)
 }
-assert(:Keypad.Enter ?? :Keypad)
+assert(:0.Keypad ?? :0)
+assert(:Return.Keypad ?? :Return)
 assert(pico.get.keyboard().key == :Unknown)
 print("ok")

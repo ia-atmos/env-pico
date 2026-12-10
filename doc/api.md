@@ -76,14 +76,17 @@ In alphabetical order:
       `:Alt.Right`, `:Meta.Left`, `:Meta.Right`, so that `e.key ?? :Shift`
       tells either Shift (atmos-envs#21)
     - every key name is a plain tag (letters, digits, `_` and `.`; atmos#174):
-        - the keypad is hierarchical, `:Keypad.Enter`, `:Keypad.0`,
-          `:Keypad.Plus`, so that `e.key ?? :Keypad`
+        - a key of the keypad is its meaning, then its place
+          (atmos-envs#23): `:1.Keypad`, `:Return.Keypad`, `:Plus.Keypad`,
+          so that `e.key ?? :1` matches both 1s; with NumLock off, the
+          digits and the period are their other keys, `:End.Keypad`,
+          `:Insert.Keypad`, `:Delete.Keypad`, ...
         - a digit is itself, `:0` ... `:9`
         - a symbol takes the name of its SDL keycode: `:Minus` (`-`),
           `:Equals` (`=`), `:Comma`, `:Period`, `:Slash`, `:Semicolon`,
           `:Quote`, `:LeftBracket`, `:RightBracket`, `:Backslash`,
           `:Backquote`, `:Plus`, `:Asterisk`, ...; a run of symbols is
-          their names joined, `Keypad &&` is `:Keypad.AmpersandAmpersand`
+          their names joined, `Keypad &&` is `:AmpersandAmpersand.Keypad`
         - a name of words loses its spaces, `AC Back` is `:ACBack`
         - any other character is `:U` and its hex code point, `é` is
           `:U00E9`; no key is `:Unknown`
