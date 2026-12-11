@@ -31,7 +31,8 @@ the environment of a program. The compiler is https://github.com/ia-atmos/lang.
 
 ```bash
 cd dir/of/program && /path/to/lang/atmos --env=/path/to/env-pico/ program.atm
-cd exs/birds && /path/to/lang/atmos birds-11    # reads birds-11.cfg
+cd exs/rocks && /path/to/lang/atmos main        # reads main.cfg
+cd exs/birds && /path/to/lang/atmos --cfg=birds.cfg birds-11
 ```
 
 No Makefile and no dedicated compiler: the C of `c/src` is compiled with the

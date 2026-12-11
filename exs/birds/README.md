@@ -17,5 +17,5 @@ sudo apt-get install libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf
 # Run
 
 ```
-$LANG/atmos birds-11
+$LANG/atmos --cfg=birds.cfg birds-11    # any of birds-01 .. birds-11
 ```

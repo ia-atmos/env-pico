@@ -29,7 +29,7 @@ sudo apt-get install libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf
 git clone https://github.com/ia-atmos/lang
 make -C lang
 cd exs/birds/
-../../lang/atmos birds-11           # reads birds-11.cfg: [ env=["../../"] ]
+../../lang/atmos --cfg=birds.cfg birds-11   # birds.cfg: [ env=["../../"] ]
 ```
 
 The root of this repository is the environment of the program: `env.atm`
