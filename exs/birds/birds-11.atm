@@ -6,7 +6,7 @@ pico.set.dim ['!', w=640, h=480]
 
 pin up = pico.layer.image [ path="res/bird-up.png" ]
 pin dn = pico.layer.image [ path="res/bird-dn.png" ]
-val pct = pico.get.image("%", "res/bird-up.png")
+pin pct = pico.get.image("%", "res/bird-up.png")
 
 math.randomseed()
 
@@ -16,9 +16,9 @@ task Bird (y, speed) {
         alive = true,
         rect  = rect,
     ]
-    var img = dn
     watching true -> filter \{ rect.x>1 } {
         watching :collided {
+            var img = dn
             par {
                 loop us on :clock {
                     set rect.x = rect.x + speed*us/1000000
@@ -82,6 +82,7 @@ par {
                 }
             }
         } with {
+            pin base = &[ '%', x=0.5, y=1 ]
             loop {
                 val bird = do :Track {
                     loop e on :mouse.button.dn {
@@ -93,7 +94,6 @@ par {
                     }
                 }
                 watching bird {
-                    val base = [ '%', x=0.5, y=1 ]
                     loop on :draw {
                         pico.output.draw.line(base, bird.pub.rect)
                     }
@@ -102,9 +102,9 @@ par {
         }
     }
 } with {
-    val img = "res/pause.png"
-    val dim = pico.get.image("%", img)
-    val r = [ '%', x=0.5, y=0.5, w=dim.w, h=dim.h ]
+    pin img = "res/pause.png"
+    pin dim = pico.get.image("%", img)
+    pin r   = [ '%', x=0.5, y=0.5, w=dim.w, h=dim.h ]
     loop {
         await :key.dn [char='p']
         emit :Pause [true]
