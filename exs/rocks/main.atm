@@ -45,11 +45,6 @@ spawn {    ;; POINTS
 ;;  - Runs the next battle with the actual gameplay.
 ;;  - Restarts whenever one of the ships is destroyed.
 ;;;
-
-;; where the message and the pause image go, in every battle
-pin START = &[ '%', x=0.5, y=0.5, h=0.075 ]
-pin PAUSE = &[ '%', x=0.5, y=0.5 ]
-
 loop {
     ;; ENTER-TO-START
     watching :key.dn [key=:Enter] {
@@ -59,9 +54,10 @@ loop {
         loop {
             ;; 500ms on
             watching 500ms {
+                pin p = &[ '%', x=0.5, y=0.5, h=0.075 ]
                 loop on :draw {
                     pico.set.pencil [ color=:white ]
-                    pico.output.draw.text("= PRESS ENTER TO START =", START)
+                    pico.output.draw.text("= PRESS ENTER TO START =", p)
                 }
             }
             ;; 500ms off
@@ -84,8 +80,9 @@ loop {
             await :key.dn [char='p']
             mute battle(true)
             spawn {
+                pin p = &[ '%', x=0.5, y=0.5 ]
                 loop on :draw {
-                    pico.output.draw.image("imgs/pause.png", PAUSE)
+                    pico.output.draw.image("imgs/pause.png", p)
                 }
             }
             await :key.dn [char='p']
