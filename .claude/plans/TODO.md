@@ -66,6 +66,7 @@ section numbers for what was already written.
 | #48 | Key names as plain tags, no quoted tags (atmos#174, via atmos): keypad hierarchical (`:Keypad.Enter`), symbols by SDL keycode name (`:Minus`, `:Equals`), words without spaces (`:ACBack`), other characters `:U` + code point, no key `:Unknown` (was `:""`); rocks keys ship frames by `:L`/`:R` | done 2026-12-10: main d77d6f9; 77/77 plain and ASAN (lang 387e50bb); rocks screenshots unchanged but for a random meteor |
 | #49 | Excerpt, idiomatic (#48): `exs/rocks/ts.atm:121`, `ships@(V.tag)`: the frames are keyed by the ship's own tag, so no text has to become a key (closes the bad #40) | shown 2026-12-10 |
 | #50 | Excerpt, bad (#48): `tst/env-keynames.atm:32`, `loop _, k in [:Keypad.Enter, ...]`. Why: `loop k in [...]` gives the index, not the value, so the first try asserted `got@0` and failed with no hint; a one-variable loop over a vector that binds the value (language), or a warning when the index is used as a key, would avoid it | shown 2026-12-10 |
+| #51 | `--cfg=<file>` in the compiler, so the 11 birds share one `birds.cfg` instead of 11 one-line `birds-NN.cfg` (the author, 2026-12-11: "--cfg") | asked to atmos (for atmos-lang) 2026-12-11; then replace the 11 files |
 
 ## A. Decisions waiting for an answer
 
