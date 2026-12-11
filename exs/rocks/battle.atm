@@ -3,7 +3,7 @@ val ts = import "ts.atm" ;; task prototypes for Ship, Shot, Meteor
 
 ;; Left/Right ship constant parameters
 
-val V = [
+pin V = &[
     l = [                           ;; left ship
         tag = :L,
         pos = 0.1,                  ;; x,y initial position

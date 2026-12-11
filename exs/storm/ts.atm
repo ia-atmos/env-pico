@@ -18,9 +18,9 @@ val CLOUDS_Y         = 0.4              ;; lowest top of a cloud
 ;; Positions, lengths, and velocities are all in '%' of the
 ;; screen (0..1 in each axis). The screen is 4:3: what is
 ;; round or square has x:y lengths at 3:4.
-val WHEEL_RADIUS = [ x=0.024, y=0.032 ]
-val WHEEL_DOT    = [ w=0.009, h=0.012 ]
-val BOOM_LEN     = [ x=0.24,  y=0.32  ]
+pin WHEEL_RADIUS = &[ x=0.024, y=0.032 ]
+pin WHEEL_DOT    = &[ w=0.009, h=0.012 ]
+pin BOOM_LEN     = &[ x=0.24,  y=0.32  ]
 
 ;; Broad phase of the collisions, on plain numbers:
 ;;   - NEAR: rects up to NEAR apart are candidates
@@ -86,8 +86,8 @@ func Boom_Vel (boom, other, G) {
     val radius    = 0.15
     val magnitude = 0.03
 
-    val c1 = [ x=boom.x.pst,  y=phy_cy(boom)  ]
-    val c2 = [ x=other.x.pst, y=phy_cy(other) ]
+    pin c1 = [ x=boom.x.pst,  y=phy_cy(boom)  ]
+    pin c2 = [ x=other.x.pst, y=phy_cy(other) ]
 
     val dist = math.sqrt(
         math.pow(c2.x - c1.x, 2) + math.pow(c2.y - c1.y, 2)
@@ -653,7 +653,7 @@ task Collisions (G) {
                 if pico.vs.rect.rect(
                        phy_rect(boom.pub.phy),
                        phy_rect(car)) {
-                    val vel = Boom_Vel(
+                    pin vel = Boom_Vel(
                         boom.pub.phy, car, G
                     )
                     set car.x.vel =
@@ -672,11 +672,11 @@ task Collisions (G) {
                 ;; and half lengths, with the slack), and
                 ;; the grid with the indexes in each cell
                 pin ds = []
-                val xs = []
-                val ys = []
-                val ws = []
-                val hs = []
-                val grid = []
+                pin xs = []
+                pin ys = []
+                pin ws = []
+                pin hs = []
+                pin grid = []
                 loop d in G.drops {
                     val p = d.pub.phy
                     val i = #ds
@@ -778,7 +778,7 @@ task Collisions (G) {
                        && pico.vs.rect.rect(
                            phy_rect(d1.pub.phy),
                            phy_rect(boom.pub.phy)) {
-                        val vel = Boom_Vel(
+                        pin vel = Boom_Vel(
                             boom.pub.phy,
                             d1.pub.phy, G
                         )

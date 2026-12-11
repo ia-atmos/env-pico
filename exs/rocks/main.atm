@@ -13,13 +13,13 @@ spawn {    ;; BACKGROUND
     ;; This task is the first to spawn, which makes the background image to
     ;; always be rendered first.
     ;;;
-    val p = [ '%', x=0.5, y=0.5 ]
+    pin p = &[ '%', x=0.5, y=0.5 ]
     loop on :draw {
         pico.output.draw.image("imgs/bg.png", p)
     }
 }
 
-val points = [ L=0, R=0 ]
+pin points = [ L=0, R=0 ]
 
 spawn {    ;; POINTS
     ;;;
@@ -29,8 +29,8 @@ spawn {    ;; POINTS
     ;; Since points must outlive each individual battle, we spawn them here,
     ;; outside the main game loop.
     ;;;
-    val l = [ '%', x=0.1, y=0.9, h=0.075 ]
-    val r = [ '%', x=0.9, y=0.9, h=0.075 ]
+    pin l = &[ '%', x=0.1, y=0.9, h=0.075 ]
+    pin r = &[ '%', x=0.9, y=0.9, h=0.075 ]
     loop on :draw {
         pico.set.pencil [ color=:white ]
         pico.output.draw.text(to.string(points.L), l)
@@ -45,6 +45,11 @@ spawn {    ;; POINTS
 ;;  - Runs the next battle with the actual gameplay.
 ;;  - Restarts whenever one of the ships is destroyed.
 ;;;
+
+;; where the message and the pause image go, in every battle
+pin START = &[ '%', x=0.5, y=0.5, h=0.075 ]
+pin PAUSE = &[ '%', x=0.5, y=0.5 ]
+
 loop {
     ;; ENTER-TO-START
     watching :key.dn [key=:Enter] {
@@ -54,10 +59,9 @@ loop {
         loop {
             ;; 500ms on
             watching 500ms {
-                val p = [ '%', x=0.5, y=0.5, h=0.075 ]
                 loop on :draw {
                     pico.set.pencil [ color=:white ]
-                    pico.output.draw.text("= PRESS ENTER TO START =", p)
+                    pico.output.draw.text("= PRESS ENTER TO START =", START)
                 }
             }
             ;; 500ms off
@@ -80,9 +84,8 @@ loop {
             await :key.dn [char='p']
             mute battle(true)
             spawn {
-                val p = [ '%', x=0.5, y=0.5 ]
                 loop on :draw {
-                    pico.output.draw.image("imgs/pause.png", p)
+                    pico.output.draw.image("imgs/pause.png", PAUSE)
                 }
             }
             await :key.dn [char='p']

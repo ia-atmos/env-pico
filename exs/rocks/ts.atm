@@ -1,8 +1,8 @@
 import math, to
 val SHIP_FRAMES   = 4
 val SHIP_ACC_DIV  = 10
-val SHIP_VEL_MAX  = [ '%', x=0.4, y=0.4 ]
-val SHOT_COLOR    = [ r=0xFF, g=0xFF, b=0x88 ]
+pin SHIP_VEL_MAX  = &[ '%', x=0.4, y=0.4 ]
+pin SHOT_COLOR    = &[ r=0xFF, g=0xFF, b=0x88 ]
 val METEOR_FRAMES = 6
 val METEOR_AWAIT  = 5000
 
@@ -119,7 +119,7 @@ pin ships = [
 
 task Ship (V, shots) {
     val frames = ships@(V.tag)     ;; keyed by the tag of the ship
-    val vel = [x=0,y=0]
+    pin vel = [x=0,y=0]
     val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.075 ]
 
     set pub = [
@@ -127,7 +127,7 @@ task Ship (V, shots) {
         rect = rect,
     ]
 
-    var acc = [x=0,y=0]
+    pin acc = [x=0,y=0]
     var key
     spawn {
         par {
@@ -144,7 +144,8 @@ task Ship (V, shots) {
         } with {
             loop on :key.up {
                 set key = nil
-                set acc = [x=0,y=0]
+                set acc.x = 0
+                set acc.y = 0
             }
         }
     }
