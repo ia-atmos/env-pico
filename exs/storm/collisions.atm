@@ -14,6 +14,44 @@ val light   = import "light.atm"
 ;; in adjacent cells
 val GRID = rain.DROPS_LEN_MAX + physics.NEAR
 
+;; The key of the cell (cx,cy) of the grid, and of the cell of
+;; a position. A wrong cell (two cells with the same key) only
+;; adds candidates.
+func cell (cx, cy) {
+    (cx * 4096) + cy
+}
+func cell_of (x, y) {
+    cell(x // GRID, y // GRID)
+}
+
+;; Adds the index i to the cell k of the grid.
+func grid_add (cells, k, i) {
+    val c = cells@k
+    if c == nil {
+        set cells@k = [i]
+    } else {
+        set c@+ = i
+    }
+}
+
+;; The drops of the frame, by index, with their rects as plain
+;; numbers (centers and half lengths, with the slack), and the
+;; cells of the grid with the indexes of the drops in each.
+func grid (drops) {
+    val g = [ ds=[], xs=[], ys=[], ws=[], hs=[], cells=[] ]
+    loop d in drops {
+        val p = d.pub.phy
+        val i = #g.ds
+        set g.ds@i = d
+        set g.xs@i = p.x.pst
+        set g.ys@i = p.y.pst
+        set g.ws@i = (p.x.len + physics.NEAR) / 2
+        set g.hs@i = (p.y.len + physics.NEAR) / 2
+        grid_add(g.cells, cell_of(p.x.pst, p.y.pst), i)
+    }
+    g
+}
+
 ;; --------------------------------------------------------
 ;; Collisions
 ;; --------------------------------------------------------
@@ -32,8 +70,7 @@ val GRID = rain.DROPS_LEN_MAX + physics.NEAR
 ;; which only a few are close. Checker 3 puts the drops in a
 ;; grid, by the cell of their positions, and compares each
 ;; drop only with those in the 3x3 cells around it, first as
-;; plain numbers (as in `physics.near`). A wrong cell (two cells
-;; with the same key) only adds candidates.
+;; plain numbers (as in `physics.near`).
 task Collisions (G) {
     par {
         ;; cloud vs cloud
@@ -89,33 +126,12 @@ task Collisions (G) {
             if late == 0 {      ;; once per frame
                 val car = G.car.pub.phy
 
-                ;; the drops of the frame, by index, with
-                ;; their rects as plain numbers (centers
-                ;; and half lengths, with the slack), and
-                ;; the grid with the indexes in each cell
-                pin ds = []
-                pin xs = []
-                pin ys = []
-                pin ws = []
-                pin hs = []
-                pin grid = []
-                loop d in G.drops {
-                    val p = d.pub.phy
-                    val i = #ds
-                    set ds@i = d
-                    set xs@i = p.x.pst
-                    set ys@i = p.y.pst
-                    set ws@i = (p.x.len + physics.NEAR) / 2
-                    set hs@i = (p.y.len + physics.NEAR) / 2
-                    val k = ((p.x.pst // GRID) * 4096)
-                            + (p.y.pst // GRID)
-                    val c = grid@k
-                    if c == nil {
-                        set grid@k = [i]
-                    } else {
-                        set c@+ = i
-                    }
-                }
+                pin g  = grid(G.drops)
+                val ds = g.ds
+                val xs = g.xs
+                val ys = g.ys
+                val ws = g.ws
+                val hs = g.hs
 
                 loop i,d1 in ds {
                     val p1 = d1.pub.phy
@@ -130,7 +146,7 @@ task Collisions (G) {
                     val cy = y1 // GRID
                     loop gx in (cx-1, cx+2) {
                         loop gy in (cy-1, cy+2) {
-                            val c = grid@((gx * 4096) + gy)
+                            val c = g.cells@(cell(gx, gy))
                             if c != nil {
                                 loop _,j in c {
                                     val dx = x1 - xs@j
@@ -173,14 +189,7 @@ task Collisions (G) {
 
                             ;; d1 moved: also in the new cell
                             set ys@i = p1.y.pst
-                            val k = (cx * 4096)
-                                    + (p1.y.pst // GRID)
-                            val c = grid@k
-                            if c == nil {
-                                set grid@k = [i]
-                            } else {
-                                set c@+ = i
-                            }
+                            grid_add(g.cells, cell(cx, p1.y.pst // GRID), i)
                         } else {
                             set p1.x.vel = car.x.vel * 2
                             set p1.y.vel =
