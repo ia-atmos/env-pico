@@ -32,10 +32,9 @@ task Wheel (car_phy, offset) {
             set pst = pst + (s * mod * dt / radius.x)
         }
     } with {
+        pin clr = &[ r=0xFF, g=0x9D, b=0x46 ]
         loop on :draw {
-            pico.set.pencil [
-                color=[ r=0xFF, g=0x9D, b=0x46 ]
-            ]
+            pico.set.pencil [ color=clr ]
             loop i in 12 {
                 pico.output.draw.rect [
                     '%',

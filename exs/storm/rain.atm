@@ -97,8 +97,8 @@ task Cloud (dps, G) {
     ;; `ty` (from 1 up to `maxy`) gives the top of the cloud,
     ;; in the top CLOUDS_Y of the screen, and its color, darker
     ;; as it is lower; the cloud starts with its left side at `-w`
-    val ty_of  = \(freq) { math.max(1, maxy - (freq * 2)) }
-    val clr_of = \(t) {
+    pin ty_of  = \(freq) { math.max(1, maxy - (freq * 2)) }
+    pin clr_of = \(t) {
         val v = 200 - ((200 * t) / maxy)
         [ r=v, g=(v * 0.95) // 1, b=v ]
     }
@@ -188,7 +188,7 @@ task Clouds (G) {
     var dps_cur = 0
 
     ;; a rate for a cloud, from what is left of the total
-    val draw = \{
+    pin draw = \{
         val dps = math.random(
             DROPS_PERSEC_MIN,
             DROPS_PERSEC_MAX - dps_cur + DROPS_PERSEC_MIN + 1
