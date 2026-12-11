@@ -92,6 +92,13 @@ void pico_open (const Pico_App* cfg) {
         TTF_Init();
         Mix_OpenAudio(22050, AUDIO_S16SYS, 2, 1024);
 
+        // the window and the world are both created with `dim`, if given
+        Pico_Abs_Dim dphy = PICO_DIM_PHY;
+        Pico_Abs_Dim dlog = PICO_DIM_LOG;
+        if (xcfg.dim.w>0 && xcfg.dim.h>0) {
+            dphy = dlog = xcfg.dim;
+        }
+
         SDL_Window*   win;
         SDL_Renderer* ren;
         SDL_Texture*  phy;
@@ -101,7 +108,7 @@ void pico_open (const Pico_App* cfg) {
             win = SDL_CreateWindow (
                 xcfg.title,
                 SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-                PICO_DIM_PHY.w, PICO_DIM_PHY.h,
+                dphy.w, dphy.h,
                 xcfg.show ? SDL_WINDOW_SHOWN : SDL_WINDOW_HIDDEN
             );
             pico_assert_X(win);
@@ -120,8 +127,8 @@ void pico_open (const Pico_App* cfg) {
 
             // textures
             G.window.ren = ren;
-            phy = _pico_tex_create(PICO_DIM_PHY);
-            log = _pico_tex_create(PICO_DIM_LOG);
+            phy = _pico_tex_create(dphy);
+            log = _pico_tex_create(dlog);
         }
 
         G = (typeof(G)) {
@@ -144,7 +151,7 @@ void pico_open (const Pico_App* cfg) {
                 .hier = { NULL, NULL, {NULL,NULL} },
                 .scene = {
                     .clear = 0,
-                    .dim   = PICO_DIM_LOG,
+                    .dim   = dlog,
                     .tile  = {0, 0},
                     .dst   = {'%', {.5,.5,1,1}, PICO_ANCHOR_C},
                     .src   = {'%', {.5,.5,1,1}, PICO_ANCHOR_C},
@@ -174,7 +181,7 @@ void pico_open (const Pico_App* cfg) {
                     .hier = { NULL, NULL, {NULL,NULL} },
                     .scene = {
                         .clear = 0,
-                        .dim  = PICO_DIM_PHY,
+                        .dim  = dphy,
                         .tile = {0, 0},
                         .dst  = {'%', {.5,.5,1,1}, PICO_ANCHOR_C},
                         .src  = {'%', {.5,.5,1,1}, PICO_ANCHOR_C},

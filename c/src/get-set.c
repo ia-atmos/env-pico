@@ -193,7 +193,13 @@ Pico_App pico_get_app (void) {
         .show  = SDL_GetWindowFlags(G.window.win) & SDL_WINDOW_SHOWN,
         .title = SDL_GetWindowTitle(G.window.win),
         .screen = pico_get_app_screen(),
+        .dim    = G.window.layer.scene.dim,
     };
+}
+
+Pico_Abs_Dim pico_get_app_dim (void) {
+    _pico_guard();
+    return G.window.layer.scene.dim;
 }
 
 int pico_get_app_fs (void) {
@@ -509,9 +515,29 @@ void pico_set_scene_tile (Pico_Abs_Dim tile) {
 
 void pico_set_app (Pico_App win) {
     _pico_guard();
-    pico_set_app_fs(win.fs);
+    // the window cannot be resized in fullscreen: resize it before
+    // entering, or after leaving
+    if (win.fs) {
+        pico_set_app_dim(win.dim);
+        pico_set_app_fs(1);
+    } else {
+        pico_set_app_fs(0);
+        pico_set_app_dim(win.dim);
+    }
     pico_set_app_show(win.show);
     pico_set_app_title(win.title);
+}
+
+// The size of the window only (the dim of the window layer), not of the
+// world; {0,0} or the current size changes nothing.
+void pico_set_app_dim (Pico_Abs_Dim dim) {
+    _pico_guard();
+    Pico_Abs_Dim cur = G.window.layer.scene.dim;
+    if (dim.w<=0 || dim.h<=0 || (dim.w==cur.w && dim.h==cur.h)) {
+        return;
+    }
+    assert(G.window.layer.subs==0 && "cannot resize a layer with live sub-layers");
+    _apply_scene_dim(&G.window.layer, dim);
 }
 
 // In fullscreen, the window layer follows the display: its dim is the

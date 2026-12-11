@@ -36,6 +36,7 @@ tests: lib
 	./pico-sdl --version | grep -q "v0.7"
 	$(EXE) tst/aids.c
 	$(EXE) tst/anchor_pct.c
+	$(EXE) tst/app-dim.c
 	$(EXE) tst/anchor_raw.c
 	$(EXE) tst/blend_pct.c
 	$(EXE) tst/blend_raw.c

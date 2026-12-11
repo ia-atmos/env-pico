@@ -263,6 +263,11 @@ typedef struct {
 } Pico_Layer_Scene;
 
 /// @brief State of the application: its OS window and the screen.
+/// `dim` is the size of the window in pixels (the dim of the window
+/// layer): in pico_open, the window and the world are both created with
+/// it; in pico_set_app, it resizes the window only; {0,0} keeps the
+/// default (pico_open: a 500x500 window, a 100x100 world) or the current
+/// size (pico_set_app).
 /// `screen` is read-only (the size of the display, fullscreen or not):
 /// pico_open and pico_set_app ignore it.
 typedef struct {
@@ -270,6 +275,7 @@ typedef struct {
     int          show;
     const char*  title;
     Pico_Abs_Dim screen;
+    Pico_Abs_Dim dim;
 } Pico_App;
 
 /// @}
@@ -280,7 +286,7 @@ typedef struct {
 
 /// @brief Opens pico: initializes the library and creates the window.
 /// @include init.c
-/// @param win initial window state (fs, show, title), or NULL for the
+/// @param win initial window state (fs, show, title, dim), or NULL for the
 ///            defaults (windowed, shown, PICO_TITLE). With `show=0` the
 ///            window is created hidden; a NULL title uses PICO_TITLE.
 /// @sa pico_close
@@ -686,6 +692,7 @@ Pico_Abs_Dim  pico_get_scene_tile  (void);
 /// @brief Gets the entire application state.
 /// @sa pico_set_app
 Pico_App     pico_get_app        (void);
+Pico_Abs_Dim pico_get_app_dim    (void);
 int          pico_get_app_fs     (void);
 /// @brief Gets the size of the display, fullscreen or not.
 Pico_Abs_Dim pico_get_app_screen (void);
@@ -801,6 +808,7 @@ void pico_set_scene_dim_tile (const Pico_Rel_Dim* dim, const Pico_Rel_Dim* tile)
 /// @param win new window state
 /// @sa pico_get_app
 void pico_set_app       (Pico_App win);
+void pico_set_app_dim   (Pico_Abs_Dim dim);
 void pico_set_app_fs    (int fs);
 void pico_set_app_show  (int on);
 void pico_set_app_title (const char* title);
