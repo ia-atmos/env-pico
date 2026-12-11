@@ -369,7 +369,9 @@ In alphabetical order:
           may be present (zero by default).
     - **pico.get.app**: Gets the state of the application (its window
       on the desktop and the screen).
-        - `pico.get.app () -> [ fullscreen: boolean, show: boolean, title: string, screen: Dim ]`
+        - `pico.get.app () -> [ fullscreen: boolean, show: boolean, title: string, screen: Dim, dim: Dim ]`
+        - `dim` is the size of the window in pixels (the dim of the window
+          layer).
         - `screen` is the size of the display in pixels, fullscreen or
           not. It is read-only: `pico.set.app` ignores it.
 - **pico.in**
@@ -526,9 +528,15 @@ In alphabetical order:
         title:  string,     -- window title (default: built-in title)
         fs:     boolean,    -- fullscreen mode (default: false)
         show:   boolean,    -- window visibility (default: true)
+        dim:    Dim,        -- window size, in pixels ('!')
     ]
     ```
     - `pico.open ()` uses all defaults.
+    - `dim` is the size of the window, and the world is created with the
+      same size: `pico.open [dim=['!', w=640, h=480]]` does what
+      `pico.set.dim` does after a plain `pico.open ()`. With no `dim`, the
+      window is 500x500 and the world 100x100. For a world of another size,
+      `pico.set.scene [dim=...]` after it (the world is the current layer).
     - The field `fs` may also be named `fullscreen` (`fs` prevails if both
       are given).
     - It is an error to open pico twice with no `pico.close` in between.
@@ -732,8 +740,12 @@ In alphabetical order:
             fullscreen: boolean,    -- fullscreen mode
             show:       boolean,    -- window visibility
             title:      string,     -- window title
+            dim:        Dim,        -- window size, in pixels ('!')
         ]
         ```
+        - `dim` resizes the window only, not the world (`pico.set.dim`
+          resizes both); it is an error in fullscreen, unless the same call
+          leaves it (`[fullscreen=false, dim=...]`).
         - In fullscreen, the window layer follows the display: its scene
           `dim` is the display size, and the previous `dim` is restored
           on leave. The window layer cannot be resized while in

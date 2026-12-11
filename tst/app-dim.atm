@@ -1,0 +1,32 @@
+;; The dim of the app (the size of the window): pico.open [dim=] creates
+;; the window and the world with it; pico.set.app [dim=] resizes the window
+;; only; pico.get.app().dim reads it.
+pico.open [ show=false, dim=['!', w=320, h=240] ]
+do {
+    val a = pico.get.app().dim
+    assert(a.w==320 && a.h==240, "open: window")
+    val w = pico.get.scene().dim
+    assert(w.w==320 && w.h==240, "open: world")
+}
+pico.set.app [ dim=['!', w=400, h=300] ]
+do {
+    val a = pico.get.app().dim
+    assert(a.w==400 && a.h==300, "set.app: window")
+    val w = pico.get.scene().dim
+    assert(w.w==320 && w.h==240, "set.app: not the world")
+}
+;; different window and world: open with the window, then the world
+pico.set.scene [ dim=['!', w=160, h=120] ]
+do {
+    val w = pico.get.scene().dim
+    assert(w.w==160 && w.h==120)
+    assert(pico.get.app().dim.w == 400)
+}
+pico.close()
+
+;; with no dim, the defaults: a 500x500 window, a 100x100 world
+pico.open [ show=false ]
+assert(pico.get.app().dim.w == 500)
+assert(pico.get.scene().dim.w == 100)
+pico.close()
+print("ok")
