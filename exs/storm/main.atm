@@ -16,18 +16,21 @@ pin G = [
     lights = tasks(),
 ]
 
-val ts = import "ts.atm"
+val car        = import "car.atm"
+val rain       = import "rain.atm"
+val light      = import "light.atm"
+val collisions = import "collisions.atm"
 
-set G.car = spawn ts.Car()
+set G.car = spawn car.Car()
 
-spawn ts.Clouds(G)
-spawn ts.Collisions(G)
+spawn rain.Clouds(G)
+spawn collisions.Collisions(G)
 
 ;; DEBUG: press Down to spawn lightning
 spawn {
     loop {
         await :key.dn [key=:Arrow.Down]
-        spawn @(G.lights) ts.Light(
+        spawn @(G.lights) light.Light(
             G, [ x=0.5, y=0 ], 270, 0.1, false
         )
     }

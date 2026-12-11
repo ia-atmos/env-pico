@@ -1,0 +1,100 @@
+;;
+;; physics.atm — the physics of every body of the storm
+;;
+;; Ported from ceu-sdl-storm (Céu + SDL) to Atmos over pico.
+;; Original by Psyny: https://github.com/psyny
+;;
+
+;; Positions, lengths, and velocities are all in '%' of the
+;; screen (0..1 in each axis). The screen is 4:3: what is
+;; round or square has x:y lengths at 3:4.
+
+;; Close rects (up to NEAR apart) are candidates for a
+;; collision (the rects are rounded to pixels, which moves
+;; an edge by less than 1 pixel)
+val NEAR = 0.004
+
+;; --------------------------------------------------------
+;; Helpers
+;; --------------------------------------------------------
+
+;; A physics state holds, for each axis, the position (pst)
+;; and the length (len), and the anchor of the position in
+;; the rect: the center (nil), the base (:S, as the car, which
+;; is over the ground), or the top (:N, as a cloud, which
+;; hangs from its height). In x, the position is always the
+;; center.
+
+;; Build a pico rect from physics state
+func phy_rect (p) {
+    return ([
+        '%',
+        x = p.x.pst,
+        y = p.y.pst,
+        w = p.x.len,
+        h = p.y.len,
+        anchor = p.anchor,
+    ])
+}
+
+;; The center of a physics state in y.
+func phy_cy (p) {
+    if p.anchor == :S {
+        return (p.y.pst - (p.y.len / 2))
+    }
+    if p.anchor == :N {
+        return (p.y.pst + (p.y.len / 2))
+    }
+    return (p.y.pst)
+}
+
+;; Broad phase: tells if the rects of two physics states are
+;; close (up to NEAR apart). Close rects are candidates
+;; only: the collision itself remains with
+;; `pico.vs.rect.rect`.
+func phy_near (p1, p2) {
+    val x1 = p1.x
+    val x2 = p2.x
+    val y1 = p1.y
+    val y2 = p2.y
+    val dx = x1.pst - x2.pst
+    val dy = phy_cy(p1) - phy_cy(p2)
+    val w  = ((x1.len + x2.len) / 2) + NEAR
+    val h  = ((y1.len + y2.len) / 2) + NEAR
+    return ((dx <= w) && (-dx <= w) && (dy <= h) && (-dy <= h))
+}
+
+;; --------------------------------------------------------
+;; Physics
+;; --------------------------------------------------------
+
+;; Updates velocity/position each frame, renders as rect.
+;; Receives a mutable state table:
+;;   [ x=[pst,len,vel,acc,drag],
+;;      y=[pst,len,vel,acc,drag], clr, anchor ]
+task Physics (state) {
+    par {
+        loop us on :clock {
+            val dt = us / 1000000
+            set state.x.vel =
+                (state.x.vel + (state.x.acc * dt))
+                * (1 - (state.x.drag * dt))
+            set state.y.vel =
+                (state.y.vel + (state.y.acc * dt))
+                * (1 - (state.y.drag * dt))
+            set state.x.pst =
+                state.x.pst + (state.x.vel * dt)
+            set state.y.pst =
+                state.y.pst + (state.y.vel * dt)
+        }
+    } with {
+        loop on :draw {
+            if state.clr != nil {
+                pico.set.pencil [ color=state.clr ]
+                pico.output.draw.rect(phy_rect(state))
+            }
+        }
+    }
+}
+
+[rect=phy_rect, cy=phy_cy, near=phy_near, NEAR=NEAR, Physics=Physics]

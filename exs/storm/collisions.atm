@@ -1,0 +1,220 @@
+;;
+;; collisions.atm — the collisions between the bodies
+;;
+;; Ported from ceu-sdl-storm (Céu + SDL) to Atmos over pico.
+;; Original by Psyny: https://github.com/psyny
+;;
+import math
+val physics = import "physics.atm"
+val rain    = import "rain.atm"
+val light   = import "light.atm"
+
+;; Broad phase of the drops: GRID is the side of the cells of
+;; the grid of drops, such that close drops are in the same or
+;; in adjacent cells
+val GRID = rain.DROPS_LEN_MAX + physics.NEAR
+
+;; --------------------------------------------------------
+;; Collisions
+;; --------------------------------------------------------
+
+;; Four parallel collision checkers:
+;;   1. cloud vs cloud  -> blink + lightning
+;;   2. car   vs boom   -> push car
+;;   3. drop  vs drop/car
+;;   4. drop  vs boom   -> push drop
+;; A `:clock` awakes many times in a frame (at each piece
+;; of time between the timers that expire in it), and the
+;; last piece has `late == 0`. Checker 3, which is the heavy
+;; one, runs only then (once per frame). Checkers 2 and 4
+;; integrate the time, and run at each piece.
+;; With 300+ drops, there are 100000+ pairs of drops, of
+;; which only a few are close. Checker 3 puts the drops in a
+;; grid, by the cell of their positions, and compares each
+;; drop only with those in the 3x3 cells around it, first as
+;; plain numbers (as in `physics.near`). A wrong cell (two cells
+;; with the same key) only adds candidates.
+task Collisions (G) {
+    par {
+        ;; cloud vs cloud
+        loop {
+            val secs = math.random(0, 3)
+            await (secs * 1s)
+            loop c1 in G.clouds {
+                loop c2 in G.clouds {
+                    if (c1 != c2)
+                       && pico.vs.rect.rect(
+                              physics.rect(c1.pub.phy),
+                              physics.rect(c2.pub.phy)) {
+                        emit @c1 :go_blink
+                        emit @c2 :go_blink
+                        ;; between the left of c1 and
+                        ;; the right of c2, and between
+                        ;; the two bottoms
+                        val p1 = c1.pub.phy
+                        val p2 = c2.pub.phy
+                        val pos = [
+                            x = ((p1.x.pst - (p1.x.len / 2))
+                                 + (p2.x.pst + (p2.x.len / 2)))
+                                / 2,
+                            y = ((p1.y.pst + p1.y.len)
+                                 + (p2.y.pst + p2.y.len))
+                                / 2,
+                        ]
+                        spawn @(G.lights) light.Light(
+                            G, pos, 270, 0.1, false
+                        )
+                    }
+                }
+            }
+        }
+    } with {
+        ;; car vs boom
+        loop us on :clock {
+            val dt = us / 1000
+            val car = G.car.pub.phy
+            loop boom in G.booms {
+                if pico.vs.rect.rect(
+                       physics.rect(boom.pub.phy),
+                       physics.rect(car)) {
+                    pin vel = light.Boom_Vel(boom.pub.phy, car)
+                    set car.x.vel =
+                        car.x.vel + (vel.x * dt / 20)
+                }
+            }
+        }
+    } with {
+        ;; drop vs drop / car
+        loop _,late on :clock {
+            if late == 0 {      ;; once per frame
+                val car = G.car.pub.phy
+
+                ;; the drops of the frame, by index, with
+                ;; their rects as plain numbers (centers
+                ;; and half lengths, with the slack), and
+                ;; the grid with the indexes in each cell
+                pin ds = []
+                pin xs = []
+                pin ys = []
+                pin ws = []
+                pin hs = []
+                pin grid = []
+                loop d in G.drops {
+                    val p = d.pub.phy
+                    val i = #ds
+                    set ds@i = d
+                    set xs@i = p.x.pst
+                    set ys@i = p.y.pst
+                    set ws@i = (p.x.len + physics.NEAR) / 2
+                    set hs@i = (p.y.len + physics.NEAR) / 2
+                    val k = ((p.x.pst // GRID) * 4096)
+                            + (p.y.pst // GRID)
+                    val c = grid@k
+                    if c == nil {
+                        set grid@k = [i]
+                    } else {
+                        set c@+ = i
+                    }
+                }
+
+                loop i,d1 in ds {
+                    val p1 = d1.pub.phy
+                    val x1 = xs@i
+                    val y1 = ys@i
+                    val w1 = ws@i
+                    val h1 = hs@i
+
+                    ;; drop vs drop (only those in the
+                    ;; 3x3 cells around d1)
+                    val cx = x1 // GRID
+                    val cy = y1 // GRID
+                    loop gx in (cx-1, cx+2) {
+                        loop gy in (cy-1, cy+2) {
+                            val c = grid@((gx * 4096) + gy)
+                            if c != nil {
+                                loop _,j in c {
+                                    val dx = x1 - xs@j
+                                    val dy = y1 - ys@j
+                                    val w  = w1 + ws@j
+                                    val h  = h1 + hs@j
+                                    if (dx <= w) && (-dx <= w)
+                                       && (dy <= h) && (-dy <= h)
+                                       && (j != i) {
+                                        val d2 = ds@j
+                                        if pico.vs.rect.rect(
+                                               physics.rect(p1),
+                                               physics.rect(d2.pub.phy)) {
+                                            if d1.pub.has_collided {
+                                                set p1.x.vel = 0.1
+                                            }
+                                            if d2.pub.has_collided {
+                                                set d2.pub.phy.x.vel = -0.1
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    ;; drop vs car
+                    if physics.near(p1, car)
+                       && pico.vs.rect.rect(
+                              physics.rect(p1),
+                              physics.rect(car)) {
+                        ;; above the top of the car?
+                        val top = car.y.pst - car.y.len
+                        if (p1.y.pst - (p1.y.len / 2)) < top {
+                            set p1.y.pst =
+                                top - (p1.y.len / 2)
+                            set p1.y.vel = -(p1.y.vel / 3)
+                            set p1.x.vel = car.x.vel / 2
+                            set d1.pub.has_collided = true
+
+                            ;; d1 moved: also in the new cell
+                            set ys@i = p1.y.pst
+                            val k = (cx * 4096)
+                                    + (p1.y.pst // GRID)
+                            val c = grid@k
+                            if c == nil {
+                                set grid@k = [i]
+                            } else {
+                                set c@+ = i
+                            }
+                        } else {
+                            set p1.x.vel = car.x.vel * 2
+                            set p1.y.vel =
+                                -(math.abs(car.x.vel))
+                        }
+                    }
+                }
+            }
+        }
+    } with {
+        ;; drop vs boom
+        loop us on :clock {
+            val dt = us / 1000
+            loop boom in G.booms {
+                loop d1 in G.drops {
+                    if physics.near(d1.pub.phy, boom.pub.phy)
+                       && pico.vs.rect.rect(
+                           physics.rect(d1.pub.phy),
+                           physics.rect(boom.pub.phy)) {
+                        pin vel = light.Boom_Vel(
+                            boom.pub.phy, d1.pub.phy
+                        )
+                        set d1.pub.phy.x.vel =
+                            d1.pub.phy.x.vel
+                            + (vel.x * dt)
+                        set d1.pub.phy.y.vel =
+                            d1.pub.phy.y.vel
+                            + (vel.y * dt)
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+[Collisions=Collisions]

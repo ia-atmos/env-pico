@@ -1,0 +1,219 @@
+;;
+;; rain.atm — the clouds and their drops
+;;
+;; Ported from ceu-sdl-storm (Céu + SDL) to Atmos over pico.
+;; Original by Psyny: https://github.com/psyny
+;;
+import math, string
+val physics = import "physics.atm"
+
+val DROPS_PERSEC_MIN =  10
+val DROPS_PERSEC_MAX = 100
+val DROPS_DECAY_MS   = 2000
+val DROPS_LEN        = 0.004
+val DROPS_LEN0       = 0.01             ;; initial height
+val DROPS_STRETCH    = 0.2              ;; speed that doubles a drop
+val DROPS_LEN_MAX    = DROPS_LEN * 4
+val CLOUDS_Y         = 0.4              ;; lowest top of a cloud
+
+;; --------------------------------------------------------
+;; Drop
+;; --------------------------------------------------------
+
+;; A raindrop: falls with gravity, bounces off ground,
+;; stretches based on velocity, decays after bounce.
+task Drop (cloud_phy) {
+    ;; below the cloud, from its left side
+    val x0 = (cloud_phy.x.pst - (cloud_phy.x.len / 2))
+              + (math.random() * cloud_phy.x.len)
+    val y0 = cloud_phy.y.pst + cloud_phy.y.len
+              + (DROPS_LEN0 / 2)
+
+    val phy = [
+        x = [
+            pst  = x0,
+            len  = DROPS_LEN,
+            vel  = cloud_phy.x.vel,
+            acc  = 0,
+            drag = 0.98,
+        ],
+        y = [
+            pst  = y0,
+            len  = DROPS_LEN0,
+            vel  = 0,
+            acc  = 1,
+            drag = 0.98,
+        ],
+        clr = [ r=0x98, g=0xC1, b=0xE4 ],
+    ]
+    set pub = [
+        phy          = phy,
+        has_collided = false,
+    ]
+
+    spawn physics.Physics(phy)
+
+    par :any {
+        loop on :clock {
+            ;; bounce off ground
+            if phy.y.pst > (1 - (DROPS_LEN / 2)) {
+                set phy.y.pst = 1 - (DROPS_LEN / 2)
+                set phy.y.vel = -(phy.y.vel * 2 / 3)
+                set pub.has_collided = true
+            }
+
+            ;; out of bounds
+            if (phy.x.pst > 1) || (phy.x.pst < 0) || (phy.y.pst < 0) {
+                break
+            }
+
+            ;; stretch along the faster axis, around the centre,
+            ;; up to DROPS_LEN_MAX
+            val ax = math.abs(phy.x.vel)
+            val ay = math.abs(phy.y.vel)
+            val len = math.min(DROPS_LEN_MAX,
+                DROPS_LEN * (1 + (math.abs(ax - ay) / DROPS_STRETCH)))
+            set phy.x.len = if ax > ay => len => DROPS_LEN
+            set phy.y.len = if ax > ay => DROPS_LEN => len
+        }
+    } with {
+        ;; decay: wait for ground hit, then fade out
+        watching true -> filter \{ pub.has_collided } {
+            await false
+        }
+        await (DROPS_DECAY_MS * 1ms)
+    }
+}
+
+;; --------------------------------------------------------
+;; Cloud
+;; --------------------------------------------------------
+
+;; A rain cloud: spawns drops, blinks on collision,
+;; adjusts drop frequency over time.
+task Cloud (dps, G) {
+    val maxy = 2 * 1000 / DROPS_PERSEC_MIN
+
+    ;; `ty` (from 1 up to `maxy`) gives the top of the cloud,
+    ;; in the top CLOUDS_Y of the screen, and its color, darker
+    ;; as it is lower; the cloud starts with its left side at `-w`
+    val ty_of  = \(freq) { math.max(1, maxy - (freq * 2)) }
+    val clr_of = \(t) {
+        val v = 200 - ((200 * t) / maxy)
+        [ r=v, g=(v * 0.95) // 1, b=v ]
+    }
+
+    var freq_cur = 1000 / dps
+    var ty = ty_of(freq_cur)
+    val w  = 0.15  + (math.random() * 0.15)
+    val xl = 0.15  + (math.random() * 0.15)
+    val xv = 0.02  + (math.random() * 0.08)
+    val yl = 0.05  + (math.random() * 0.1)
+    val phy = [
+        x = [
+            pst  = -(w) + (xl / 2),
+            len  = xl,
+            vel  = xv,
+            acc  = 0,
+            drag = 0,
+        ],
+        y = [
+            pst  = CLOUDS_Y * ty / maxy,
+            len  = yl,
+            vel  = 0,
+            acc  = 0,
+            drag = 0,
+        ],
+        clr = clr_of(ty),
+        anchor = :N,
+    ]
+    set pub = [ phy=phy, dps=dps ]
+
+    spawn physics.Physics(phy)
+
+    par {
+        ;; wrap around screen
+        loop on :clock {
+            if (phy.x.pst - (phy.x.len / 2)) > 1 {
+                set phy.x.pst = -(phy.x.len / 2)
+            }
+        }
+    } with {
+        ;; spawn drops at current frequency
+        loop {
+            await (math.floor(freq_cur * 1ms))   ;; time is a whole number of units
+            spawn @(G.drops) Drop(phy)
+        }
+    } with {
+        ;; blink white on :go_blink
+        loop {
+            await :go_blink
+            val old = phy.clr
+            set phy.clr = [
+                r=0xFF, g=0xFF, b=0xFF
+            ]
+            await 100ms
+            set phy.clr = old
+        }
+    } with {
+        ;; adjust frequency when dps changes
+        loop on 50ms {
+            val new_freq = 1000 / pub.dps
+            if new_freq != freq_cur {
+                ifs {
+                    math.abs(new_freq - freq_cur) < 1 => {
+                        set freq_cur = new_freq
+                    }
+                    new_freq > freq_cur => {
+                        set freq_cur = freq_cur + 1
+                    }
+                    else => {
+                        set freq_cur = freq_cur - 1
+                    }
+                }
+                set ty = ty_of(freq_cur)
+                set phy.y.pst = CLOUDS_Y * ty / maxy
+                set phy.clr = clr_of(ty)
+            }
+        }
+    }
+}
+
+;; --------------------------------------------------------
+;; Clouds
+;; --------------------------------------------------------
+
+;; Spawns 3 clouds, periodically redistributes drop rates.
+task Clouds (G) {
+    var dps_cur = 0
+
+    ;; a rate for a cloud, from what is left of the total
+    val draw = \{
+        val dps = math.random(
+            DROPS_PERSEC_MIN,
+            DROPS_PERSEC_MAX - dps_cur + DROPS_PERSEC_MIN + 1
+        )
+        set dps_cur = math.min(DROPS_PERSEC_MAX, dps_cur + dps)
+        dps
+    }
+
+    loop in 3 {
+        spawn @(G.clouds) Cloud(draw(), G)
+    }
+
+    ;; periodically redistribute drop rates
+    loop {
+        val secs = math.random(1, 11)
+        await (secs * 1s)
+        loop cloud in G.clouds {
+            if math.random(0, 3) != 0 {     ;; skip 1 in 3
+                set dps_cur = math.max(DROPS_PERSEC_MIN,
+                                       dps_cur - cloud.pub.dps)
+                set cloud.pub.dps = draw()
+            }
+        }
+        print(string.format("Drops per second: %d/%d", dps_cur, DROPS_PERSEC_MAX))
+    }
+}
+
+[DROPS_LEN_MAX=DROPS_LEN_MAX, Clouds=Clouds]

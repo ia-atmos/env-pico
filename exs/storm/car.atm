@@ -1,0 +1,101 @@
+;;
+;; car.atm — the car and its wheels
+;;
+;; Ported from ceu-sdl-storm (Céu + SDL) to Atmos over pico.
+;; Original by Psyny: https://github.com/psyny
+;;
+import math
+val physics = import "physics.atm"
+
+pin WHEEL_RADIUS = &[ x=0.024, y=0.032 ]
+pin WHEEL_DOT    = &[ w=0.009, h=0.012 ]
+
+;; --------------------------------------------------------
+;; Wheel
+;; --------------------------------------------------------
+
+;; 12 rotating dots around a point on the car (an offset
+;; from its center).
+task Wheel (car_phy, offset) {
+    val radius = WHEEL_RADIUS
+    val esp = (2 * math.pi) / 12
+    var pst = 0
+
+    par {
+        loop us on :clock {
+            val dt = us / 1000000
+            val s = if car_phy.x.vel >= 0 => 1 => -1
+            val mod = math.sqrt(
+                math.pow(car_phy.x.vel, 2)
+                + math.pow(car_phy.y.vel, 2)
+            )
+            set pst = pst + (s * mod * dt / radius.x)
+        }
+    } with {
+        loop on :draw {
+            pico.set.pencil [
+                color=[ r=0xFF, g=0x9D, b=0x46 ]
+            ]
+            loop i in 12 {
+                pico.output.draw.rect [
+                    '%',
+                    x = car_phy.x.pst + offset.x
+                        + (radius.x * math.cos(
+                            (i * esp) + pst)),
+                    y = car_phy.y.pst + offset.y
+                        + (radius.y * math.sin(
+                            (i * esp) + pst)),
+                    w = WHEEL_DOT.w,
+                    h = WHEEL_DOT.h,
+                ]
+            }
+        }
+    }
+}
+
+;; --------------------------------------------------------
+;; Car
+;; --------------------------------------------------------
+
+;; Player-controlled car with 2 wheels.
+;; Exposes physics via pub.phy.
+task Car () {
+    ;; in the middle, with its base a wheel above the ground
+    val w = 0.1
+    val h = 0.06
+    val y = 1 - WHEEL_RADIUS.y - (WHEEL_DOT.h / 2)
+    val phy = [
+        x = [
+            pst=0.5, len=w, vel=0, acc=0, drag=0.95
+        ],
+        y = [
+            pst=y, len=h, vel=0, acc=0, drag=0.95
+        ],
+        clr = [ r=0x3B, g=0xBC, b=0x48 ],
+        anchor = :S,
+    ]
+    set pub = [ phy=phy ]
+
+    spawn physics.Physics(phy)
+    ;; a wheel turns around each bottom corner of the car
+    spawn Wheel(phy, [ x=-(w/2), y=0 ])
+    spawn Wheel(phy, [ x=w/2,    y=0 ])
+
+    par {
+        loop {
+            await :key.dn [key=:Arrow.Left]
+            set phy.x.acc = -0.5
+            await :key.up [key=:Arrow.Left]
+            set phy.x.acc = 0
+        }
+    } with {
+        loop {
+            await :key.dn [key=:Arrow.Right]
+            set phy.x.acc = 0.5
+            await :key.up [key=:Arrow.Right]
+            set phy.x.acc = 0
+        }
+    }
+}
+
+[Car=Car]

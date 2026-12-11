@@ -1,0 +1,120 @@
+;;
+;; light.atm — the lightning and the booms it makes on the ground
+;;
+;; Ported from ceu-sdl-storm (Céu + SDL) to Atmos over pico.
+;; Original by Psyny: https://github.com/psyny
+;;
+import math
+val physics = import "physics.atm"
+
+pin BOOM_LEN     = &[ x=0.24,  y=0.32  ]
+
+;; Explosion velocity based on distance
+func Boom_Vel (boom, other) {
+    val radius    = 0.15
+    val magnitude = 0.03
+
+    pin c1 = [ x=boom.x.pst,  y=physics.cy(boom)  ]
+    pin c2 = [ x=other.x.pst, y=physics.cy(other) ]
+
+    val dist = math.sqrt(
+        math.pow(c2.x - c1.x, 2) + math.pow(c2.y - c1.y, 2)
+    )
+
+    val pct = dist / radius
+    if pct > 1 {
+        return ([ x=0, y=0 ])
+    }
+    val ang = 1.0 - math.cos(math.max(0.1, pct) * math.pi)
+
+    ;; away from the boom: right/left, and up (-y) unless below it
+    val sx = if c2.x < c1.x => -1 => 1
+    val sy = if c2.y < c1.y => 1 => -1
+    return ([
+        x = sx * math.cos(ang) * magnitude,
+        y = sy * math.sin(ang) * magnitude,
+    ])
+}
+
+;; --------------------------------------------------------
+;; Boom
+;; --------------------------------------------------------
+
+;; Ground explosion: a static, invisible body, centered on
+;; the ground, lasts 100ms.
+task Boom (x) {
+    set pub = [
+        phy = [
+            x = [ pst=x, len=BOOM_LEN.x ],
+            y = [ pst=1, len=BOOM_LEN.y ],
+        ],
+    ]
+    await 100ms
+}
+
+;; --------------------------------------------------------
+;; Light
+;; --------------------------------------------------------
+
+;; Recursive lightning bolt segment.
+;; Spawns next segments + forks, Boom on ground hit.
+task Light (G, pos_ini, dir, mag, fork) {
+    val chaos = 30
+    val d = math.pi
+            * (dir - chaos + math.random(0, chaos * 2 + 1))
+            / 180.0
+    val pos_end = [
+        x = pos_ini.x + (math.cos(d) * mag),
+        y = pos_ini.y - (math.sin(d) * mag),
+    ]
+
+    watching 150ms {
+        par {
+            if pos_end.y >= 1 {
+                ;; hit ground: spawn explosion
+                if !fork {
+                    spawn @(G.booms) Boom(
+                        (pos_ini.x + pos_end.x) / 2
+                    )
+                }
+            } else {
+                if mag > 0.01 {
+                    await 20ms
+
+                    ;; next segment
+                    val m = if fork
+                        => mag * 0.75
+                        => mag
+                    spawn @(G.lights) Light(
+                        G, pos_end, dir, m, fork
+                    )
+
+                    ;; possible fork
+                    if math.random() > pos_ini.y {
+                        spawn @(G.lights) Light(
+                            G, pos_ini,
+                            math.random(180, 360),
+                            mag * 0.5,
+                            true
+                        )
+                    }
+                }
+            }
+            await false
+        } with {
+            loop on :draw {
+                pico.set.pencil [
+                    color=[ r=0xEA, g=0xD7, b=0xFF ]
+                ]
+                pico.output.draw.line(
+                    [ '%',
+                       x=pos_ini.x, y=pos_ini.y ],
+                    [ '%',
+                       x=pos_end.x, y=pos_end.y ]
+                )
+            }
+        }
+    }
+}
+
+[Boom_Vel=Boom_Vel, Light=Light]

@@ -33,6 +33,6 @@ $LANG/atmos main
   of pico.
 - The collisions between drops and between drops and the car are tested
   once per frame.
-  The drops go into a grid (`GRID` in `ts.atm`), and each drop is only
+  The drops go into a grid (`GRID` in `collisions.atm`), and each drop is only
   compared with those in the cells around it: first as plain numbers,
   and then with `pico.vs.rect.rect` if they are close.
