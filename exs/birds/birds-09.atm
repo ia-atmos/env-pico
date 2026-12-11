@@ -1,4 +1,4 @@
-import math, os
+import math
 
 pico.open [ title="Birds - 09 (blink)" ]
 pico.set.dim ['!', w=640, h=480]
@@ -8,7 +8,7 @@ pin up = pico.layer.image [ path="res/bird-up.png" ]
 pin dn = pico.layer.image [ path="res/bird-dn.png" ]
 val pct = pico.get.image("%", "res/bird-up.png")
 
-math.randomseed(os.time())
+math.randomseed()
 
 task Bird (y, speed) {
     val rect = [ '%', x=0, y=y, w=pct.w, h=pct.h ]
