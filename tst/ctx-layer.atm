@@ -38,13 +38,13 @@ par :any {
     }
 } with {
     ;; the pool is bound: every task spawned into it lives in the context
-    pin ts = in count(ctx(hud)), tasks()
+    pin ts = context count(ctx(hud)), tasks()
     loop i in 10 {
         spawn @ts Bar(i)
     }
     await :never
 } with {
-    in ctx(map), do {
+    context ctx(map) {
         loop on :draw {
             assert(pico.get.layer() == map)
             pico.output.draw.pixel ['!', x=n%20, y=10]

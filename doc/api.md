@@ -222,11 +222,11 @@ In alphabetical order:
         - `pico.ctx.layer (layer: Layer) -> :Context [enter=, leave=]`
         - `enter` makes `layer` current and returns the previous layer;
           `leave` makes that one current again.
-        - It is bound with `in`, to a task, a block, or a pool:
+        - It is bound with `context`, to a task, a block, or a pool:
 
         ```
         pin hud = pico.layer.empty [ up=pico.layer.world, ... ]
-        in pico.ctx.layer(hud), spawn {
+        context pico.ctx.layer(hud), spawn {
             loop on :draw {
                 pico.output.draw.rect(...)          ;; into `hud`
             }
@@ -238,7 +238,7 @@ In alphabetical order:
 
         - Tasks that draw into the same layer share one context, so that
           the layer switches once around all of them, not once per task:
-          bind their pool (`pin ts = in pico.ctx.layer(hud), tasks()`), or
+          bind their pool (`pin ts = context pico.ctx.layer(hud), tasks()`), or
           keep the value and bind it again (`val c = pico.ctx.layer(hud)`;
           each call of `pico.ctx.layer` is another context).
         - A change of the current layer inside the code holds only until
