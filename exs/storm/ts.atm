@@ -9,40 +9,64 @@ import math, string
 val DROPS_PERSEC_MIN =  10
 val DROPS_PERSEC_MAX = 100
 val DROPS_DECAY_MS   = 2000
-val DROPS_LEN        = 2
-val DROPS_LEN0       = 5                ;; initial height
+val DROPS_LEN        = 0.004
+val DROPS_LEN0       = 0.01             ;; initial height
+val DROPS_STRETCH    = 0.2              ;; speed that doubles a drop
 val DROPS_LEN_MAX    = DROPS_LEN * 4
+val CLOUDS_Y         = 0.4              ;; lowest top of a cloud
+
+;; Positions, lengths, and velocities are all in '%' of the
+;; screen (0..1 in each axis). The screen is 4:3: what is
+;; round or square has x:y lengths at 3:4.
+val WHEEL_RADIUS = [ x=0.024, y=0.032 ]
+val WHEEL_DOT    = [ w=0.009, h=0.012 ]
+val BOOM_LEN     = [ x=0.24,  y=0.32  ]
 
 ;; Broad phase of the collisions, on plain numbers:
-;;   - NEAR: rects up to NEAR pixels apart are candidates
+;;   - NEAR: rects up to NEAR apart are candidates
 ;;     (the rects are rounded to pixels, which moves an edge
 ;;     by less than 1 pixel)
 ;;   - GRID: side of the cells of the grid of drops, such
 ;;     that close drops are in the same or in adjacent cells
-val NEAR = 2
+val NEAR = 0.004
 val GRID = DROPS_LEN_MAX + NEAR
 
 ;; --------------------------------------------------------
 ;; Helpers
 ;; --------------------------------------------------------
 
-;; A physics state holds, for each axis, the position of the
-;; center (pst) and the length (len): the rect goes from
-;; `pst - len/2` to `pst + len/2`.
+;; A physics state holds, for each axis, the position (pst)
+;; and the length (len), and the anchor of the position in
+;; the rect: the center (nil), the base (:S, as the car, which
+;; is over the ground), or the top (:N, as a cloud, which
+;; hangs from its height). In x, the position is always the
+;; center.
 
 ;; Build a pico rect from physics state
 func phy_rect (p) {
     return ([
-        '!',
+        '%',
         x = p.x.pst,
         y = p.y.pst,
         w = p.x.len,
         h = p.y.len,
+        anchor = p.anchor,
     ])
 }
 
+;; The center of a physics state in y.
+func phy_cy (p) {
+    if p.anchor == :S {
+        return (p.y.pst - (p.y.len / 2))
+    }
+    if p.anchor == :N {
+        return (p.y.pst + (p.y.len / 2))
+    }
+    return (p.y.pst)
+}
+
 ;; Broad phase: tells if the rects of two physics states are
-;; close (up to NEAR pixels apart). Close rects are candidates
+;; close (up to NEAR apart). Close rects are candidates
 ;; only: the collision itself remains with
 ;; `pico.vs.rect.rect`.
 func phy_near (p1, p2) {
@@ -51,7 +75,7 @@ func phy_near (p1, p2) {
     val y1 = p1.y
     val y2 = p2.y
     val dx = x1.pst - x2.pst
-    val dy = y1.pst - y2.pst
+    val dy = phy_cy(p1) - phy_cy(p2)
     val w  = ((x1.len + x2.len) / 2) + NEAR
     val h  = ((y1.len + y2.len) / 2) + NEAR
     return ((dx <= w) && (-dx <= w) && (dy <= h) && (-dy <= h))
@@ -59,11 +83,11 @@ func phy_near (p1, p2) {
 
 ;; Explosion velocity based on distance
 func Boom_Vel (boom, other, G) {
-    val radius    = 80
-    val magnitude = 20
+    val radius    = 0.15
+    val magnitude = 0.03
 
-    val c1 = [ x=boom.x.pst,  y=boom.y.pst  ]
-    val c2 = [ x=other.x.pst, y=other.y.pst ]
+    val c1 = [ x=boom.x.pst,  y=phy_cy(boom)  ]
+    val c2 = [ x=other.x.pst, y=phy_cy(other) ]
 
     val dist = math.sqrt(
         math.pow(c2.x - c1.x, 2) + math.pow(c2.y - c1.y, 2)
@@ -100,7 +124,7 @@ func Boom_Vel (boom, other, G) {
 ;; Updates velocity/position each frame, renders as rect.
 ;; Receives a mutable state table:
 ;;   [ x=[pst,len,vel,acc,drag],
-;;      y=[pst,len,vel,acc,drag], clr ]
+;;      y=[pst,len,vel,acc,drag], clr, anchor ]
 task Physics (state) {
     par {
         loop us on :clock {
@@ -120,13 +144,7 @@ task Physics (state) {
         loop on :draw {
             if state.clr != nil {
                 pico.set.pencil [ color=state.clr ]
-                pico.output.draw.rect [
-                    '!',
-                    x = state.x.pst,
-                    y = state.y.pst,
-                    w = state.x.len,
-                    h = state.y.len,
-                ]
+                pico.output.draw.rect(phy_rect(state))
             }
         }
     }
@@ -139,7 +157,7 @@ task Physics (state) {
 ;; 12 rotating dots around a point on the car (an offset
 ;; from its center).
 task Wheel (car_phy, offset, G) {
-    val radius = 15
+    val radius = WHEEL_RADIUS
     val esp = (2 * G.PI) / 12
     var pst = 0
 
@@ -151,7 +169,7 @@ task Wheel (car_phy, offset, G) {
                 math.pow(car_phy.x.vel, 2)
                 + math.pow(car_phy.y.vel, 2)
             )
-            set pst = pst + (s * mod * dt / radius)
+            set pst = pst + (s * mod * dt / radius.x)
         }
     } with {
         loop on :draw {
@@ -164,15 +182,15 @@ task Wheel (car_phy, offset, G) {
                     break
                 }
                 pico.output.draw.rect [
-                    '!',
+                    '%',
                     x = car_phy.x.pst + offset.x
-                        + (radius * math.cos(
+                        + (radius.x * math.cos(
                             (i * esp) + pst)),
                     y = car_phy.y.pst + offset.y
-                        + (radius * math.sin(
+                        + (radius.y * math.sin(
                             (i * esp) + pst)),
-                    w = 5,
-                    h = 5,
+                    w = WHEEL_DOT.w,
+                    h = WHEEL_DOT.h,
                 ]
                 set i = i + 1
             }
@@ -187,36 +205,38 @@ task Wheel (car_phy, offset, G) {
 ;; Player-controlled car with 2 wheels.
 ;; Exposes physics via pub.phy.
 task Car (G) {
+    ;; in the middle, with its base a wheel above the ground
+    val w = 0.1
+    val h = 0.06
+    val y = 1 - WHEEL_RADIUS.y - (WHEEL_DOT.h / 2)
     val phy = [
         x = [
-            pst=350, len=60, vel=0, acc=0, drag=0.95
+            pst=0.5, len=w, vel=0, acc=0, drag=0.95
         ],
         y = [
-            pst=445, len=30, vel=0, acc=0, drag=0.95
+            pst=y, len=h, vel=0, acc=0, drag=0.95
         ],
         clr = [ r=0x3B, g=0xBC, b=0x48 ],
+        anchor = :S,
     ]
     set pub = [ phy=phy ]
 
     spawn Physics(phy)
-    ;; a wheel turns around each bottom corner of the car,
-    ;; where the top-left corner of a dot of 5x5 would be
-    val wx = (phy.x.len / 2) - 2.5
-    val wy = (phy.y.len / 2) + 2.5
-    spawn Wheel(phy, [ x=-(wx), y=wy ], G)
-    spawn Wheel(phy, [ x=wx+5,  y=wy ], G)
+    ;; a wheel turns around each bottom corner of the car
+    spawn Wheel(phy, [ x=-(w/2), y=0 ], G)
+    spawn Wheel(phy, [ x=w/2,    y=0 ], G)
 
     par {
         loop {
             await :key.dn [key=:Arrow.Left]
-            set phy.x.acc = -400
+            set phy.x.acc = -0.5
             await :key.up [key=:Arrow.Left]
             set phy.x.acc = 0
         }
     } with {
         loop {
             await :key.dn [key=:Arrow.Right]
-            set phy.x.acc = 400
+            set phy.x.acc = 0.5
             await :key.up [key=:Arrow.Right]
             set phy.x.acc = 0
         }
@@ -232,9 +252,8 @@ task Car (G) {
 task Drop (cloud_phy, G) {
     ;; below the cloud, from its left side
     val x0 = (cloud_phy.x.pst - (cloud_phy.x.len / 2))
-              + math.random(0, cloud_phy.x.len)
-              + (DROPS_LEN / 2)
-    val y0 = cloud_phy.y.pst + (cloud_phy.y.len / 2)
+              + (math.random() * cloud_phy.x.len)
+    val y0 = cloud_phy.y.pst + cloud_phy.y.len
               + (DROPS_LEN0 / 2)
 
     val phy = [
@@ -249,7 +268,7 @@ task Drop (cloud_phy, G) {
             pst  = y0,
             len  = DROPS_LEN0,
             vel  = 0,
-            acc  = 500,
+            acc  = 1,
             drag = 0.98,
         ],
         clr = [ r=0x98, g=0xC1, b=0xE4 ],
@@ -264,14 +283,14 @@ task Drop (cloud_phy, G) {
     par :any {
         loop on :clock {
             ;; bounce off ground
-            if phy.y.pst > (G.H - (DROPS_LEN / 2)) {
-                set phy.y.pst = G.H - (DROPS_LEN / 2)
+            if phy.y.pst > (1 - (DROPS_LEN / 2)) {
+                set phy.y.pst = 1 - (DROPS_LEN / 2)
                 set phy.y.vel = -(phy.y.vel * 2 / 3)
                 set pub.has_collided = true
             }
 
             ;; out of bounds
-            if (phy.x.pst > G.W) || (phy.x.pst < 0) || (phy.y.pst < 0) {
+            if (phy.x.pst > 1) || (phy.x.pst < 0) || (phy.y.pst < 0) {
                 break
             }
 
@@ -281,13 +300,13 @@ task Drop (cloud_phy, G) {
             if abs_vx > abs_vy {
                 set phy.x.len =
                     DROPS_LEN * (1 + ((abs_vx - abs_vy)
-                                      / 100))
+                                      / DROPS_STRETCH))
                 set phy.y.len = DROPS_LEN
             } else {
                 set phy.x.len = DROPS_LEN
                 set phy.y.len =
                     DROPS_LEN * (1 + ((abs_vy - abs_vx)
-                                      / 100))
+                                      / DROPS_STRETCH))
             }
 
             ;; clamp size
@@ -326,12 +345,13 @@ task Cloud (dps_, G) {
         set ty = 1
     }
 
-    ;; `ty` is the top of the cloud, which starts with its
+    ;; `ty` (up to `maxy`) is the top of the cloud, in the
+    ;; top CLOUDS_Y of the screen; the cloud starts with its
     ;; left side at `-w`
-    val w  = 100 + math.random(0, 100)
-    val xl = 100 + math.random(0, 100)
-    val xv =  10 + math.random(0, 50)
-    val yl =  20 + math.random(0, 50)
+    val w  = 0.15  + (math.random() * 0.15)
+    val xl = 0.15  + (math.random() * 0.15)
+    val xv = 0.02  + (math.random() * 0.08)
+    val yl = 0.05  + (math.random() * 0.1)
     val phy = [
         x = [
             pst  = -(w) + (xl / 2),
@@ -341,7 +361,7 @@ task Cloud (dps_, G) {
             drag = 0,
         ],
         y = [
-            pst  = ty + (yl / 2),
+            pst  = CLOUDS_Y * ty / maxy,
             len  = yl,
             vel  = 0,
             acc  = 0,
@@ -351,6 +371,7 @@ task Cloud (dps_, G) {
             val v = 200 - ((200 * ty) / maxy)
             [ r=v, g=(v * 0.95) // 1, b=v ]
         },
+        anchor = :N,
     ]
     set pub = [ phy=phy, dps=dps ]
 
@@ -359,7 +380,7 @@ task Cloud (dps_, G) {
     par {
         ;; wrap around screen
         loop on :clock {
-            if (phy.x.pst - (phy.x.len / 2)) > G.W {
+            if (phy.x.pst - (phy.x.len / 2)) > 1 {
                 set phy.x.pst = -(phy.x.len / 2)
             }
         }
@@ -405,7 +426,7 @@ task Cloud (dps_, G) {
                 if ty < 1 {
                     set ty = 1
                 }
-                set phy.y.pst = ty + (phy.y.len / 2)
+                set phy.y.pst = CLOUDS_Y * ty / maxy
                 set phy.clr = [
                     r = 200 - ((200 * ty) / maxy),
                     g = (phy.clr.r * 0.95) // 1,
@@ -474,20 +495,20 @@ task Clouds (G) {
 ;; Boom
 ;; --------------------------------------------------------
 
-;; Ground explosion: invisible physics body, lasts 100ms.
+;; Ground explosion: invisible physics body, centered on the
+;; ground, lasts 100ms.
 task Boom (x, G) {
-    val radius = 80
     val phy = [
         x = [
             pst  = x,
-            len  = radius * 2,
+            len  = BOOM_LEN.x,
             vel  = 0,
             acc  = 0,
             drag = 0,
         ],
         y = [
-            pst  = (G.H + (radius * 0.2)) // 1,
-            len  = radius * 2,
+            pst  = 1,
+            len  = BOOM_LEN.y,
             vel  = 0,
             acc  = 0,
             drag = 0,
@@ -522,7 +543,7 @@ task Light (G, pos_ini, direction, magnitude, is_fork) {
 
     watching 150ms {
         par {
-            if pos_end.y >= G.H {
+            if pos_end.y >= 1 {
                 ;; hit ground: spawn explosion
                 if !fork {
                     spawn @(G.booms) Boom(
@@ -530,24 +551,23 @@ task Light (G, pos_ini, direction, magnitude, is_fork) {
                     )
                 }
             } else {
-                if mag > 5 {
+                if mag > 0.01 {
                     await 20ms
 
                     ;; next segment
                     val m = if fork
-                        => (mag * 0.75) // 1
+                        => mag * 0.75
                         => mag
                     spawn @(G.lights) Light(
                         G, pos_end, dir, m, fork
                     )
 
                     ;; possible fork
-                    if math.random(0, G.H)
-                       > pos_ini.y {
+                    if math.random() > pos_ini.y {
                         spawn @(G.lights) Light(
                             G, pos_ini,
                             math.random(180, 360),
-                            (mag * 0.5) // 1,
+                            mag * 0.5,
                             true
                         )
                     }
@@ -560,9 +580,9 @@ task Light (G, pos_ini, direction, magnitude, is_fork) {
                     color=[ r=0xEA, g=0xD7, b=0xFF ]
                 ]
                 pico.output.draw.line(
-                    [ '!',
+                    [ '%',
                        x=pos_ini.x, y=pos_ini.y ],
-                    [ '!',
+                    [ '%',
                        x=pos_end.x, y=pos_end.y ]
                 )
             }
@@ -613,12 +633,12 @@ task Collisions (G) {
                             x = ((p1.x.pst - (p1.x.len / 2))
                                  + (p2.x.pst + (p2.x.len / 2)))
                                 / 2,
-                            y = ((p1.y.pst + (p1.y.len / 2))
-                                 + (p2.y.pst + (p2.y.len / 2)))
+                            y = ((p1.y.pst + p1.y.len)
+                                 + (p2.y.pst + p2.y.len))
                                 / 2,
                         ]
                         spawn @(G.lights) Light(
-                            G, pos, 270, 50, false
+                            G, pos, 270, 0.1, false
                         )
                     }
                 }
@@ -703,10 +723,10 @@ task Collisions (G) {
                                                phy_rect(p1),
                                                phy_rect(d2.pub.phy)) {
                                             if d1.pub.has_collided {
-                                                set p1.x.vel = 50
+                                                set p1.x.vel = 0.1
                                             }
                                             if d2.pub.has_collided {
-                                                set d2.pub.phy.x.vel = -50
+                                                set d2.pub.phy.x.vel = -0.1
                                             }
                                         }
                                     }
@@ -721,7 +741,7 @@ task Collisions (G) {
                               phy_rect(p1),
                               phy_rect(car)) {
                         ;; above the top of the car?
-                        val top = car.y.pst - (car.y.len / 2)
+                        val top = car.y.pst - car.y.len
                         if (p1.y.pst - (p1.y.len / 2)) < top {
                             set p1.y.pst =
                                 top - (p1.y.len / 2)

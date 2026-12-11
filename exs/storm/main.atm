@@ -11,8 +11,6 @@ math.randomseed()
 ;; Shared game state accessible by all entities.
 ;; The table owns the pools, which are created in it.
 pin G = [
-    W  = W,
-    H  = H,
     PI = math.pi,
     drops  = tasks(),
     clouds = tasks(),
@@ -32,7 +30,7 @@ spawn {
     loop {
         await :key.dn [key=:Arrow.Down]
         spawn @(G.lights) ts.Light(
-            G, [ x=300, y=0 ], 270, 50, false
+            G, [ x=0.5, y=0 ], 270, 0.1, false
         )
     }
 }
