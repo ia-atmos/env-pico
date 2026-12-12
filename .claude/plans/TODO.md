@@ -84,7 +84,7 @@ section numbers for what was already written.
 | #66 | Excerpt, idiomatic (static argument): `exs/rocks/main.atm:18`, `pico.output.draw.image("imgs/bg.png") <-- &['%', x=0.5, y=0.5]`: the fixed position sits on the call, no name, no `pin` away from its use | shown 2026-12-12 |
 | #67 | Excerpt, bad (static argument): `exs/birds/birds-10.atm:96`, `pico.output.draw.line(bird.pub.rect) <-- &['%', x=0.5, y=1]`: the points were swapped to fit. Why: `<--` feeds only the last argument; a static first argument (the base of the line) must move, or keep a `pin` | shown 2026-12-12; withdrawn: the author keeps `,` there, `draw.line(&['%', x=0.5, y=1], bird.pub.rect)` |
 | #68 | Excerpt, idiomatic (sizes in the rect): `exs/rocks/main.atm`, `pico.output.draw.image("imgs/pause.png") <-- &['%', x=0.5, y=0.5, w=0.3, h=0.4]`: the game chooses the size where it draws; no query of the image | shown 2026-12-12 |
-| #69 | Excerpt, bad (sizes in the rect): `exs/birds/birds-08.atm:14`, `val rect = [ '%', x=0, y=y, w=0.15, h=0.15 ]   ;; 96x72 px, the size of the image`. Why: the fraction and the pixels of the file must agree, kept only by a comment; if the image or the window changes, the sprite is scaled with no warning. A check (or a debug note) when an image is drawn at a size other than its own would help (the environment) | shown 2026-12-12 |
+| #69 | Excerpt, bad (sizes in the rect): `exs/birds/birds-08.atm:14`, `val rect = [ '%', x=0, y=y, w=0.15, h=0.15 ]   ;; 96x72 px, the size of the image`. Why: the fraction and the pixels of the file must agree, kept only by a comment; if the image or the window changes, the sprite is scaled with no warning. A check (or a debug note) when an image is drawn at a size other than its own would help (the environment) | shown 2026-12-12; a warning in debug mode noted in B.19 |
 | #70 | Other `get.*` with a layer, as inherent properties: `get.text` measured with a layer's font/size; `get.sound`, `get.font` (the author, 2026-12-12: only when there is a use) | deferred, no use yet |
 
 ## A. Decisions waiting for an answer
@@ -240,6 +240,19 @@ section numbers for what was already written.
     `tst/life-loop.atm` (`:frame` and `:draw`).
 12. **`.claude/plans/`** still describes realms, keys and push/pop
     (historical; nothing was updated).
+19. **Warn when an image is drawn at a size other than its own** (#69;
+    the author, 2026-12-12: "anotar alguma forma de avisar em modo
+    debug"). pico has no debug mode yet (only aids and expert). Options
+    to discuss:
+    - a debug flag (`pico.set.debug(true)`, or `PICO_DEBUG=1` read at
+      `pico_open`), off by default;
+    - with it on, `draw.image`/`draw.layer` print once per image (or
+      layer) and size, on stderr: `pico: "imgs/x.png" 90x72 drawn at
+      96x72 (x1.07, x1.00)`; a ratio of 1 or an exact integer (pixel
+      art scaled up) could stay silent;
+    - or, instead of text, an overlay (a red outline on the sprite),
+      which shows which sprite it is but is visual noise.
+    Not implemented.
 13. **Release**: `HISTORY.md` has the `v0.8` entry open; version strings
     (`pico-sdl --version` prints `v0.7`).
 
