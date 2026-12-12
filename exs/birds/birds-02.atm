@@ -21,7 +21,7 @@ task Bird (y, speed) {
         }
     } with {
         loop on :draw {
-            pico.output.draw.layer(img, ['%', x=xx, y=yy, w=0.15, h=0.15])
+            pico.output.draw.layer(img, ['%', x=xx, y=yy, w=0.1125, h=0.15])
         }
     }
 }

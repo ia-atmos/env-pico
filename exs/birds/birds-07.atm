@@ -11,7 +11,7 @@ pin dn = pico.layer.image [ path="res/bird-dn.png" ]
 math.randomseed()
 
 task Bird (y, speed) {
-    val rect = [ '%', x=0, y=y, w=0.15, h=0.15 ]   ;; 96x72 px, the size of the image
+    val rect = [ '%', x=0, y=y, w=0.1125, h=0.15 ]   ;; 72x72 px, the size of the image
     set pub = [
         rect = rect,
     ]
