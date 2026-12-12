@@ -102,12 +102,12 @@ task Light (G, pos_ini, dir, mag, fork) {
             }
             await false
         } with {
-            pin clr = &[ r=0xEA, g=0xD7, b=0xFF ]
-            pin p1  = &([ '%', x=pos_ini.x, y=pos_ini.y ])
-            pin p2  = &([ '%', x=pos_end.x, y=pos_end.y ])
             loop on :draw {
-                pico.set.pencil [ color=clr ]
-                pico.output.draw.line(p1, p2)
+                pico.set.pencil [ color=&[ r=0xEA, g=0xD7, b=0xFF ] ]
+                pico.output.draw.line(
+                    [ '%', x=pos_ini.x, y=pos_ini.y ],
+                    [ '%', x=pos_end.x, y=pos_end.y ],
+                )
             }
         }
     }
