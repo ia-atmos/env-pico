@@ -290,6 +290,9 @@ In alphabetical order:
         - `pico.get.image (mode: string, path: string) -> Dim`
         - `pico.get.image (dim: Dim, path: string) -> Dim`
         - `pico.get.image (dim: nil, path: string) -> Dim`
+        - In each form, a layer may stand for the path: its dim is the
+          size of its image (`pin up = pico.layer.image [path="up.png"]`,
+          then `pico.get.image('%', up)`; C: `pico_get_image_layer`).
         - `mode`: `'!'` pixels, `'%'` percentage, `'#'` tiles
         - String-mode and nil/no-arg forms build a fresh
           `[mode, w=0, h=0]` table; default mode is `'!'`.
@@ -302,6 +305,7 @@ In alphabetical order:
             - `pico.get.image("cat.png")` — pixels
             - `pico.get.image('%', "cat.png")` — percent
             - `pico.get.image(['%', w=0.5], "cat.png")` — fills `h`
+            - `pico.get.image('%', cat)` — percent, of the layer `cat`
     - **pico.get.keyboard**: Gets keyboard modifier state.
         - `pico.get.keyboard () ->
           [ raw: integer, ctrl: boolean, shift: boolean, alt: boolean, caps: boolean ]`

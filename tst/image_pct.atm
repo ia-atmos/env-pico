@@ -29,6 +29,16 @@ do {
         assert(dim == pct)
         assert(round(pct.w*100)==48 && round(pct.h*100)==48)
     }
+    do {
+        ;; the same from the layer of the image
+        pin l = pico.layer.image [ path=IMG ]
+        val dim = pico.get.image('%', l)
+        assert(round(dim.w*100)==48 && round(dim.h*100)==48)
+        val pct = ['%', h=0.24]
+        assert(pico.get.image(pct, l) == pct)
+        assert(round(pct.w*100)==24)
+        assert(pico.get.image(l).w == 48)
+    }
 
 ;;;
     local up = {'%', x=0, y=0, w=0.5, h=0.5, anchor=:NW}
