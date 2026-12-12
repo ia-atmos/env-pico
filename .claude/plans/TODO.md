@@ -77,6 +77,7 @@ section numbers for what was already written.
 | #59 | App dim (the author, 2026-12-11: "sim, fecha assim"): `pico.open [dim=]` creates the window and the world with it, `pico.set.app [dim=]` resizes the window only, `pico.set.dim` both, `get.app().dim` reads the window; unknown fields of `open` are not checked | done 2026-12-11: fcde392 (C), a9d94c6 (binding, `doc/api.md`), 180bd62 (13 exs); `tst/app-dim.atm`, `c/tst/app-dim.c`; CI green |
 | #60 | Excerpt, idiomatic (app dim): `exs/birds/birds-01.atm:3`, `pico.open [ title="Birds - 01 (task)", dim=['!', w=640, h=480] ]`: the window is born with its title and size, no second call | shown 2026-12-11 |
 | #61 | Excerpt, bad (app dim): `exs/birds/birds-01.atm:3`, the `['!', w=640, h=480]` inside `dim=`. Why: a size in pixels is a table with the mode as its first element, written by hand in every program; a literal for a dim in pixels (e.g. `640x480`) or a default mode `!` for `open` would make it `dim=640x480` (the environment, or the language) | shown 2026-12-11 |
+| #62 | Window dim relative to the desktop: `'%'` in `pico.open [dim=]` / `pico.set.app [dim=]`, as a fraction of `get.app().screen` (the author, 2026-12-12: "50% poderia ser relativo ao desktop") | open: to discuss the size of the desktop first (A.22) |
 
 ## A. Decisions waiting for an answer
 
@@ -155,6 +156,22 @@ section numbers for what was already written.
 21. **Layer helper dropped**: no `pico.with.layer`; pico waits for the
     language's `context` (session `atmos-context`, which got pico's case:
     `leave` receiving what `enter` returned, enter/leave per resume).
+22. **Window dim relative to the desktop** (#62; the author, 2026-12-12:
+    "ainda nao ... temos que discutir sobre o tamanho do desktop").
+    Today `open`/`set.app` take `dim=` in pixels only (`'!'`). Proposal:
+    `'%'` as a fraction of the desktop, `get.app().screen` (env-pico#4,
+    `pico_get_app_screen`, 2026-11-19); `'#'` stays an error (the tile is
+    of the world, which does not exist yet at `open`).
+    - The user: `pico-frescogo` (`tela.atm:49-59`) opens with the default
+      size, reads `pico.get.app().screen`, and sets the dim to all or 3/4
+      of it; with `'%'` it would be
+      `pico.open [title=..., dim=['%', w=0.75, h=0.75]]`.
+    - To discuss: which display (at `open` the window does not exist:
+      the primary display, 0; at `set.app`, the window's display);
+      whether `screen` itself should be readable before `open`; the world
+      at `open` gets the same size in pixels, so a game that wants a
+      fixed world sets it with `set.scene`; with `'%'` the mode of #61 is
+      a real choice, not redundant.
 
 ## B. Work that is known and not done
 
