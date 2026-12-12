@@ -1,10 +1,8 @@
 import math
-val W = 640
-val H = 480
 
 pico.open [
     title = "Storm",
-    dim   = ['!', w=W, h=H],
+    dim   = ['!', w=640, h=480],
 ]
 pico.set.effect [ color=[ r=0x21, g=0x2C, b=0x34 ] ]
 

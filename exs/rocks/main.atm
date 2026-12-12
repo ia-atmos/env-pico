@@ -1,9 +1,8 @@
 import math, to
-val W, H = 640, 480
 
 pico.open [
     title = "The Battle of Ships",
-    dim   = ['!', w=W, h=H],
+    dim   = ['!', w=640, h=480],
 ]
 
 math.randomseed()
