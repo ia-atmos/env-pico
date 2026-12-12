@@ -90,7 +90,7 @@ var searchData=
   ['pico_5fquit_87',['pico_quit',['../group__Init.html#ga23af6ecbe77adf45ef2866252cb5b85e',1,'pico.h']]],
   ['pico_5fset_5faids_88',['pico_set_aids',['../group__State.html#ga2f2113fa3c23a8ed3caaa1030c9152e8',1,'pico.h']]],
   ['pico_5fset_5fapp_89',['pico_set_app',['../group__State.html#gac8709595c35a597921a79cfcaff099e3',1,'pico.h']]],
-  ['pico_5fset_5fapp_5fdim_90',['pico_set_app_dim',['../group__State.html#ga397d5407f7ccc57f22c153083e786266',1,'pico.h']]],
+  ['pico_5fset_5fapp_5fdim_90',['pico_set_app_dim',['../group__State.html#gaed61fc7b9f99e2e8ff966c3e531954e3',1,'pico.h']]],
   ['pico_5fset_5fapp_5ffs_91',['pico_set_app_fs',['../group__State.html#gaac810834a56f9d95b0ed97bdf24067dd',1,'pico.h']]],
   ['pico_5fset_5fapp_5fshow_92',['pico_set_app_show',['../group__State.html#ga06675672fa1e64d20a15c1c582dbccf0',1,'pico.h']]],
   ['pico_5fset_5fapp_5ftitle_93',['pico_set_app_title',['../group__State.html#ga3738f90edd31761e1fea2a995fd6a30a',1,'pico.h']]],
