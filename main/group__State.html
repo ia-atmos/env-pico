@@ -104,6 +104,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:ga4dda2e24535e4c296525f55bfcdf5e09"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the state of expert mode.  <br /></td></tr>
 <tr class="memitem:ga025d19cd2efe79f400581cc86c8434ed" id="r_ga025d19cd2efe79f400581cc86c8434ed"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPico__Abs__Dim.html">Pico_Abs_Dim</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga025d19cd2efe79f400581cc86c8434ed">pico_get_image</a> (<a class="el" href="structPico__Rel__Dim.html">Pico_Rel_Dim</a> *dim, const char *path)</td></tr>
 <tr class="memdesc:ga025d19cd2efe79f400581cc86c8434ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the dimensions of the given image.  <br /></td></tr>
+<tr class="memitem:ga134d271418073d4a121a19a3f0fd3ac2" id="r_ga134d271418073d4a121a19a3f0fd3ac2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPico__Abs__Dim.html">Pico_Abs_Dim</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga134d271418073d4a121a19a3f0fd3ac2">pico_get_image_layer</a> (<a class="el" href="structPico__Rel__Dim.html">Pico_Rel_Dim</a> *dim, <a class="el" href="structPico__Layer.html">Pico_Layer</a> *layer)</td></tr>
+<tr class="memdesc:ga134d271418073d4a121a19a3f0fd3ac2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the dimensions of the image of a layer (its dim).  <br /></td></tr>
 <tr class="memitem:ga99985f9ed87dc5bcb357022ba21a2c98" id="r_ga99985f9ed87dc5bcb357022ba21a2c98"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPico__Layer.html">Pico_Layer</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga99985f9ed87dc5bcb357022ba21a2c98">pico_get_layer</a> (void)</td></tr>
 <tr class="memdesc:ga99985f9ed87dc5bcb357022ba21a2c98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the current layer.  <br /></td></tr>
 <tr class="memitem:gafba8653f22e3d3ba8b7bc23459d22195" id="r_gafba8653f22e3d3ba8b7bc23459d22195"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPico__Layer__Effect.html">Pico_Layer_Effect</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafba8653f22e3d3ba8b7bc23459d22195">pico_get_effect</a> (void)</td></tr>
@@ -575,6 +577,38 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>absolute dimensions (missing w or h filled based on aspect ratio) </dd></dl>
+
+</div>
+</div>
+<a id="ga134d271418073d4a121a19a3f0fd3ac2" name="ga134d271418073d4a121a19a3f0fd3ac2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga134d271418073d4a121a19a3f0fd3ac2">&#9670;&#160;</a></span>pico_get_image_layer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPico__Abs__Dim.html">Pico_Abs_Dim</a> pico_get_image_layer </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structPico__Rel__Dim.html">Pico_Rel_Dim</a> *</td>          <td class="paramname"><span class="paramname"><em>dim</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structPico__Layer.html">Pico_Layer</a> *</td>          <td class="paramname"><span class="paramname"><em>layer</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Gets the dimensions of the image of a layer (its dim). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dim</td><td>optional dim with w/h to complete (NULL returns raw dimensions) </td></tr>
+    <tr><td class="paramname">layer</td><td>the layer (e.g., of pico_layer_image) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>absolute dimensions (missing w or h filled based on aspect ratio) </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga025d19cd2efe79f400581cc86c8434ed" title="Gets the dimensions of the given image.">pico_get_image</a> </dd></dl>
 
 </div>
 </div>
