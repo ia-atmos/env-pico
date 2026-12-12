@@ -34,6 +34,10 @@ Layout:
   be confused with the window layer
     - new read-only field `screen` (C: `pico_get_app_screen`): the size
       of the display, fullscreen or not
+    - field `dim` (C: `pico_get/set_app_dim`): the size of the window,
+      in pixels (`'!'`) or a fraction of the display (`'%'`);
+      `pico.open [dim=]` creates the window and the world with it,
+      `pico.set.app [dim=]` resizes the window only
 - scene `fit` (C: `PICO_FIT`, `pico_get/set_scene_fit`): `:stretch`
   (default) or `:bars`, which keeps the proportion of the layer in its
   target (for the world, bars in a resized or fullscreen window)

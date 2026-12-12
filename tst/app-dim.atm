@@ -1,6 +1,8 @@
+import vector
 ;; The dim of the app (the size of the window): pico.open [dim=] creates
 ;; the window and the world with it; pico.set.app [dim=] resizes the window
-;; only; pico.get.app().dim reads it.
+;; only; pico.get.app().dim reads it. In pixels ('!'), or a fraction of
+;; the display ('%').
 pico.open [ show=false, dim=['!', w=320, h=240] ]
 do {
     val a = pico.get.app().dim
@@ -21,6 +23,33 @@ do {
     val w = pico.get.scene().dim
     assert(w.w==160 && w.h==120)
     assert(pico.get.app().dim.w == 400)
+}
+
+;; '%': a fraction of the display (the window only)
+pico.set.app [ dim=['%', w=0.5, h=0.5] ]
+do {
+    val s = pico.get.app().screen
+    val a = pico.get.app().dim
+    assert(a.w==((s.w+1)//2) && a.h==((s.h+1)//2), "set.app: %")
+    assert(pico.get.scene().dim.w == 160, "set.app %: not the world")
+}
+
+;; tiles are of the world, not of the window
+do {
+    val ok, err = catch true { pico.set.app [ dim=['#', w=2, h=2] ] }
+    assert(!ok && vector.find(err, "expected mode '!' or '%'"))
+}
+pico.close()
+
+;; open with '%': the window and the world, of the primary display; a
+;; missing h follows the proportion of the display
+pico.open [ show=false, dim=['%', w=0.5] ]
+do {
+    val s = pico.get.app().screen
+    val a = pico.get.app().dim
+    assert(a.w==((s.w+1)//2) && a.h==((s.h+1)//2), "open: %")
+    val w = pico.get.scene().dim
+    assert(w.w==a.w && w.h==a.h, "open %: world")
 }
 pico.close()
 

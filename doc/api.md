@@ -528,7 +528,7 @@ In alphabetical order:
         title:  string,     -- window title (default: built-in title)
         fs:     boolean,    -- fullscreen mode (default: false)
         show:   boolean,    -- window visibility (default: true)
-        dim:    Dim,        -- window size, in pixels ('!')
+        dim:    Dim,        -- window size: pixels ('!') or display ('%')
     ]
     ```
     - `pico.open ()` uses all defaults.
@@ -537,6 +537,11 @@ In alphabetical order:
       `pico.set.dim` does after a plain `pico.open ()`. With no `dim`, the
       window is 500x500 and the world 100x100. For a world of another size,
       `pico.set.scene [dim=...]` after it (the world is the current layer).
+    - In `'%'`, `dim` is a fraction of the primary display (`screen` of
+      `pico.get.app`), and a missing `w` or `h` follows the proportion of
+      the display: `pico.open [dim=['%', w=0.75, h=0.75]]` is three
+      quarters of the display; `['%', w=1, h=1]` is all of it, out of
+      fullscreen. Tiles (`'#'`) are an error: they are of the world.
     - The field `fs` may also be named `fullscreen` (`fs` prevails if both
       are given).
     - It is an error to open pico twice with no `pico.close` in between.
@@ -740,12 +745,13 @@ In alphabetical order:
             fullscreen: boolean,    -- fullscreen mode
             show:       boolean,    -- window visibility
             title:      string,     -- window title
-            dim:        Dim,        -- window size, in pixels ('!')
+            dim:        Dim,        -- window size: pixels ('!') or display ('%')
         ]
         ```
         - `dim` resizes the window only, not the world (`pico.set.dim`
           resizes both); it is an error in fullscreen, unless the same call
-          leaves it (`[fullscreen=false, dim=...]`).
+          leaves it (`[fullscreen=false, dim=...]`). In `'%'`, it is a
+          fraction of the display of the window, as in `pico.open`.
         - In fullscreen, the window layer follows the display: its scene
           `dim` is the display size, and the previous `dim` is restored
           on leave. The window layer cannot be resized while in
