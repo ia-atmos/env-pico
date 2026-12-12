@@ -193,7 +193,7 @@ Pico_App pico_get_app (void) {
         .show  = SDL_GetWindowFlags(G.window.win) & SDL_WINDOW_SHOWN,
         .title = SDL_GetWindowTitle(G.window.win),
         .screen = pico_get_app_screen(),
-        .dim    = G.window.layer.scene.dim,
+        .dim    = { '!', { G.window.layer.scene.dim.w, G.window.layer.scene.dim.h } },
     };
 }
 
@@ -207,13 +207,39 @@ int pico_get_app_fs (void) {
     return G.window.pub.fs;
 }
 
+// The size of a display.
+Pico_Abs_Dim _pico_screen (int display) {
+    SDL_DisplayMode dm;
+    pico_assert(0 == SDL_GetCurrentDisplayMode(display, &dm));
+    return (Pico_Abs_Dim) { dm.w, dm.h };
+}
+
 Pico_Abs_Dim pico_get_app_screen (void) {
     _pico_guard();
-    SDL_DisplayMode dm;
     int i = SDL_GetWindowDisplayIndex(G.window.win);
     pico_assert(i >= 0);
-    pico_assert(0 == SDL_GetCurrentDisplayMode(i, &dm));
-    return (Pico_Abs_Dim) { dm.w, dm.h };
+    return _pico_screen(i);
+}
+
+// The size of the window for `dim`: in pixels ('!'), or a fraction of
+// the display ('%'), whose proportion fills a missing w or h; {0,0} for
+// a zero dim (no change).
+Pico_Abs_Dim _pico_app_dim (Pico_Rel_Dim dim, int display) {
+    if (dim.w==0 && dim.h==0) {
+        return (Pico_Abs_Dim) { 0, 0 };
+    }
+    switch (dim.mode) {
+        case '!':
+            return (Pico_Abs_Dim) { dim.w, dim.h };
+        case '%': {
+            Pico_Abs_Dim  s = _pico_screen(display);
+            Pico_Abs_Rect b = { 0, 0, s.w, s.h };
+            return _pico_abs_dim(&dim, &b, &s);
+        }
+        default:
+            assert(0 && "invalid app dim mode: expected '!' or '%'");
+            return (Pico_Abs_Dim) { 0, 0 };
+    }
 }
 
 int pico_get_app_show (void) {
@@ -529,9 +555,12 @@ void pico_set_app (Pico_App win) {
 }
 
 // The size of the window only (the dim of the window layer), not of the
-// world; {0,0} or the current size changes nothing.
-void pico_set_app_dim (Pico_Abs_Dim dim) {
+// world; a zero dim or the current size changes nothing.
+void pico_set_app_dim (Pico_Rel_Dim rel) {
     _pico_guard();
+    int i = SDL_GetWindowDisplayIndex(G.window.win);
+    pico_assert(i >= 0);
+    Pico_Abs_Dim dim = _pico_app_dim(rel, i);
     Pico_Abs_Dim cur = G.window.layer.scene.dim;
     if (dim.w<=0 || dim.h<=0 || (dim.w==cur.w && dim.h==cur.h)) {
         return;

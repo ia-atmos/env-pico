@@ -192,6 +192,8 @@ SDL_FRect _pico_fit (PICO_FIT fit, SDL_FRect dst, float sw, float sh);
 Pico_Abs_Rect _pico_abs_rect (Pico_Rel_Rect rect, const Pico_Abs_Rect* base,
                               const Pico_Abs_Dim* ratio);
 Pico_Rel_Dim  _pico_rel_dim  (Pico_Abs_Dim abs, char mode);
+Pico_Abs_Dim  _pico_app_dim  (Pico_Rel_Dim dim, int display);
+Pico_Abs_Dim  _pico_screen   (int display);
 
 // resolve a (dim, tile) pair jointly (see plans/260710-tiles.md §7).
 // tile==NULL: no tiles, out_tile={0,0}, dim resolved as usual.

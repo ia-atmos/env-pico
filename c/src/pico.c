@@ -95,8 +95,12 @@ void pico_open (const Pico_App* cfg) {
         // the window and the world are both created with `dim`, if given
         Pico_Abs_Dim dphy = PICO_DIM_PHY;
         Pico_Abs_Dim dlog = PICO_DIM_LOG;
-        if (xcfg.dim.w>0 && xcfg.dim.h>0) {
-            dphy = dlog = xcfg.dim;
+        {
+            // '%' of the primary display: the window does not exist yet
+            Pico_Abs_Dim d = _pico_app_dim(xcfg.dim, 0);
+            if (d.w>0 && d.h>0) {
+                dphy = dlog = d;
+            }
         }
 
         SDL_Window*   win;
