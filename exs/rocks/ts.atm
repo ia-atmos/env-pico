@@ -55,7 +55,7 @@ task Meteor () {
 
     var frame = 0
 
-    val rect = [ '%', x=x, y=y, w=0.075, h=0.1 ] where {     ;; 48x48 px, a frame
+    val rect = [ '%', x=x, y=y, w=0.075, h=0.1 ] where {     ;; 48x48 px, a frame (30x30 sprite, centered)
         x = math.random()
         y = if y_sig==1 => 0 => 1
     }
@@ -120,7 +120,7 @@ pin ships = [
 task Ship (V, shots) {
     val frames = ships@(V.tag)     ;; keyed by the tag of the ship
     pin vel = [x=0,y=0]
-    val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame
+    val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
 
     set pub = [
         tag  = V.tag,
