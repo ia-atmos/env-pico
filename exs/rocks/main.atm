@@ -15,7 +15,7 @@ spawn {    ;; BACKGROUND
     ;; always be rendered first.
     ;;;
     loop on :draw {
-        pico.output.draw.image("imgs/bg.png") <-- &['%', x=0.5, y=0.5]
+        pico.output.draw.image("imgs/bg.png") <-- &['%', x=0.5, y=0.5, w=1, h=1]
     }
 }
 
@@ -78,7 +78,7 @@ loop {
             mute battle(true)
             spawn {
                 loop on :draw {
-                    pico.output.draw.image("imgs/pause.png") <-- &['%', x=0.5, y=0.5]
+                    pico.output.draw.image("imgs/pause.png") <-- &['%', x=0.5, y=0.5, w=0.3, h=0.4]
                 }
             }
             await :key.dn [char='p']
