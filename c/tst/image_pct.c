@@ -26,6 +26,15 @@ int main (void) {
             Pico_Abs_Dim r = pico_get_image(&d, "../res/open.png");
             assert(r.w==48 && r.h==48);
         }
+        {
+            // the same from the layer of the image
+            Pico_Layer* l = pico_layer_image(NULL, "../res/open.png");
+            Pico_Rel_Dim d = { '%', {0, 0.24} };
+            Pico_Abs_Dim r = pico_get_image_layer(&d, l);
+            assert(r.w==24 && r.h==24);
+            r = pico_get_image_layer(NULL, l);
+            assert(r.w==48 && r.h==48);
+        }
     }
     // pico_get_image: pct mode with up (up 50x50, image 48x48)
     {

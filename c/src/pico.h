@@ -519,6 +519,13 @@ int pico_get_expert (int* fps);
 /// @return absolute dimensions (missing w or h filled based on aspect ratio)
 Pico_Abs_Dim pico_get_image (Pico_Rel_Dim* dim, const char* path);
 
+/// @brief Gets the dimensions of the image of a layer (its dim).
+/// @param dim optional dim with w/h to complete (NULL returns raw dimensions)
+/// @param layer the layer (e.g., of pico_layer_image)
+/// @return absolute dimensions (missing w or h filled based on aspect ratio)
+/// @sa pico_get_image
+Pico_Abs_Dim pico_get_image_layer (Pico_Rel_Dim* dim, Pico_Layer* layer);
+
 /// @brief Gets the current layer.
 /// @return current layer
 /// @sa pico_set_layer

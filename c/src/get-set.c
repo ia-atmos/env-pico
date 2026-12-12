@@ -70,17 +70,23 @@ int pico_get_expert (int* fps) {
     return G.flags.expert;
 }
 
-Pico_Abs_Dim pico_get_image (Pico_Rel_Dim* rel, const char* path) {
+Pico_Abs_Dim pico_get_image_layer (Pico_Rel_Dim* rel, Pico_Layer* layer) {
     _pico_guard();
     if (rel == NULL) {
-        Pico_Layer* layer = _pico_layer_image_path(path);
         return layer->scene.dim;
     } else if (rel->w==0 || rel->h==0) {
-        Pico_Layer* layer = _pico_layer_image_path(path);
         return _pico_abs_dim(rel, NULL, &layer->scene.dim);
     } else {
         return _pico_abs_dim(rel, NULL, NULL);
     }
+}
+
+Pico_Abs_Dim pico_get_image (Pico_Rel_Dim* rel, const char* path) {
+    _pico_guard();
+    if (rel!=NULL && rel->w!=0 && rel->h!=0) {
+        return _pico_abs_dim(rel, NULL, NULL);     // no need to load it
+    }
+    return pico_get_image_layer(rel, _pico_layer_image_path(path));
 }
 
 
