@@ -11,7 +11,7 @@ pin dn = pico.layer.image [ path="res/bird-dn.png" ]
 math.randomseed()
 
 task Bird (y, speed) {
-    val rect = [ '%', x=0, y=y, w=0.15, h=0.16 ]   ;; 96x77 px, as the image (100x80)
+    val rect = [ '%', x=0, y=y, w=0.15, h=0.15 ]   ;; 96x72 px, the size of the image
     set pub = [
         alive = true,
         rect  = rect,
@@ -102,7 +102,7 @@ par {
     }
 } with {
     pin img = "res/pause.png"
-    pin r   = [ '%', x=0.5, y=0.5, w=0.3, h=0.41 ]  ;; 192x197 px, as the image (200x207)
+    pin r   = [ '%', x=0.5, y=0.5, w=0.3, h=0.4 ]  ;; 192x192 px, the size of the image
     loop {
         await :key.dn [char='p']
         emit :Pause [true]
