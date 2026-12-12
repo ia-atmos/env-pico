@@ -80,6 +80,9 @@ section numbers for what was already written.
 | #62 | Window dim relative to the desktop: `'%'` in `pico.open [dim=]` / `pico.set.app [dim=]`, as a fraction of `get.app().screen` (the author, 2026-12-12: "50% poderia ser relativo ao desktop") | done 2026-12-12 ("vamos fazer"; atmos go, the author "sim"): 6bfa348c (C, `Pico_Rel_Dim`), ba768394 (binding, docs); `'#'` an error; Atmos 78/78 plain and ASAN; pico-frescogo to adopt it (relayed by atmos) |
 | #63 | Layout of `exs/`: `pico.open [...]` one field per line, one blank line after it (the author, 2026-12-11) | done 2026-12-11: birds-01..11, rocks, storm (also no `W`/`H`, used once); `tst/` not asked |
 | #64 | `pico.get.image("%", up)`: `get.image` to take a layer, like `get.video` (the author, 2026-12-11) | handed to the session `env-pico` (birds-07..11, line 8) |
+| #65 | A static argument made evident: `f(a) <-- &[...]` instead of `pin p = &[...]` + `f(a, p)` (the author, `exs/rocks/main.atm:18`, 2026-12-11); `<-` does not take `&` (below the unary level), `<--` does | done 2026-12-12: rocks (bg, score, start, pause), birds-10/11 (`base` inline with `,`, the author: no arrow there); asked `atmos` whether `<-` should take `&` and whether it is an idiom |
+| #66 | Excerpt, idiomatic (static argument): `exs/rocks/main.atm:18`, `pico.output.draw.image("imgs/bg.png") <-- &['%', x=0.5, y=0.5]`: the fixed position sits on the call, no name, no `pin` away from its use | shown 2026-12-12 |
+| #67 | Excerpt, bad (static argument): `exs/birds/birds-10.atm:96`, `pico.output.draw.line(bird.pub.rect) <-- &['%', x=0.5, y=1]`: the points were swapped to fit. Why: `<--` feeds only the last argument; a static first argument (the base of the line) must move, or keep a `pin` | shown 2026-12-12; withdrawn: the author keeps `,` there, `draw.line(&['%', x=0.5, y=1], bird.pub.rect)` |
 
 ## A. Decisions waiting for an answer
 
