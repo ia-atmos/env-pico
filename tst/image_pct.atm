@@ -1,4 +1,4 @@
-import math
+import math, vector
 val IMG = "../c/res/open.png"
 
 func round (v) {
@@ -38,6 +38,11 @@ do {
         assert(pico.get.image(pct, l) == pct)
         assert(round(pct.w*100)==24)
         assert(pico.get.image(l).w == 48)
+    }
+    do {
+        ;; a mode is a char: the text "%" is an error
+        val ok, err = catch true { pico.get.image("%", IMG) }
+        assert(!ok && vector.find(err, "expected a char"))
     }
 
 ;;;

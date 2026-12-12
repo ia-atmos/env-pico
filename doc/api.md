@@ -112,8 +112,8 @@ In alphabetical order:
 - **Tile**: `[ '!'|'#'|'%', w: integer, h: integer ]`
 - **Video**: `[ dim: Dim, fps: integer, frame: integer, done: boolean ]`
 
-In a `Dim`, `Pos`, `Rect`, `Mouse`, and `Tile`, the **mode** is the string at
-index `0` of the table, and is mandatory:
+In a `Dim`, `Pos`, `Rect`, `Mouse`, and `Tile`, the **mode** is the char at
+index `0` of the table (`'%'`, not the text `"%"`), and is mandatory:
 
 - `'!'`: pixels
 - `'%'`: percentage of the layer
@@ -252,7 +252,7 @@ In alphabetical order:
     - `to` accepts two forms:
         - **table**: filled in-place (mode/anchor read from input);
           returns the same table.
-        - **mode string** (`'!'`, `'%'`, `'#'`): builds and returns
+        - **mode char** (`'!'`, `'%'`, `'#'`): builds and returns
           an unpinned value; anchor defaults to `:C` (center; Pos/Rect only).
     - Args are matched left-to-right against the 4-slot template
       `(L_to, to_or_mode, L_fr, fr)`. Both explicit `nil`s and
@@ -262,13 +262,13 @@ In alphabetical order:
       are all valid. `to_or_mode` and `fr` are required.
     - **pico.cv.pos**: Projects a Pos.
         - `pico.cv.pos (L_to: Layer?, to: Pos, L_fr: Layer?, fr: Pos) -> Pos`
-        - `pico.cv.pos (L_to: Layer?, mode: string, L_fr: Layer?, fr: Pos) -> Pos`
+        - `pico.cv.pos (L_to: Layer?, mode: char, L_fr: Layer?, fr: Pos) -> Pos`
     - **pico.cv.rect**: Projects a Rect.
         - `pico.cv.rect (L_to: Layer?, to: Rect, L_fr: Layer?, fr: Rect) -> Rect`
-        - `pico.cv.rect (L_to: Layer?, mode: string, L_fr: Layer?, fr: Rect) -> Rect`
+        - `pico.cv.rect (L_to: Layer?, mode: char, L_fr: Layer?, fr: Rect) -> Rect`
     - **pico.cv.dim**: Projects a Dim (no position component).
         - `pico.cv.dim (L_to: Layer?, to: Dim, L_fr: Layer?, fr: Dim) -> Dim`
-        - `pico.cv.dim (L_to: Layer?, mode: string, L_fr: Layer?, fr: Dim) -> Dim`
+        - `pico.cv.dim (L_to: Layer?, mode: char, L_fr: Layer?, fr: Dim) -> Dim`
 - **pico.font**
     - **pico.font.load**: Loads a font from a TTF file.
         - `pico.font.load (path: string) -> Font`
@@ -287,14 +287,14 @@ In alphabetical order:
           `0` = wait forever, `-1` = as fast as possible, `N>0` = fixed FPS.
     - **pico.get.image**: Gets image dimensions.
         - `pico.get.image (path: string) -> Dim`
-        - `pico.get.image (mode: string, path: string) -> Dim`
+        - `pico.get.image (mode: char, path: string) -> Dim`
         - `pico.get.image (dim: Dim, path: string) -> Dim`
         - `pico.get.image (dim: nil, path: string) -> Dim`
         - In each form, a layer may stand for the path: its dim is the
           size of its image (`pin up = pico.layer.image [path="up.png"]`,
           then `pico.get.image('%', up)`; C: `pico_get_image_layer`).
         - `mode`: `'!'` pixels, `'%'` percentage, `'#'` tiles
-        - String-mode and nil/no-arg forms build a fresh
+        - Char-mode and nil/no-arg forms build a fresh
           `[mode, w=0, h=0]` table; default mode is `'!'`.
         - Table form is mutated in place; missing `w`/`h` (zero)
           axes are filled from the image's natural pixel size,
@@ -318,10 +318,10 @@ In alphabetical order:
           layer again (see [Lifetimes](#lifetimes)).
     - **pico.get.mouse**: Gets mouse position and button state in
       `layer`'s frame. `layer` defaults to cur when omitted or `nil`.
-        - `pico.get.mouse ([layer: Layer?,] mode: string) -> Mouse`
+        - `pico.get.mouse ([layer: Layer?,] mode: char) -> Mouse`
         - `pico.get.mouse ([layer: Layer?,] pos: Pos) -> Mouse`
         - `mode`: `'!'` pixels, `'%'` percentage, `'#'` tiles
-        - String-mode form defaults `anchor` to `C` (cell-center).
+        - Char-mode form defaults `anchor` to `C` (cell-center).
           Use the table form with an explicit `anchor` field to override
           (e.g. `:NW`); only the mode and the anchor of the table are read.
         - Returned `Mouse` is a new table, which mirrors `mode` and `anchor`
@@ -354,11 +354,11 @@ In alphabetical order:
         - Returns the rel `Dim` (the same table passed in,
           mutated). To get pixels, use `'!'` mode or multiply
           by the scene dim.
-        - No string-mode shorthand: `h` cannot be conveyed.
+        - No char-mode shorthand: `h` cannot be conveyed.
         - `text` may also be a number.
     - **pico.get.video**: Gets video information.
         - `pico.get.video (video: Layer|string) -> Video`
-        - `pico.get.video (mode: string, video: Layer|string) -> Video`
+        - `pico.get.video (mode: char, video: Layer|string) -> Video`
         - `pico.get.video (rect: Rect, video: Layer|string) -> Video`
         - `pico.get.video (rect: nil, video: Layer|string) -> Video`
         - `video`: a layer created by `pico.layer.video`, or the path of a
