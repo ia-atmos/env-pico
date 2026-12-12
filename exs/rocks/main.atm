@@ -1,7 +1,10 @@
 import math, to
 val W, H = 640, 480
 
-pico.open [ title="The Battle of Ships", dim=['!', w=W, h=H] ]
+pico.open [
+    title = "The Battle of Ships",
+    dim   = ['!', w=W, h=H],
+]
 
 math.randomseed()
 

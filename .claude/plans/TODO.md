@@ -78,6 +78,8 @@ section numbers for what was already written.
 | #60 | Excerpt, idiomatic (app dim): `exs/birds/birds-01.atm:3`, `pico.open [ title="Birds - 01 (task)", dim=['!', w=640, h=480] ]`: the window is born with its title and size, no second call | shown 2026-12-11 |
 | #61 | Excerpt, bad (app dim): `exs/birds/birds-01.atm:3`, the `['!', w=640, h=480]` inside `dim=`. Why: a size in pixels is a table with the mode as its first element, written by hand in every program; a literal for a dim in pixels (e.g. `640x480`) or a default mode `!` for `open` would make it `dim=640x480` (the environment, or the language) | shown 2026-12-11 |
 | #62 | Window dim relative to the desktop: `'%'` in `pico.open [dim=]` / `pico.set.app [dim=]`, as a fraction of `get.app().screen` (the author, 2026-12-12: "50% poderia ser relativo ao desktop") | done 2026-12-12 ("vamos fazer"; atmos go, the author "sim"): 6bfa348c (C, `Pico_Rel_Dim`), ba768394 (binding, docs); `'#'` an error; Atmos 78/78 plain and ASAN; pico-frescogo to adopt it (relayed by atmos) |
+| #63 | Layout of `exs/`: `pico.open [...]` one field per line, one blank line after it (the author, 2026-12-11) | done 2026-12-11: birds-01..11, rocks, storm; `tst/` not asked |
+| #64 | `pico.get.image("%", up)`: `get.image` to take a layer, like `get.video` (the author, 2026-12-11) | handed to the session `env-pico` (birds-07..11, line 8) |
 
 ## A. Decisions waiting for an answer
 

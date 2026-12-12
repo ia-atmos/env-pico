@@ -1,7 +1,9 @@
 import math
 
-pico.open [ title="Birds - 02 (scope)", dim=['!', w=640, h=480] ]
-
+pico.open [
+    title = "Birds - 02 (scope)",
+    dim   = ['!', w=640, h=480],
+]
 
 pin up = pico.layer.image [ path="res/bird-up.png" ]
 pin dn = pico.layer.image [ path="res/bird-dn.png" ]
