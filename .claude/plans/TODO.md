@@ -86,6 +86,7 @@ section numbers for what was already written.
 | #68 | Excerpt, idiomatic (sizes in the rect): `exs/rocks/main.atm`, `pico.output.draw.image("imgs/pause.png") <-- &['%', x=0.5, y=0.5, w=0.3, h=0.4]`: the game chooses the size where it draws; no query of the image | shown 2026-12-12 |
 | #69 | Excerpt, bad (sizes in the rect): `exs/birds/birds-08.atm:14`, `val rect = [ '%', x=0, y=y, w=0.1125, h=0.15 ]   ;; 72x72 px, the size of the image` (was `w=0.15`, 96x72, until 5a667fb4). Why: the fraction and the pixels of the file must agree, kept only by a comment; if the image or the window changes, the sprite is scaled with no warning. A check (or a debug note) when an image is drawn at a size other than its own would help (the environment) | shown 2026-12-12; a warning in debug mode noted in B.19; superseded by d982c505 (atmos-review, the author: sizes by height only, `w` from the image) |
 | #70 | Other `get.*` with a layer, as inherent properties: `get.text` measured with a layer's font/size; `get.sound`, `get.font` (the author, 2026-12-12: only when there is a use) | deferred, no use yet |
+| #71 | birds: `pub` is the rect; pools on top (`deads` unbounded); `math.randomseed()` next to the spawn loop (the author's 07/08, 2026-12-13) | done 2026-12-13: replicated in 04-11 (11 keeps its pools in `mute`); 04-11 run 20s each |
 
 ## A. Decisions waiting for an answer
 

@@ -8,7 +8,7 @@ pico.open [
 pin up = pico.layer.image [ path="res/bird-up.png" ]
 pin dn = pico.layer.image [ path="res/bird-dn.png" ]
 
-math.randomseed()
+pin birds = tasks(5)
 
 task Bird (y, speed) {
     var xx  = 0
@@ -28,7 +28,7 @@ task Bird (y, speed) {
     }
 }
 
-pin birds = tasks(5)
+math.randomseed()
 loop on 500ms {
     spawn @birds Bird(y,s) where {
         y = math.random()

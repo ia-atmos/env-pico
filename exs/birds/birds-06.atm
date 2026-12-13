@@ -8,8 +8,6 @@ pico.open [
 pin up = pico.layer.image [ path="res/bird-up.png" ]
 pin dn = pico.layer.image [ path="res/bird-dn.png" ]
 
-math.randomseed()
-
 task Bird (y, speed) {
     var xx  = 0
     var yy  = y
@@ -30,6 +28,7 @@ task Bird (y, speed) {
     }
 }
 
+math.randomseed()
 loop {
     watching :mouse.button.dn {
         pin birds = tasks(5)

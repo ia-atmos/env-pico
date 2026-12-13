@@ -8,30 +8,29 @@ pico.open [
 pin up = pico.layer.image [ path="res/bird-up.png" ]
 pin dn = pico.layer.image [ path="res/bird-dn.png" ]
 pin dim = pico.get.image(up, ['%', h=0.15])
+
+pin birds = tasks(5)
 pin deads = tasks()
 
-math.randomseed()
-
 task Bird (y, speed) {
-    val rect = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
-    set pub = [ rect=rect ]
-    watching true -> filter \{ rect.x>1 } {
+    set pub = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
+    watching true -> filter \{ pub.x>1 } {
         watching :collided {
             var img = dn
             par {
                 loop us on :clock {
-                    set rect.x = rect.x + speed*us/1000000
-                    val ang = 10 * math.pi * rect.x
-                    set rect.y = y - speed/5 * math.sin(ang)
+                    set pub.x = pub.x + speed*us/1000000
+                    val ang = 10 * math.pi * pub.x
+                    set pub.y = y - speed/5 * math.sin(ang)
                     set img = if math.cos(ang) >= 0 => up => dn
                 }
             } with {
                 loop on :draw {
-                    pico.output.draw.layer(img, rect)
+                    pico.output.draw.layer(img, pub)
                 }
             }
         }
-        spawn @deads Dead(rect)
+        spawn @deads Dead(pub)
     }
 }
 
@@ -59,8 +58,8 @@ task Dead (rect) {
     }
 }
 
-pin birds = tasks(5)
 par {
+    math.randomseed()
     loop on 500ms {
         spawn @birds Bird(y,s) where {
             y = math.random()
@@ -71,7 +70,7 @@ par {
     loop on :clock {
         loop b1 in birds {
             loop b2 in birds {
-                val col = (b1!=b2) && pico.vs.rect.rect(b1.pub.rect,b2.pub.rect)
+                val col = (b1!=b2) && pico.vs.rect.rect(b1.pub,b2.pub)
                 if col {
                     emit @b1 :collided
                     emit @b2 :collided
