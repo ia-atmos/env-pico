@@ -1,6 +1,6 @@
 ;; §7 (dim, tile) joint resolution: assert texture dim (D) and stored
 ;; tile (T). Mirrors c/tst/tile-modes.c. Behavioral (no image).
-import string
+import string, to
 
 pico.open()
 
@@ -10,7 +10,7 @@ pico.set.dim ['!', w=100, h=100]
 func check (key, layer, dw, dh, tw, th) {
     val old = pico.set.layer(layer)
     val v = pico.get.scene()
-    print(string.format("%s: dim=%dx%d tile=%dx%d", key, v.dim.w, v.dim.h, v.tile.w, v.tile.h))
+    print(to.stringf("%s: dim=%dx%d tile=%dx%d", key, v.dim.w, v.dim.h, v.tile.w, v.tile.h))
     assert(v.dim.w == dw && v.dim.h == dh, "dim mismatch")
     assert(v.tile.w == tw && v.tile.h == th, "tile mismatch")
     pico.set.layer(old)

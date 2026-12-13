@@ -1,4 +1,4 @@
-import string
+import string, to
 pico.open()
 pico.set.app [ title="pixels" ]
 pico.set.layer(pico.layer.window)
@@ -20,7 +20,7 @@ do {
             set ps@+ = pixels@j
         }
         pico.output.draw.pixels(ps)
-        print(string.format("%d pixels", i))
+        print(to.stringf("%d pixels", i))
         pico.input.delay(10)
     }
     pico.check("pixels-01")

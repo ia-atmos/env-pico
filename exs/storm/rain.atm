@@ -4,7 +4,7 @@
 ;; Ported from ceu-sdl-storm (Céu + SDL) to Atmos over pico.
 ;; Original by Psyny: https://github.com/psyny
 ;;
-import math, string
+import math, string, to
 val physics = import "physics.atm"
 
 val DROPS_PERSEC_MIN =  10
@@ -212,7 +212,7 @@ task Clouds (G) {
                 set cloud.pub.dps = draw()
             }
         }
-        print(string.format("Drops per second: %d/%d", dps_cur, DROPS_PERSEC_MAX))
+        print(to.stringf("Drops per second: %d/%d", dps_cur, DROPS_PERSEC_MAX))
     }
 }
 
