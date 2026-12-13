@@ -252,7 +252,11 @@ section numbers for what was already written.
       art scaled up) could stay silent;
     - or, instead of text, an overlay (a red outline on the sprite),
       which shows which sprite it is but is visual noise.
-    Not implemented.
+    Mechanism decided in atmos-lang (the author, 2026-12-13, lang
+    af7219e2): `atmos --debug=on` sets `_G.DEBUG = true` before the
+    first module (env.atm included) runs; the warning goes under
+    `if _G.DEBUG { ... }`. Format (text or outline) still open. Not
+    implemented.
 13. **Release**: `HISTORY.md` has the `v0.8` entry open; version strings
     (`pico-sdl --version` prints `v0.7`).
 
