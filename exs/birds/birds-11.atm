@@ -99,14 +99,12 @@ par {
         }
     }
 } with {
-    pin img = "res/pause.png"
-    pin r   = [ '%', x=0.5, y=0.5, h=0.4 ]
     loop {
         await :key.dn [char='p']
         emit :Pause [true]
         watching :key.dn [char='p'] {
             loop on :draw {
-                pico.output.draw.image(img, r)
+                pico.output.draw.image("res/pause.png") <-- &['%', x=0.5, y=0.5, h=0.4]
             }
         }
         emit :Pause [false]
