@@ -15,7 +15,7 @@ val window = pico.layer.window
 func shape (t) {
     val ks = []
     loop k,v in t {
-        set ks@+ = string.format("%s:%s", k, type(v))
+        set ks@+ = to.stringf("%s:%s", k, type(v))
     }
     vector.sort(ks)
     var s = ""

@@ -1,4 +1,4 @@
-import math, string
+import math, string, to
 pico.open()
 val world  = pico.layer.world
 val window = pico.layer.window
@@ -46,7 +46,7 @@ do {
         assert(math.abs(pctC.y - pct.y - 0.005) < 0.001)
     }
     val pos = ['%', x=pct.x, y=pct.y]
-    print(string.format("  pct %5.3f %5.3f", pct.x, pct.y))
+    print(to.stringf("  pct %5.3f %5.3f", pct.x, pct.y))
     assert(!pico.vs.pos.rect(nil, pos, nil, b1))
     assert(!pico.vs.pos.rect(pos, nil, b2))
     assert(!pico.vs.pos.rect(nil, pos, b3))
@@ -75,7 +75,7 @@ do {
         assert(math.abs(pctC.y - pct.y - 0.005) < 0.001)
     }
     val pos = ['%', x=pct.x, y=pct.y]
-    print(string.format("  pct %5.3f %5.3f", pct.x, pct.y))
+    print(to.stringf("  pct %5.3f %5.3f", pct.x, pct.y))
     assert(!pico.vs.pos.rect(pos, b1))
     assert(!pico.vs.pos.rect(nil, pos, b2))
     assert( pico.vs.pos.rect(pos, nil, b3))
@@ -97,7 +97,7 @@ do {
         assert(math.abs(pctC.y - pct.y - 0.005) < 0.001)
     }
     val pos = ['%', x=pct.x, y=pct.y]
-    print(string.format("  pct %5.3f %5.3f", pct.x, pct.y))
+    print(to.stringf("  pct %5.3f %5.3f", pct.x, pct.y))
     assert( pico.vs.pos.rect(pos, nil, b1))
     assert(!pico.vs.pos.rect(nil, pos, b2))
     assert(!pico.vs.pos.rect(pos, b3))
@@ -119,7 +119,7 @@ do {
         assert(math.abs(pctC.y - pct.y - 0.005) < 0.001)
     }
     val pos = ['%', x=pct.x, y=pct.y]
-    print(string.format("  pct %5.3f %5.3f", pct.x, pct.y))
+    print(to.stringf("  pct %5.3f %5.3f", pct.x, pct.y))
     assert(!pico.vs.pos.rect(pos, b1))
     assert( pico.vs.pos.rect(pos, b2))
     assert(!pico.vs.pos.rect(pos, b3))

@@ -1,4 +1,4 @@
-import string
+import string, to
 pico.open()
 pico.set.app [ title="Dim" ]
 
@@ -12,7 +12,7 @@ loop k in 5 {
     set r.w = i/100.0
     set r.h = i/100.0
     pico.output.draw.rect(r)
-    val fmt = string.format("dim-%02d", N)
+    val fmt = to.stringf("dim-%02d", N)
     set N = N + 1
     print(fmt)
     pico.check(fmt)
@@ -32,7 +32,7 @@ loop k in 6 {
     pico.set.pencil [ color=pico.color.alpha(:red, 150) ]
     pico.output.draw.rect(rr)
 
-    val fmt = string.format("dim-%02d", N)
+    val fmt = to.stringf("dim-%02d", N)
     set N = N + 1
     print(fmt)
     pico.check(fmt)
