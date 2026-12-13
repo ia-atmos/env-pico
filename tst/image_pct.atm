@@ -13,35 +13,35 @@ pico.set.effect [ color=:white ]
 do {
     do {
         val pct = ['%', h=0.24]
-        val dim = pico.get.image(pct, IMG)
+        val dim = pico.get.image(IMG, pct)
         assert(dim == pct)
         assert(round(pct.w*100)==24 && round(pct.h*100)==24)
     }
     do {
         val pct = ['%', w=0.48]
-        val dim = pico.get.image(pct, IMG)
+        val dim = pico.get.image(IMG, pct)
         assert(dim == pct)
         assert(round(pct.w*100)==48 && round(pct.h*100)==48)
     }
     do {
         val pct = ['%']
-        val dim = pico.get.image(pct, IMG)
+        val dim = pico.get.image(IMG, pct)
         assert(dim == pct)
         assert(round(pct.w*100)==48 && round(pct.h*100)==48)
     }
     do {
         ;; the same from the layer of the image
         pin l = pico.layer.image [ path=IMG ]
-        val dim = pico.get.image('%', l)
+        val dim = pico.get.image(l, '%')
         assert(round(dim.w*100)==48 && round(dim.h*100)==48)
         val pct = ['%', h=0.24]
-        assert(pico.get.image(pct, l) == pct)
+        assert(pico.get.image(l, pct) == pct)
         assert(round(pct.w*100)==24)
         assert(pico.get.image(l).w == 48)
     }
     do {
         ;; a mode is a char: the text "%" is an error
-        val ok, err = catch true { pico.get.image("%", IMG) }
+        val ok, err = catch true { pico.get.image(IMG, "%") }
         assert(!ok && vector.find(err, "expected a char"))
     }
 

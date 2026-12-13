@@ -19,12 +19,12 @@ pico.check("text-style-01")
 
 ;; bold is wider; plain again is unchanged
 pico.set.pencil [ text=[bold=false, italic=false] ]
-val a = pico.get.text(['!', h=20], "Width")
+val a = pico.get.text("Width", ['!', h=20])
 pico.set.pencil [ text=[bold=true] ]
-val b = pico.get.text(['!', h=20], "Width")
+val b = pico.get.text("Width", ['!', h=20])
 assert(b.w>a.w && b.h==a.h)
 pico.set.pencil [ text=[bold=false] ]
-val c = pico.get.text(['!', h=20], "Width")
+val c = pico.get.text("Width", ['!', h=20])
 assert(c.w==a.w && c.h==a.h)
 
 ;; a text layer takes them too

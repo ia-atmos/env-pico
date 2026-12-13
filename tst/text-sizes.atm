@@ -46,10 +46,10 @@ do {
         ;; enclosing boxes (red stroke), sized to the measured text
         pico.set.pencil [ color=:red, shape=[style=:stroke] ]
         val m1 = ['!', w=0, h=22]
-        pico.get.text(m1, s)
+        pico.get.text(s, m1)
         pico.output.draw.rect(['!', x=20, y=200, w=m1.w, h=22, anchor=:W])
         val m2 = ['%', w=0, h=0.044]
-        pico.get.text(m2, s)
+        pico.get.text(s, m2)
         pico.output.draw.rect(['%', x=0.04, y=0.444, w=m2.w, h=0.044, anchor=:W])
 
         ;; capture start / middle / end of the reveal
@@ -87,7 +87,7 @@ do {
             ;; measured box (red stroke)
             pico.set.pencil [ color=:red, shape=[style=:stroke] ]
             val m = ['!', w=0, h=h]
-            pico.get.text(m, s)
+            pico.get.text(s, m)
             pico.output.draw.rect(['!', x=ax@a, y=ay@a, w=m.w, h=h, anchor=an@a])
 
             pico.input.delay(50)
@@ -123,15 +123,15 @@ do {
 
 ;; text is UTF-8: an accented letter is one glyph, not two
 do {
-    val a = pico.get.text(['!', h=20], "max")
-    val b = pico.get.text(['!', h=20], "máx")
+    val a = pico.get.text("max", ['!', h=20])
+    val b = pico.get.text("máx", ['!', h=20])
     assert(a.w == b.w)
 }
 
 ;; a text of 1 pixel with a TTF font, smooth: drawn, not an abort
 do {
     pico.set.pencil [ text=[font="../c/res/DejaVuSans.ttf", smooth=true] ]
-    assert(pico.get.text(['!', h=1], "tiny").h >= 1)
+    assert(pico.get.text("tiny", ['!', h=1]).h >= 1)
     pico.output.draw.text("tiny", ['!', x=10, y=10, h=1])
     pico.set.pencil [ text=[font=true, smooth=false] ]
 }

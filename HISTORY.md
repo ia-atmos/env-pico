@@ -23,6 +23,9 @@ Layout:
       a frame is: input, `:frame`, the time, `:draw`
     - `pico.set.pencil [font=true]`: built-in font (was `false`)
     - `pico.in.*` (was `pico.xin.*`)
+    - `pico.get.image(path|layer [, dim|mode])`, `pico.get.text(text, dim)`,
+      `pico.get.video(video [, rect|mode])`: the object first, as in the
+      `draw.*` (was the dim, rect or mode first)
     - headless runs: `PICO_ATM_FRAMES`, `PICO_ATM_KEYS`,
       `PICO_ATM_MOUSE`, `PICO_ATM_RESIZE`, `PICO_ATM_SHOT`
 - resizing a layer with live sub-layers is an error

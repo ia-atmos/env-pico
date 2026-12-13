@@ -5,16 +5,16 @@ pico.open()
 
 ;; pico.get.text
 do {
-    val dim = pico.get.text(['!', w=nil, h=10], "ABC")
+    val dim = pico.get.text("ABC", ['!', w=nil, h=10])
     assert(dim.w>0 && dim.h==11)
 
     val pct = ['%', w=nil, h=0.1]
-    val ret = pico.get.text(pct, "ABC")
+    val ret = pico.get.text("ABC", pct)
     assert(ret == pct)
     assert(math.floor(pct.w*100+0.5)==17 && math.floor(pct.h*100+0.5)==11)
 
     val p = ['%', h=0.2]
-    pico.get.text(p, "ABC")
+    pico.get.text("ABC", p)
     assert(math.floor(p.w*100)==36 && math.floor(p.h*100)==20)
 }
 

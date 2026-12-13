@@ -10,19 +10,19 @@ do {
     assert(dim@0=='!' && dim.w==48 && dim.h==48)
 }
 do {
-    val dim = pico.get.image(['!', h=24], IMG)
+    val dim = pico.get.image(IMG, ['!', h=24])
     assert(dim.w==24 && dim.h==24)
 }
 do {
-    val dim = pico.get.image(['!', w=48, h=nil], IMG)
+    val dim = pico.get.image(IMG, ['!', w=48, h=nil])
     assert(dim.w==48 && dim.h==48)
 }
 do {
-    val dim = pico.get.image(['!'], IMG)
+    val dim = pico.get.image(IMG, ['!'])
     assert(dim.w==48 && dim.h==48)
 }
 do {
-    val dim = pico.get.image('%', IMG)
+    val dim = pico.get.image(IMG, '%')
     assert(dim@0=='%' && pico.equal(dim.w,0.48) && pico.equal(dim.h,0.48))
 }
 

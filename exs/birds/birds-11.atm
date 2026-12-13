@@ -7,7 +7,7 @@ pico.open [
 
 pin up = pico.layer.image [ path="res/bird-up.png" ]
 pin dn = pico.layer.image [ path="res/bird-dn.png" ]
-pin dim = pico.get.image(['%', h=0.15], up)
+pin dim = pico.get.image(up, ['%', h=0.15])
 
 math.randomseed()
 

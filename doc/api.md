@@ -287,12 +287,12 @@ In alphabetical order:
           `0` = wait forever, `-1` = as fast as possible, `N>0` = fixed FPS.
     - **pico.get.image**: Gets image dimensions.
         - `pico.get.image (path: string) -> Dim`
-        - `pico.get.image (mode: char, path: string) -> Dim`
-        - `pico.get.image (dim: Dim, path: string) -> Dim`
-        - `pico.get.image (dim: nil, path: string) -> Dim`
+        - `pico.get.image (path: string, mode: char) -> Dim`
+        - `pico.get.image (path: string, dim: Dim) -> Dim`
+        - `pico.get.image (path: string, dim: nil) -> Dim`
         - In each form, a layer may stand for the path: its dim is the
           size of its image (`pin up = pico.layer.image [path="up.png"]`,
-          then `pico.get.image('%', up)`; C: `pico_get_image_layer`).
+          then `pico.get.image(up, '%')`; C: `pico_get_image_layer`).
         - `mode`: `'!'` pixels, `'%'` percentage, `'#'` tiles
         - Char-mode and nil/no-arg forms build a fresh
           `[mode, w=0, h=0]` table; default mode is `'!'`.
@@ -303,9 +303,9 @@ In alphabetical order:
           passed, or the freshly built one).
         - Forms:
             - `pico.get.image("cat.png")` — pixels
-            - `pico.get.image('%', "cat.png")` — percent
-            - `pico.get.image(['%', w=0.5], "cat.png")` — fills `h`
-            - `pico.get.image('%', cat)` — percent, of the layer `cat`
+            - `pico.get.image("cat.png", '%')` — percent
+            - `pico.get.image("cat.png", ['%', w=0.5])` — fills `h`
+            - `pico.get.image(cat, '%')` — percent, of the layer `cat`
     - **pico.get.keyboard**: Gets keyboard modifier state.
         - `pico.get.keyboard () ->
           [ raw: integer, ctrl: boolean, shift: boolean, alt: boolean, caps: boolean ]`
@@ -344,7 +344,7 @@ In alphabetical order:
         - `pico.get.scene () -> [ dim: Dim, tile: Tile, target: Rect, source: Rect, clip: Rect, clear: boolean, fit: :stretch|:bars ]`
         - `dim` and `tile` are always in pixels (`'!'`).
     - **pico.get.text**: Gets text dimensions.
-        - `pico.get.text (dim: Dim, text: string) -> Dim`
+        - `pico.get.text (text: string, dim: Dim) -> Dim`
         - `dim` is **required** and must be a table: `h` is the
           input font size (in `dim.mode`'s realm).
         - `w` is filled in by the call (when initially `0`).
@@ -358,15 +358,14 @@ In alphabetical order:
         - `text` may also be a number.
     - **pico.get.video**: Gets video information.
         - `pico.get.video (video: Layer|string) -> Video`
-        - `pico.get.video (mode: char, video: Layer|string) -> Video`
-        - `pico.get.video (rect: Rect, video: Layer|string) -> Video`
-        - `pico.get.video (rect: nil, video: Layer|string) -> Video`
+        - `pico.get.video (video: Layer|string, mode: char) -> Video`
+        - `pico.get.video (video: Layer|string, rect: Rect) -> Video`
+        - `pico.get.video (video: Layer|string, rect: nil) -> Video`
         - `video`: a layer created by `pico.layer.video`, or the path of a
-          video file. With a layer, the arguments may also be given as
-          `(video, rect|mode)`.
+          video file.
         - `mode`: `'!'` pixels, `'%'` percentage, `'#'` tiles
         - Returns the full `Video` (`[dim, fps, frame, done]`).
-        - `Video.dim` **is** the slot-1 input table: caller's
+        - `Video.dim` **is** the slot-2 input table: caller's
           `Rect` (table-form, mutated in place) or a freshly
           built rect (string-form / nil / no-arg). Only
           `mode`/`w`/`h` are meaningful for dim use; `x`/`y`
