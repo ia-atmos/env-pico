@@ -71,8 +71,7 @@ par {
             loop on :clock {
                 loop b1 in birds {
                     loop b2 in birds {
-                        val col = (b1!=b2) && pico.vs.rect.rect(b1.pub,b2.pub)
-                        if col {
+                        if (b1!=b2) && pico.vs.rect.rect(b1.pub,b2.pub) {
                             emit @b1 :collided
                             emit @b2 :collided
                             break
@@ -93,7 +92,7 @@ par {
                 }
                 watching bird {
                     loop on :draw {
-                        pico.output.draw.line(&['%', x=0.5, y=1], bird.pub)
+                        pico.output.draw.line(bird.pub, &['%', x=0.5, y=1])
                     }
                 }
             }
