@@ -256,7 +256,8 @@ section numbers for what was already written.
     af7219e2): `atmos --debug=on` sets `_G.DEBUG = true` before the
     first module (env.atm included) runs; the warning goes under
     `if _G.DEBUG { ... }`. Format (text or outline) still open. Not
-    implemented.
+    implemented: on hold (the author, 2026-12-13: "ainda nao", do
+    nothing for now).
 13. **Release**: `HISTORY.md` has the `v0.8` entry open; version strings
     (`pico-sdl --version` prints `v0.7`).
 
