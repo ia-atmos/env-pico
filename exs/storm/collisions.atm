@@ -109,12 +109,12 @@ task Collisions (G) {
         ;; car vs boom
         loop us on :clock {
             val dt = us / 1000
-            val car = G.car.pub.phy
+            val car = G.car.pub
             loop boom in G.booms {
                 if pico.vs.rect.rect(
-                       physics.rect(boom.pub.phy),
+                       physics.rect(boom.pub),
                        physics.rect(car)) {
-                    pin vel = light.Boom_Vel(boom.pub.phy, car)
+                    pin vel = light.Boom_Vel(boom.pub, car)
                     set car.x.vel =
                         car.x.vel + (vel.x * dt / 20)
                 }
@@ -124,7 +124,7 @@ task Collisions (G) {
         ;; drop vs drop / car
         loop _,late on :clock {
             if late == 0 {      ;; once per frame
-                val car = G.car.pub.phy
+                val car = G.car.pub
 
                 pin g  = grid(G.drops)
                 val ds = g.ds
@@ -205,12 +205,12 @@ task Collisions (G) {
             val dt = us / 1000
             loop boom in G.booms {
                 loop d1 in G.drops {
-                    if physics.near(d1.pub.phy, boom.pub.phy)
+                    if physics.near(d1.pub.phy, boom.pub)
                        && pico.vs.rect.rect(
                            physics.rect(d1.pub.phy),
-                           physics.rect(boom.pub.phy)) {
+                           physics.rect(boom.pub)) {
                         pin vel = light.Boom_Vel(
-                            boom.pub.phy, d1.pub.phy
+                            boom.pub, d1.pub.phy
                         )
                         set d1.pub.phy.x.vel =
                             d1.pub.phy.x.vel

@@ -44,10 +44,8 @@ func Boom_Vel (boom, other) {
 ;; the ground, lasts 100ms.
 task Boom (x) {
     set pub = [
-        phy = [
-            x = [ pst=x, len=BOOM_LEN.x ],
-            y = [ pst=1, len=BOOM_LEN.y ],
-        ],
+        x = [ pst=x, len=BOOM_LEN.x ],
+        y = [ pst=1, len=BOOM_LEN.y ],
     ]
     await 100ms
 }
