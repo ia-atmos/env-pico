@@ -11,12 +11,9 @@ pin dim = pico.get.image(up, ['%', h=0.15])
 
 math.randomseed()
 
-task Bird (y, speed) {
+task Bird (y, speed, deads) {
     val rect = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
-    set pub = [
-        alive = true,
-        rect  = rect,
-    ]
+    set pub = [ rect=rect ]
     watching true -> filter \{ rect.x>1 } {
         watching :collided {
             var img = dn
@@ -33,25 +30,28 @@ task Bird (y, speed) {
                 }
             }
         }
-        set pub.alive = false
-        watching true -> filter \{ rect.y>0.9 } {
-            par {
-                loop us on :clock {
-                    set rect.y = rect.y + us/1000/1000
-                }
-            } with {
-                loop on :draw {
-                    pico.output.draw.layer(dn, rect)
-                }
+        spawn @deads Dead(rect)
+    }
+}
+
+task Dead (rect) {
+    watching true -> filter \{ rect.y>0.9 } {
+        par {
+            loop us on :clock {
+                set rect.y = rect.y + us/1000/1000
+            }
+        } with {
+            loop on :draw {
+                pico.output.draw.layer(dn, rect)
             }
         }
-        watching 1s {
-            loop {
-                await 100ms
-                watching 100ms {
-                    loop on :draw {
-                        pico.output.draw.layer(dn, rect)
-                    }
+    }
+    watching 1s {
+        loop {
+            await 100ms
+            watching 100ms {
+                loop on :draw {
+                    pico.output.draw.layer(dn, rect)
                 }
             }
         }
@@ -61,9 +61,10 @@ task Bird (y, speed) {
 par {
     mute on :Pause {
         pin birds = tasks(5)
+        pin deads = tasks()
         par {
             loop on 500ms {
-                spawn @birds Bird(y,s) where {
+                spawn @birds Bird(y,s,deads) where {
                     y = math.random()
                     s = 0.15 + math.random()/10
                 }
@@ -72,8 +73,7 @@ par {
             loop on :clock {
                 loop b1 in birds {
                     loop b2 in birds {
-                        val col = (b1!=b2) && b1.pub.alive && b2.pub.alive &&
-                                    pico.vs.rect.rect(b1.pub.rect,b2.pub.rect)
+                        val col = (b1!=b2) && pico.vs.rect.rect(b1.pub.rect,b2.pub.rect)
                         if col {
                             emit @b1 :collided
                             emit @b2 :collided
@@ -87,7 +87,7 @@ par {
                 val bird = do :Track {
                     loop e on :mouse.button.dn {
                         loop b in birds {
-                            if b.pub.alive && pico.vs.pos.rect(e,b.pub.rect) {
+                            if pico.vs.pos.rect(e,b.pub.rect) {
                                 escape(:Track, b)
                             }
                         }
