@@ -13,7 +13,7 @@ val astar = &import "astar.atm"     ;; `&`: a thread may call its functions
 
 val W     = 128                     ;; the map, in tiles
 val H     = 96
-val FLAGS = 30
+val FLAGS = 60
 
 pico.open [
     title = "A* in threads",
@@ -44,11 +44,13 @@ func nearest (flags, falses, at) {
     best
 }
 
-val agents = [
-    [color=:red,    score=0], [color=:lime,   score=0],
-    [color=:cyan,   score=0], [color=:yellow, score=0],
-    [color=:orange, score=0], [color=:pink,   score=0],
-]
+val agents = []                     ;; one per color
+loop _,c in [
+    :red, :lime, :cyan, :yellow, :orange, :pink,
+    :magenta, :purple, :teal, :blue, :brown, :olive,
+] {
+    set agents@+ = [color=c, score=0]
+}
 
 ;; goes from flag to flag until it reaches the goal, and gives itself
 task Agent (a, map, flags, falses, goal) {
@@ -136,7 +138,7 @@ loop {
             }
             ;; the score of each agent, in its color
             pico.set.pencil [ color=:black ]
-            pico.output.draw.rect ['%', x=0, y=0, w=0.4, h=0.1, anchor=:NW]
+            pico.output.draw.rect ['%', x=0, y=0, w=0.05+(#agents*0.06), h=0.1, anchor=:NW]
             loop i,a in agents {
                 pico.set.pencil [ color=a.color ]
                 pico.output.draw.text(to.string(a.score)) <-- ['%', x=0.05+(i*0.06), y=0.05, h=0.06]
