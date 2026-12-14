@@ -164,11 +164,16 @@ loop {
     }
     set w.score = w.score + 1
 
-    ;; the goal in the color of the winner, for a second
+    ;; the goal blinks in the color of the winner, for a second
     watching 1s {
-        loop on :draw {
-            pico.set.pencil [ color=w.color ]
-            pico.output.draw.rect(tile(goal, 5))
+        loop {
+            watching 100ms {
+                loop on :draw {
+                    pico.set.pencil [ color=w.color ]
+                    pico.output.draw.rect(tile(goal, 8))
+                }
+            }
+            await 100ms
         }
     }
 }
