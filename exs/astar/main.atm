@@ -45,12 +45,56 @@ func nearest (flags, falses, at) {
     best
 }
 
+;; a new world, made by a thread: the map, its walls as pixels, the flags
+;; (the first one is the goal) and the places of `n` agents, all on tiles
+;; that reach each other; a thread starts with a random state of its own,
+;; so it takes a seed from the program
+func world (seed, n) {
+    math.randomseed(seed)
+    val w = loop {
+        val map = []
+        loop in W*H {
+            set map@+ = math.random() < 0.3
+        }
+        val tiles = astar.region(map, W, math.random(W*H))
+        until #tiles > (W*H/4), [map=map, tiles=tiles]
+    }
+    val take = \{ vector.remove(w.tiles, math.random(#w.tiles)) }
+    val flags = []
+    loop in FLAGS {
+        set flags@+ = take()
+    }
+    val starts = []
+    loop in n {
+        set starts@+ = take()
+    }
+    ;; a pixel per tile: gray walls, the rest transparent
+    val px = data.copy("")
+    loop _,wall in w.map {
+        val c = if wall => 0x80 => 0
+        set px@+ = c ; set px@+ = c ; set px@+ = c
+        set px@+ = if wall => 0xFF => 0
+    }
+    ;; the map and the flags go frozen, to be lent to the threads of A*
+    [map=data.freeze(w.map), flags=data.freeze(flags), starts=starts,
+     pixels=[w=W, h=H, data=px]]
+}
+
 val agents = []                     ;; one per color
 loop _,c in [
     :red, :lime, :cyan, :yellow, :orange, :pink,
     :magenta, :purple, :teal, :blue, :brown, :olive,
 ] {
     set agents@+ = [color=c, score=0]
+}
+
+;; the next world, while the program goes on
+task World () {
+    val seed = math.random(1 << 30)
+    val n = #agents
+    thread (seed, n) {
+        move world(seed, n)
+    }
 }
 
 ;; goes from flag to flag until it reaches the goal, and gives itself
@@ -83,54 +127,25 @@ task Agent (a, map, flags, falses, goal) {
     }
 }
 
+var next = await World()
 loop {
-    ;; a new map
-    var map = []
-    loop in W*H {
-        set map@+ = math.random() < 0.3
-    }
-    data.freeze(map)
-
-    ;; the tiles reachable from a seed, a large part of the map, so that
-    ;; every agent reaches every flag
-    var tiles = loop {
-        val seed = math.random(W*H)
-        val r = thread (&map, seed) {
-            move astar.region(map, W, seed)
-        }
-        until #r > (W*H/4), r
-    }
-    val take = \{ vector.remove(tiles, math.random(#tiles)) }
-
-    ;; the flags, one of them the goal, and the agents
-    var flags = []
-    loop in FLAGS {
-        set flags@+ = take()
-    }
-    data.freeze(flags)
-    val goal = flags@(math.random(FLAGS))
-    loop _,a in agents {
-        set a.at   = take()
+    ;; the world of this round, made by a thread during the last one
+    val wd = next
+    val map   = wd.map              ;; frozen by the thread
+    val flags = wd.flags
+    val goal = flags@0
+    loop i,a in agents {
+        set a.at   = wd.starts@i
         set a.path = []
     }
-
-    ;; the walls, drawn once in a layer of their own
-    pin walls = pico.layer.empty [ dim=['#', w=W, h=H], tile=['!', w=T, h=T] ]
-    val old = pico.set.layer(walls)
-    pico.set.pencil [ color=:gray ]
-    loop i,wall in map {
-        if wall {
-            pico.output.draw.rect(tile(i, 1))
-        }
-    }
-    pico.set.layer(old)
+    pin walls = pico.layer.pixmap [ pixels=wd.pixels ]
 
     pin falses = share []
 
     ;; the drawing of this round
     spawn {
         loop on :draw {
-            pico.output.draw.layer(walls)
+            pico.output.draw.layer(walls, ['%', x=0.5, y=0.5, w=1, h=1])
             loop _,f in flags {
                 val known = lock falses (f) { falses@f }
                 pico.set.pencil [ color=if known => :navy => :white ]
@@ -164,16 +179,22 @@ loop {
     }
     set w.score = w.score + 1
 
-    ;; the goal blinks in the color of the winner, for a second
-    watching 1s {
-        loop {
-            watching 100ms {
-                loop on :draw {
-                    pico.set.pencil [ color=w.color ]
-                    pico.output.draw.rect(tile(goal, 8))
+    ;; the goal blinks in the color of the winner, while a thread makes
+    ;; the next world
+    val _, n = par :all {
+        watching 1s {
+            loop {
+                watching 100ms {
+                    loop on :draw {
+                        pico.set.pencil [ color=w.color ]
+                        pico.output.draw.rect(tile(goal, 8))
+                    }
                 }
+                await 100ms
             }
-            await 100ms
         }
+    } with {
+        await World()
     }
+    set next = n
 }
