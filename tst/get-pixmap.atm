@@ -59,7 +59,7 @@ do {
 
 ;; errors
 do {
-    val ok1, err1 = catch true { pico.layer.pixmap [ pixels=[w=2, h=2, data=*"abc"] ] }
+    val ok1, err1 = catch true { pico.layer.pixmap [ pixels=[w=2, h=2, data="abc"] ] }
     assert(!ok1 && vector.find(err1, "expected w*h*4 bytes"))
     val ok2, err2 = catch true { pico.get.pixmap(['!', w=1, h=1], IMG) }
     assert(!ok2)
