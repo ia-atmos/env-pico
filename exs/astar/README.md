@@ -28,8 +28,8 @@ $LANG/atmos --cfg=test.cfg test     # the search alone
 # How it works
 
 **The map is lent.** It is built at run time, so it is not a constant: it
-is frozen with `data.freeze(map)` and lent to the threads by `&map`, which
-read it with no copy. Each round builds a new map, instead of
+is frozen with `data.freeze` and lent to the threads by `&map`, which
+read it with no copy. Each round has a new map, instead of
 `data.unfreeze` of the old one: an aborted thread may still hold the old
 map for a moment, and it is released when the last one ends.
 
@@ -48,6 +48,15 @@ set a.path = thread (&map, &flags, &falses, at) {
 
 While it walks, the agent checks under the lock whether another one found
 its flag false, and then picks again.
+
+**The world is made by a thread.** A thread draws the next map, its
+region of reachable tiles, the flags and the places of the agents, and
+the walls as pixels (`pico.layer.pixmap` makes the layer in one call),
+while the goal of the last round blinks:
+`par :all { ...blink... } with { await World() }`. A thread starts with a
+random state of its own, the same at every run, so it takes a seed from
+the program (`math.randomseed(seed)`). The map and the flags come back
+frozen, ready to be lent to the threads of A*.
 
 **The race is a pool.** Each agent is a task in a pool that lives in a
 block; `await :any race` gives the first one that reaches the goal, and
