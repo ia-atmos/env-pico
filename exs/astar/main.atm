@@ -47,10 +47,8 @@ func nearest (flags, falses, at) {
 
 ;; a new world, made by a thread: the map, its walls as pixels, the flags
 ;; (the first one is the goal) and the places of `n` agents, all on tiles
-;; that reach each other; a thread starts with a random state of its own,
-;; so it takes a seed from the program
-func world (seed, n) {
-    math.randomseed(seed)
+;; that reach each other
+func world (n) {
     val w = loop {
         val map = []
         loop in W*H {
@@ -90,10 +88,9 @@ loop _,c in [
 
 ;; the next world, while the program goes on
 task World () {
-    val seed = math.random(1 << 30)
     val n = #agents
-    thread (seed, n) {
-        move world(seed, n)
+    thread (n) {
+        move world(n)
     }
 }
 
