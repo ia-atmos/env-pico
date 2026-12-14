@@ -1,0 +1,60 @@
+;; A* on a grid of tiles.
+;;
+;; `path` is a frozen function: it calls no `print`, no pico, nothing
+;; native, and reads no global but constants, so that a thread may call it.
+;; A tile is its index `y*w + x` in `map`, a vector of `w*h` booleans
+;; (`true` is a wall).
+
+import math, vector
+
+val STEPS = &[[1,0], [-1,0], [0,1], [0,-1]]
+
+;; The tiles from `from` (excluded) to `to` (included) along a shortest
+;; path: empty if `to` cannot be reached.
+func path (map, w, from, to) {
+    val h = #map // w
+    val dist = \(i) { math.abs((i%w) - (to%w)) + math.abs((i//w) - (to//w)) }
+
+    val g    = []           ;; tile -> cost from `from`
+    val prev = []           ;; tile -> the tile before it
+    val open = [from]       ;; tiles to expand
+    set g@from = 0
+
+    val found = loop {
+        while #open > 0
+
+        ;; the open tile with the least cost plus distance
+        var k = 0
+        loop j in #open {
+            if (g@(open@j) + dist(open@j)) < (g@(open@k) + dist(open@k)) {
+                set k = j
+            }
+        }
+        val cur = vector.remove(open, k)
+        until cur == to
+
+        loop _,s in STEPS {
+            val x = (cur % w) + s@0
+            val y = (cur // w) + s@1
+            val nxt = (y * w) + x
+            if (x>=0 && x<w && y>=0 && y<h && !map@nxt && g@nxt==nil) {
+                set g@nxt    = g@cur + 1
+                set prev@nxt = cur
+                vector.insert(open, nxt)
+            }
+        }
+    }
+
+    val p = []
+    if found {
+        var i = to
+        loop {
+            until i == from
+            vector.insert(p, 0, i)
+            set i = prev@i
+        }
+    }
+    p
+}
+
+&[path=path]

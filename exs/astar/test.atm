@@ -1,0 +1,32 @@
+;; The A* of astar.atm with no window, in threads:
+;;      atmos --cfg=test.cfg test
+import data
+val astar = &import "astar.atm"
+
+val W = 5
+var map = [
+    false, false, false, false, false,
+    true,  true,  true,  true,  false,
+    false, false, false, false, false,
+    false, true,  true,  true,  true,
+    false, false, true,  false, false,
+]
+
+;; two searches in parallel, on the same frozen map
+data.freeze(map)
+val p, q = par :all {
+    thread (&map) { move astar.path(map, W, 0, 21) }
+} with {
+    thread (&map) { move astar.path(map, W, 0, 24) }    ;; walled off
+}
+data.unfreeze(map)
+print(p)
+assert(#p == 13 && p@12 == 21)
+assert(#q == 0)
+
+;; the map is written again, and the wall opens
+set map@22 = false
+data.freeze(map)
+val r = thread (&map) { move astar.path(map, W, 0, 24) }
+print(r)
+assert(#r == 16)

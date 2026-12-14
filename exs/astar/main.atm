@@ -1,0 +1,122 @@
+;; A* in threads: agents in a maze, each one searching its path in a thread
+;; of its own, in parallel, while the program keeps drawing.
+;;
+;; Each round has two phases:
+;;   - plan: the map is frozen and lent to one thread per agent;
+;;   - walk: the map is written again; a click on a tile adds or removes a
+;;     wall, and the agents plan again from where they are.
+
+import math, data, vector
+val astar = &import "astar.atm"     ;; `&`: a thread may call its functions
+
+val W = 64                          ;; the map, in tiles
+val H = 48
+
+pico.open [
+    title = "A* in threads",
+    dim   = ['!', w=640, h=480],
+]
+pico.set.scene [ dim=['#', w=W, h=H], tile=['!', w=10, h=10] ]
+
+math.randomseed()
+
+;; the map, built at run time: a tile is a wall (true) or free (false)
+var map = []
+loop in W*H {
+    set map@+ = math.random() < 0.3
+}
+
+func free () {
+    loop {
+        val i = math.random(W*H)
+        until !map@i, i
+    }
+}
+
+;; the rect of a tile, scaled around its center
+func tile (i, k) {
+    ['#', x=(i%W)+1.5, y=(i//W)+1.5, w=k, h=k, anchor=:C]
+}
+
+func agent (color) {
+    [color=color, at=free(), goal=free(), path=[]]
+}
+val agents = [
+    agent(:red), agent(:lime),   agent(:cyan),
+    agent(:yellow), agent(:orange), agent(:pink),
+]
+
+;; the search of one agent, in a thread: it reads the frozen map with no
+;; copy, and gives back the path it made
+task Plan (a) {
+    val from = a.at
+    val to   = a.goal
+    set a.path = thread (&map, from, to) {
+        move astar.path(map, W, from, to)
+    }
+}
+
+;; one tile at a time, taken from the head of the path
+task Walk (a) {
+    loop {
+        while #a.path > 0
+        await 50ms
+        set a.at = vector.remove(a.path, 0)
+    }
+}
+
+;; the drawing goes on in every phase
+spawn {
+    loop on :draw {
+        pico.set.pencil [ color=:gray ]
+        loop i,wall in map {
+            if wall {
+                pico.output.draw.rect(tile(i, 1))
+            }
+        }
+        loop _,a in agents {
+            pico.set.pencil [ color=a.color ]
+            loop _,i in a.path {
+                pico.output.draw.rect(tile(i, 0.3))
+            }
+            pico.output.draw.rect(tile(a.goal, 0.6))
+            pico.output.draw.rect(tile(a.at, 1))
+        }
+    }
+}
+
+loop {
+    ;; plan: one thread per agent, all of them reading the same map
+    data.freeze(map)
+    do {
+        pin plans = tasks()
+        loop _,a in agents {
+            spawn @plans Plan(a)
+        }
+        spawn {
+            loop on :draw {
+                pico.set.pencil [ color=:white ]
+                pico.output.draw.text("planning...") <-- &['%', x=0.5, y=0.05, h=0.05]
+            }
+        }
+        await :all plans
+    }
+    data.unfreeze(map)
+
+    ;; walk: until all agents arrive, or a click changes the map
+    par :any {
+        pin walks = tasks()
+        loop _,a in agents {
+            spawn @walks Walk(a)
+        }
+        await :all walks
+        loop _,a in agents {
+            set a.goal = free()
+        }
+    } with {
+        await :mouse.button.dn
+        val m = pico.get.mouse('#')
+        val i = (math.floor(m.y-1) * W) + math.floor(m.x-1)
+        set map@i = !map@i
+    }
+}
