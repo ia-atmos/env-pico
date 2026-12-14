@@ -9,14 +9,14 @@
 import math, data, vector
 val astar = &import "astar.atm"     ;; `&`: a thread may call its functions
 
-val W = 64                          ;; the map, in tiles
-val H = 48
+val W = 128                         ;; the map, in tiles: a larger one
+val H = 96                          ;; takes the threads longer
 
 pico.open [
     title = "A* in threads",
     dim   = ['!', w=640, h=480],
 ]
-pico.set.scene [ dim=['#', w=W, h=H], tile=['!', w=10, h=10] ]
+pico.set.scene [ dim=['#', w=W, h=H], tile=['!', w=640//W, h=480//H] ]
 
 math.randomseed()
 
@@ -60,7 +60,7 @@ task Plan (a) {
 task Walk (a) {
     loop {
         while #a.path > 0
-        await 50ms
+        await 25ms
         set a.at = vector.remove(a.path, 0)
     }
 }
