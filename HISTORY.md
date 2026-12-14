@@ -28,6 +28,9 @@ Layout:
       `draw.*` (was the dim, rect or mode first)
     - `pico.get.pixmap(layer|path [, rect])`: the pixels, `[w=, h=, data=bytes]`
       (RGBA); `pico.layer.pixmap [pixels=]` also takes that shape
+    - key events: a key with a char and no tag has its char as `key` too
+      (`'a'` gives `char='a'`, `key='a'`), so `match e.key` alone (was
+      `e.key || e.char`)
     - headless runs: `PICO_ATM_FRAMES`, `PICO_ATM_KEYS`,
       `PICO_ATM_MOUSE`, `PICO_ATM_RESIZE`, `PICO_ATM_SHOT`
 - resizing a layer with live sub-layers is an error

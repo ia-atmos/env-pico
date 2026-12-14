@@ -9,7 +9,7 @@ pico.open()
 pin got = []
 par :any {
     loop k on :key.dn {
-        val key = k.key || k.char
+        val key = k.key
         set got@key = k
     }
 } with {

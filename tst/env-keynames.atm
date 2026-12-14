@@ -1,5 +1,6 @@
 ;; Keys (atmos-envs#23): `char` is the byte of a printable ASCII key,
-;; `key` a tag for a key with no char (and Enter, Space, Tab), `keypad` true
+;; `key` a tag for a key with no char (and Enter, Space, Tab), else the
+;; char itself (a key with a char and no tag), `keypad` true
 ;; for the keypad; with NumLock off, the keypad gives its navigation keys.
 `setenv("PICO_ATM_FRAMES", "8:20", 0);`
 `setenv("PICO_ATM_KEYS", "2:dn:A,2:dn:-,2:dn:Enter,2:dn:Space,3:dn:Keypad 1,3:dn:Keypad Enter,3:dn:Arrow.Left,3:dn:Function.5,4:dn:Lock.Num,5:dn:Keypad 1,5:dn:Keypad .,6:dn:Page.Up,6:dn:Escape,6:dn:Tab", 0);`
@@ -20,11 +21,11 @@ func is (k, chr, key, keypad) {
 }
 
 val ks = got
-assert(is(ks@0, 'a',  nil, nil), "a")
-assert(is(ks@1, '-',  nil, nil), "-")
+assert(is(ks@0, 'a',  'a', nil), "a")
+assert(is(ks@1, '-',  '-', nil), "-")
 assert(is(ks@2, '\n', :Enter, nil), "Enter")
 assert(is(ks@3, ' ',  :Space, nil), "Space")
-assert(is(ks@4, '1',  nil, true), "Keypad 1")
+assert(is(ks@4, '1',  '1', true), "Keypad 1")
 assert(is(ks@5, '\n', :Enter, true), "Keypad Enter")
 assert(is(ks@6, nil,  :Arrow.Left, nil), "Left")
 assert(is(ks@7, nil,  :Function.5, nil), "F5")

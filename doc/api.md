@@ -85,7 +85,8 @@ In alphabetical order:
           `:Shift.Right`, `:Alt.Left`, `:Alt.Right`, `:Meta.Left`,
           `:Meta.Right`, so that `e.key ?? :Shift` tells either Shift
           (atmos-envs#21); another key of SDL is its name with no spaces
-          (`:AudioPlay`); `nil` otherwise
+          (`:AudioPlay`); a key with a char and no tag has its char as
+          `key` too (`'a'` gives `char='a'`, `key='a'`); `nil` otherwise
         - `keypad` is `true` for a key of the keypad, `nil` otherwise; with
           NumLock off, the digits and the period of the keypad are their
           navigation keys (`:End`, `:Arrow.Down`, `:Insert`, `:Delete`, ...)
@@ -93,8 +94,8 @@ In alphabetical order:
           environments (atmos-envs#23)
         - a key that is not ASCII (`ç`) sets neither `char` nor `key`, only
           `raw`
-        - to match either, `e.key || e.char`, as in
-          `match e.key || e.char { 'a' => ..., :Arrow.Left => ... }`
+        - so `key` alone matches any key, as in
+          `match e.key { 'a' => ..., :Arrow.Left => ... }`
     - the mouse position of an event is in pixels of the window, not of the
       world (they differ when the world is smaller, 100x100 in a 500x500
       window by default): test it in the frame of the window,
