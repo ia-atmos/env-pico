@@ -13,7 +13,7 @@ tile adds or removes a wall, and the agents plan again from where they are.
 # Run
 
 Threads need `atm = [thread=true]` in the `.cfg` of the program (POSIX
-only), and the compiler on its branch `threads` until `main` has it.
+only).
 
 ```
 $LANG/atmos main                    # the window
