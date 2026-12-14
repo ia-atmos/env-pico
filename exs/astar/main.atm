@@ -11,15 +11,16 @@
 import math, data, vector, to
 val astar = &import "astar.atm"     ;; `&`: a thread may call its functions
 
-val W     = 128                     ;; the map, in tiles
-val H     = 96
+val W     = 256                     ;; the map, in tiles of T pixels
+val H     = 192
+val T     = 3
 val FLAGS = 60
 
 pico.open [
     title = "A* in threads",
-    dim   = ['!', w=640, h=480],
+    dim   = ['!', w=W*T, h=H*T],
 ]
-pico.set.scene [ dim=['#', w=W, h=H], tile=['!', w=640//W, h=480//H] ]
+pico.set.scene [ dim=['#', w=W, h=H], tile=['!', w=T, h=T] ]
 
 math.randomseed()
 
@@ -113,17 +114,23 @@ loop {
         set a.path = []
     }
 
+    ;; the walls, drawn once in a layer of their own
+    pin walls = pico.layer.empty [ dim=['#', w=W, h=H], tile=['!', w=T, h=T] ]
+    val old = pico.set.layer(walls)
+    pico.set.pencil [ color=:gray ]
+    loop i,wall in map {
+        if wall {
+            pico.output.draw.rect(tile(i, 1))
+        }
+    }
+    pico.set.layer(old)
+
     pin falses = share []
 
     ;; the drawing of this round
     spawn {
         loop on :draw {
-            pico.set.pencil [ color=:gray ]
-            loop i,wall in map {
-                if wall {
-                    pico.output.draw.rect(tile(i, 1))
-                }
-            }
+            pico.output.draw.layer(walls)
             loop _,f in flags {
                 val known = lock falses (f) { falses@f }
                 pico.set.pencil [ color=if known => :navy => :white ]

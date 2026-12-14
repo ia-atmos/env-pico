@@ -1,7 +1,8 @@
 # A* in threads
 
-Six agents race for a flag in a random maze. Each round draws a new map
-and 30 flags; only one of them is the goal, and no agent knows which. An
+Twelve agents race for a flag in a random maze. Each round draws a new map
+and 60 flags (a map of 256x192 tiles, its walls drawn once in a layer);
+only one of them is the goal, and no agent knows which. An
 agent goes to the flag nearest to it in a straight line that is not known
 to be false, along a path that a thread searches with A*. A false flag
 that an agent reaches is shared with all of them (dark blue). The first
