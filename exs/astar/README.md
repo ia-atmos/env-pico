@@ -53,9 +53,9 @@ its flag false, and then picks again.
 region of reachable tiles, the flags and the places of the agents, and
 the walls as pixels (`pico.layer.pixmap` makes the layer in one call),
 while the goal of the last round blinks:
-`par :all { ...blink... } with { await World() }`. A thread starts with a
-random state of its own, the same at every run, so it takes a seed from
-the program (`math.randomseed(seed)`). The map and the flags come back
+`par :all { ...blink... } with { await World() }`. A thread draws its
+random numbers from a seed that the program draws when it starts the
+thread, so each world is another. The map and the flags come back
 frozen, ready to be lent to the threads of A*.
 
 **The race is a pool.** Each agent is a task in a pool that lives in a
