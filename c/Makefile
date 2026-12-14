@@ -73,6 +73,7 @@ tests: lib
 	$(EXE) tst/move.c
 	$(EXE) tst/navigate.c
 	$(EXE) tst/pixels.c
+	$(EXE) tst/pixmap.c
 	$(EXE) tst/pixmap_pct.c
 	$(EXE) tst/pixmap_raw.c
 	$(EXE) tst/pos.c

@@ -295,8 +295,10 @@ void pico_output_draw_layers (void) {
 }
 
 // captures region rect of the given layer (NULL == current) into a fresh RGBA32
-// surface that owns its pixels (NULL rect captures the whole layer)
-SDL_Surface* _pico_shot (Pico_Layer* layer, const Pico_Rel_Rect* rect) {
+// surface that owns its pixels (NULL rect captures the whole layer); `exact`
+// copies a texture that is not a render target with no blending, so that its
+// pixels (alpha included) are read as they are
+static SDL_Surface* _pico_shot_ex (Pico_Layer* layer, const Pico_Rel_Rect* rect, int exact) {
     Pico_Layer* L = (layer != NULL) ? layer : G.layer;
     Pico_Abs_Rect lr = {0, 0, L->scene.dim.w, L->scene.dim.h};
     Pico_Abs_Rect ri = (rect == NULL) ? lr : _pico_abs_rect(*rect, &lr, NULL);
@@ -315,7 +317,15 @@ SDL_Surface* _pico_shot (Pico_Layer* layer, const Pico_Rel_Rect* rect) {
             );
             pico_assert(tmp != NULL);
             SDL_SetRenderTarget(G.window.ren, tmp);
+            SDL_BlendMode bm;
+            if (exact) {
+                SDL_GetTextureBlendMode(tex, &bm);
+                SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_NONE);
+            }
             SDL_RenderCopy(G.window.ren, tex, NULL, NULL);
+            if (exact) {
+                SDL_SetTextureBlendMode(tex, bm);
+            }
             tex = tmp;
         }
     }
@@ -343,6 +353,52 @@ SDL_Surface* _pico_shot (Pico_Layer* layer, const Pico_Rel_Rect* rect) {
     _pico_set_layer(G.layer);
 
     return sfc;
+}
+
+SDL_Surface* _pico_shot (Pico_Layer* layer, const Pico_Rel_Rect* rect) {
+    return _pico_shot_ex(layer, rect, 0);
+}
+
+// The pixels of the region `r` of an RGBA32 surface (malloc'ed), and its dim.
+static Pico_Color* _pico_pixmap (SDL_Surface* sfc, Pico_Abs_Rect r, Pico_Abs_Dim* dim) {
+    pico_assert(r.x>=0 && r.y>=0 && r.w>=0 && r.h>=0 &&
+                r.x+r.w<=sfc->w && r.y+r.h<=sfc->h && "rect out of the source");
+    Pico_Color* buf = malloc((r.w*r.h > 0 ? r.w*r.h : 1) * sizeof(Pico_Color));
+    pico_assert(buf != NULL);
+    for (int y=0; y<r.h; y++) {
+        memcpy (
+            &buf[y * r.w],
+            (Uint8*)sfc->pixels + (r.y+y)*sfc->pitch + r.x*4,
+            r.w * sizeof(Pico_Color)
+        );
+    }
+    if (dim != NULL) {
+        *dim = (Pico_Abs_Dim) { r.w, r.h };
+    }
+    return buf;
+}
+
+Pico_Color* pico_get_pixmap (Pico_Layer* layer, const Pico_Rel_Rect* rect, Pico_Abs_Dim* dim) {
+    _pico_guard();
+    SDL_Surface* sfc = _pico_shot_ex(layer, rect, 1);
+    Pico_Color* buf = _pico_pixmap(sfc, (Pico_Abs_Rect){0, 0, sfc->w, sfc->h}, dim);
+    SDL_FreeSurface(sfc);
+    return buf;
+}
+
+Pico_Color* pico_get_pixmap_path (const char* path, const Pico_Rel_Rect* rect, Pico_Abs_Dim* dim) {
+    _pico_guard();
+    assert(path!=NULL && "image path required");
+    SDL_Surface* img = IMG_Load(path);
+    pico_assert(img != NULL);
+    SDL_Surface* sfc = SDL_ConvertSurfaceFormat(img, SDL_PIXELFORMAT_RGBA32, 0);
+    SDL_FreeSurface(img);
+    pico_assert(sfc != NULL);
+    Pico_Abs_Rect all = {0, 0, sfc->w, sfc->h};
+    Pico_Abs_Rect r = (rect == NULL) ? all : _pico_abs_rect(*rect, &all, NULL);
+    Pico_Color* buf = _pico_pixmap(sfc, r, dim);
+    SDL_FreeSurface(sfc);
+    return buf;
 }
 
 const char* pico_output_screenshot (Pico_Layer* layer, const char* path, const Pico_Rel_Rect* rect) {

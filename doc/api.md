@@ -340,6 +340,23 @@ In alphabetical order:
         - `font` is as set: a `Font`, a path, or `nil` for the built-in font
           (and after the `Font` is released, since the pencil then goes back
           to the built-in font).
+    - **pico.get.pixmap**: Gets the pixels of an image or of a layer.
+        - `pico.get.pixmap (path: string) -> Pixmap`
+        - `pico.get.pixmap (path: string, rect: Rect) -> Pixmap`
+        - `pico.get.pixmap (layer: Layer) -> Pixmap`
+        - `pico.get.pixmap (layer: Layer, rect: Rect) -> Pixmap`
+        - `Pixmap` is `[w=, h=, data=bytes]`: RGBA, 8 bits per channel,
+          rows from top to bottom, no padding (`#data == w*h*4`;
+          `data@i` is a byte). `pico.layer.pixmap` takes it back.
+        - `rect` is a region of the source, in its modes (`'%'` of the
+          image or of the layer); absent: the whole source.
+        - A path is decoded from the file (PNG, JPG, GIF, BMP, ...).
+        - A layer is read as `pico.output.screenshot` reads it (the world,
+          the window, or any layer); an image or pixmap layer is copied as
+          it is, alpha included.
+        - Cost: a copy of `w*h*4` bytes (1920x1080 is 8 MB), and a layer
+          is read back from the GPU (it waits for the renderer): for
+          exports and tests, not for every frame.
     - **pico.get.scene**: Gets scene configuration.
         - `pico.get.scene () -> [ dim: Dim, tile: Tile, target: Rect, source: Rect, clip: Rect, clear: boolean, fit: :stretch|:bars ]`
         - `dim` and `tile` are always in pixels (`'!'`).
@@ -474,11 +491,16 @@ In alphabetical order:
         ```
         pico.layer.pixmap [
             up:     Layer,      -- parent layer (default: detached)
-            pixels: [[Color]],  -- pixel matrix (rows of colors)
+            pixels: [[Color]] | Pixmap,  -- rows of colors, or bytes
             target: Rect,       -- scene.target placement (default: fill parent)
         ] -> Layer
         ```
         - The field `pixels` may also be named `pixmap`.
+        - `pixels` is a matrix of colors (rows from top to bottom), or a
+          `Pixmap` as `pico.get.pixmap` gives: `[w=, h=, data=bytes]`
+          with `#data == w*h*4`, RGBA. A `Pixmap` is copied as it is, so
+          `pico.layer.pixmap [pixels=pico.get.pixmap(l)]` gives the same
+          pixels.
     - **pico.layer.screenshot**: Creates a layer from a screenshot of a
       layer.
         ```

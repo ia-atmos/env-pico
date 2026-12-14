@@ -526,6 +526,25 @@ Pico_Abs_Dim pico_get_image (Pico_Rel_Dim* dim, const char* path);
 /// @sa pico_get_image
 Pico_Abs_Dim pico_get_image_layer (Pico_Rel_Dim* dim, Pico_Layer* layer);
 
+/// @brief Gets the pixels of a layer, as the screenshot reads them.
+/// Reads back from the GPU (it waits for the renderer): not for every frame.
+/// A layer that is not a render target (an image) is copied as it is,
+/// alpha included.
+/// @param layer the layer (NULL uses the current layer)
+/// @param rect region of the layer (NULL for the whole layer)
+/// @param dim optional pointer that receives the size of the result
+/// @return RGBA pixels, rows from top to bottom (malloc'ed: the caller frees)
+/// @sa pico_layer_pixmap
+Pico_Color* pico_get_pixmap (Pico_Layer* layer, const Pico_Rel_Rect* rect, Pico_Abs_Dim* dim);
+
+/// @brief Gets the pixels of an image file (decoded, no texture).
+/// @param path image filepath
+/// @param rect region of the image (NULL for the whole image)
+/// @param dim optional pointer that receives the size of the result
+/// @return RGBA pixels, rows from top to bottom (malloc'ed: the caller frees)
+/// @sa pico_get_pixmap
+Pico_Color* pico_get_pixmap_path (const char* path, const Pico_Rel_Rect* rect, Pico_Abs_Dim* dim);
+
 /// @brief Gets the current layer.
 /// @return current layer
 /// @sa pico_set_layer

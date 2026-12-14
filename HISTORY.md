@@ -26,6 +26,8 @@ Layout:
     - `pico.get.image(path|layer [, dim|mode])`, `pico.get.text(text, dim)`,
       `pico.get.video(video [, rect|mode])`: the object first, as in the
       `draw.*` (was the dim, rect or mode first)
+    - `pico.get.pixmap(layer|path [, rect])`: the pixels, `[w=, h=, data=bytes]`
+      (RGBA); `pico.layer.pixmap [pixels=]` also takes that shape
     - headless runs: `PICO_ATM_FRAMES`, `PICO_ATM_KEYS`,
       `PICO_ATM_MOUSE`, `PICO_ATM_RESIZE`, `PICO_ATM_SHOT`
 - resizing a layer with live sub-layers is an error
@@ -92,6 +94,8 @@ Modifications (C API):
     - `pico_set_pencil_font_path`, `pico_output_sound_path`,
       `pico_get_video_path`: receive a path (loaded once, released at
       `pico_close`)
+- `pico_get_pixmap(layer, rect, dim)`, `pico_get_pixmap_path(path, rect,
+  dim)`: the RGBA pixels of a layer or of an image file (malloc'ed)
 
 Removals (C API):
 

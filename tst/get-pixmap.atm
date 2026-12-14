@@ -1,0 +1,68 @@
+import is, vector
+
+val IMG = "../c/res/open.png"
+
+pico.open()
+pico.set.app [ title="Get - Pixmap" ]
+
+;; an image file: [w=, h=, data=bytes], RGBA, rows from top to bottom
+val img = pico.get.pixmap(IMG)
+assert(img.w==48 && img.h==48 && #img.data==48*48*4)
+
+;; a region: the top-left quarter, in pixels and in percent of the image
+do {
+    val q = pico.get.pixmap(IMG, ['!', x=0, y=0, w=24, h=24, anchor=:NW])
+    assert(q.w==24 && q.h==24 && #q.data==24*24*4)
+    loop y in 24 {
+        assert(is.deep(vector.slice(q.data, y*96, y*96+96),
+                       vector.slice(img.data, y*192, y*192+96)))
+    }
+    val p = pico.get.pixmap(IMG, ['%', x=0, y=0, w=0.5, h=0.5, anchor=:NW])
+    assert(is.deep(p.data, q.data))
+}
+
+;; the layer of the same image: the same pixels, alpha included
+do {
+    pin l = pico.layer.image [ path=IMG ]
+    assert(is.deep(pico.get.pixmap(l).data, img.data))
+}
+
+;; layer.pixmap takes what get.pixmap gives: the round trip is exact
+do {
+    pin l = pico.layer.pixmap [ pixels=img ]
+    val p = pico.get.pixmap(l)
+    assert(p.w==48 && p.h==48 && is.deep(p.data, img.data))
+}
+
+;; a matrix of colors gives its bytes
+do {
+    pin l = pico.layer.pixmap [ pixels=[
+        [:red, pico.color.alpha(:blue, 0x80)],
+    ] ]
+    val p = pico.get.pixmap(l)
+    assert(p.w==2 && p.h==1)
+    assert(p.data@0==0xFF && p.data@1==0x00 && p.data@2==0x00 && p.data@3==0xFF)
+    assert(p.data@4==0x00 && p.data@5==0x00 && p.data@6==0xFF && p.data@7==0x80)
+}
+
+;; the world: what was drawn
+do {
+    pico.set.pencil [ color=:red ]
+    pico.output.clear()
+    pico.output.draw.rect(['!', x=0, y=0, w=2, h=2, anchor=:NW])
+    val p = pico.get.pixmap(pico.layer.world, ['!', x=0, y=0, w=3, h=1, anchor=:NW])
+    assert(p.w==3 && p.h==1)
+    assert(p.data@0==0xFF && p.data@1==0x00 && p.data@2==0x00)
+    assert(p.data@4==0xFF && p.data@5==0x00 && p.data@6==0x00)
+    assert(!(p.data@8==0xFF && p.data@9==0x00 && p.data@10==0x00))
+}
+
+;; errors
+do {
+    val ok1, err1 = catch true { pico.layer.pixmap [ pixels=[w=2, h=2, data=*"abc"] ] }
+    assert(!ok1 && vector.find(err1, "expected w*h*4 bytes"))
+    val ok2, err2 = catch true { pico.get.pixmap(['!', w=1, h=1], IMG) }
+    assert(!ok2)
+}
+
+pico.close()
