@@ -104,7 +104,7 @@ loop {
     mute main(true)
     watching :key.dn [char='p'] {
         loop on :draw {
-            pico.output.draw.image("res/pause.png") <-- &['%', x=0.5, y=0.5, h=0.4]
+            pico.output.draw.image("res/pause.png") <- &['%', x=0.5, y=0.5, h=0.4]
         }
     }
     mute main(false)
