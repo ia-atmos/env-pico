@@ -7,7 +7,7 @@ Games written in [Atmos][atmos] with the [pico](../) binding.
 | [`birds/`](birds/) | A tutorial in 11 steps (`birds-01.atm` .. `birds-11.atm`): tasks, pools, collisions, pause. | `$LANG/atmos --cfg=birds.cfg birds-11` |
 | [`rocks/`](rocks/) | A spaceship shooter for 2 simultaneous players. | `$LANG/atmos main` |
 | [`storm/`](storm/) | Clouds, rain, lightning and a car: a port of `ceu-sdl-storm`. | `$LANG/atmos main` |
-| [`astar/`](astar/) | A* path finding in threads: agents in a maze, each path searched in parallel. | `$LANG/atmos main` |
+| [`astar/`](astar/) | A* in threads: agents race for a flag in a maze; paths searched in parallel, false flags shared. | `$LANG/atmos main` |
 
 Each game is run from its own directory, since it loads its images and
 sounds with relative paths:

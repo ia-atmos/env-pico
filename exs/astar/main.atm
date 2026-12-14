@@ -1,16 +1,19 @@
-;; A* in threads: agents in a maze, each one searching its path in a thread
-;; of its own, in parallel, while the program keeps drawing.
+;; A* in threads: agents race for a flag in a maze.
 ;;
-;; Each round has two phases:
-;;   - plan: the map is frozen and lent to one thread per agent;
-;;   - walk: the map is written again; a click on a tile adds or removes a
-;;     wall, and the agents plan again from where they are.
+;; Each round draws a new map and FLAGS flags; only one of them is the
+;; goal, and no agent knows which. An agent goes to the flag nearest to it
+;; in a straight line that is not known to be false: a thread picks it and
+;; searches the path with A*, reading the map, frozen, with no copy. A false
+;; flag that an agent reaches is shared with all of them. The first agent
+;; that reaches the goal scores, the round is aborted, threads included,
+;; and a new one starts.
 
-import math, data, vector
+import math, data, vector, to
 val astar = &import "astar.atm"     ;; `&`: a thread may call its functions
 
-val W = 128                         ;; the map, in tiles: a larger one
-val H = 96                          ;; takes the threads longer
+val W     = 128                     ;; the map, in tiles
+val H     = 96
+val FLAGS = 30
 
 pico.open [
     title = "A* in threads",
@@ -20,103 +23,143 @@ pico.set.scene [ dim=['#', w=W, h=H], tile=['!', w=640//W, h=480//H] ]
 
 math.randomseed()
 
-;; the map, built at run time: a tile is a wall (true) or free (false)
-var map = []
-loop in W*H {
-    set map@+ = math.random() < 0.3
-}
-
-func free () {
-    loop {
-        val i = math.random(W*H)
-        until !map@i, i
-    }
-}
-
 ;; the rect of a tile, scaled around its center
 func tile (i, k) {
     ['#', x=(i%W)+1.5, y=(i//W)+1.5, w=k, h=k, anchor=:C]
 }
 
-func agent (color) {
-    [color=color, at=free(), goal=free(), path=[]]
+;; the flag nearest to `at` in a straight line, not in `falses`
+func nearest (flags, falses, at) {
+    var best
+    var d
+    loop _,f in flags {
+        val dx = (f%W) - (at%W)
+        val dy = (f//W) - (at//W)
+        val e  = (dx*dx) + (dy*dy)
+        if (!falses@f && (best==nil || e<d)) {
+            set best = f
+            set d    = e
+        }
+    }
+    best
 }
+
 val agents = [
-    agent(:red), agent(:lime),   agent(:cyan),
-    agent(:yellow), agent(:orange), agent(:pink),
+    [color=:red,    score=0], [color=:lime,   score=0],
+    [color=:cyan,   score=0], [color=:yellow, score=0],
+    [color=:orange, score=0], [color=:pink,   score=0],
 ]
 
-;; the search of one agent, in a thread: it reads the frozen map with no
-;; copy, and gives back the path it made
-task Plan (a) {
-    val from = a.at
-    val to   = a.goal
-    set a.path = thread (&map, from, to) {
-        move astar.path(map, W, from, to)
-    }
-}
-
-;; one tile at a time, taken from the head of the path
-task Walk (a) {
+;; goes from flag to flag until it reaches the goal, and gives itself
+task Agent (a, map, flags, falses, goal) {
     loop {
-        while #a.path > 0
-        await 25ms
-        set a.at = vector.remove(a.path, 0)
-    }
-}
-
-;; the drawing goes on in every phase
-spawn {
-    loop on :draw {
-        pico.set.pencil [ color=:gray ]
-        loop i,wall in map {
-            if wall {
-                pico.output.draw.rect(tile(i, 1))
-            }
+        ;; a thread picks the flag and searches the path to it
+        val at = a.at
+        set a.path = thread (&map, &flags, &falses, at) {
+            val f = lock falses (at, &flags) { nearest(flags, falses, at) }
+            move astar.path(map, W, at, f)
         }
-        loop _,a in agents {
-            pico.set.pencil [ color=a.color ]
-            loop _,i in a.path {
-                pico.output.draw.rect(tile(i, 0.3))
+        val flag = a.path@(#a.path - 1)
+
+        ;; walks, unless another agent finds that flag false
+        loop {
+            while #a.path > 0
+            until lock falses (flag) { falses@flag }
+            await 25ms
+            set a.at = vector.remove(a.path, 0)
+        }
+
+        if a.at == flag {
+            if flag == goal {
+                return a
             }
-            pico.output.draw.rect(tile(a.goal, 0.6))
-            pico.output.draw.rect(tile(a.at, 1))
+            lock falses (flag) {
+                set falses@flag = true
+            }
         }
     }
 }
 
 loop {
-    ;; plan: one thread per agent, all of them reading the same map
+    ;; a new map
+    var map = []
+    loop in W*H {
+        set map@+ = math.random() < 0.3
+    }
     data.freeze(map)
-    do {
-        pin plans = tasks()
-        loop _,a in agents {
-            spawn @plans Plan(a)
+
+    ;; the tiles reachable from a seed, a large part of the map, so that
+    ;; every agent reaches every flag
+    var tiles = loop {
+        val seed = math.random(W*H)
+        val r = thread (&map, seed) {
+            move astar.region(map, W, seed)
         }
-        spawn {
-            loop on :draw {
-                pico.set.pencil [ color=:white ]
-                pico.output.draw.text("planning...") <-- &['%', x=0.5, y=0.05, h=0.05]
+        until #r > (W*H/4), r
+    }
+    val take = \{ vector.remove(tiles, math.random(#tiles)) }
+
+    ;; the flags, one of them the goal, and the agents
+    var flags = []
+    loop in FLAGS {
+        set flags@+ = take()
+    }
+    data.freeze(flags)
+    val goal = flags@(math.random(FLAGS))
+    loop _,a in agents {
+        set a.at   = take()
+        set a.path = []
+    }
+
+    pin falses = share []
+
+    ;; the drawing of this round
+    spawn {
+        loop on :draw {
+            pico.set.pencil [ color=:gray ]
+            loop i,wall in map {
+                if wall {
+                    pico.output.draw.rect(tile(i, 1))
+                }
+            }
+            loop _,f in flags {
+                val known = lock falses (f) { falses@f }
+                pico.set.pencil [ color=if known => :navy => :white ]
+                pico.output.draw.rect(tile(f, 3))
+            }
+            loop _,a in agents {
+                pico.set.pencil [ color=a.color ]
+                loop _,i in a.path {
+                    pico.output.draw.rect(tile(i, 0.4))
+                }
+                pico.output.draw.rect(tile(a.at, 2))
+            }
+            ;; the score of each agent, in its color
+            pico.set.pencil [ color=:black ]
+            pico.output.draw.rect ['%', x=0, y=0, w=0.4, h=0.1, anchor=:NW]
+            loop i,a in agents {
+                pico.set.pencil [ color=a.color ]
+                pico.output.draw.text(to.string(a.score)) <-- ['%', x=0.05+(i*0.06), y=0.05, h=0.06]
             }
         }
-        await :all plans
     }
-    data.unfreeze(map)
 
-    ;; walk: until all agents arrive, or a click changes the map
-    par :any {
-        pin walks = tasks()
+    ;; the race: the first agent to reach the goal ends it, and the others
+    ;; are aborted with the block of their pool
+    val w = do {
+        pin race = tasks()
         loop _,a in agents {
-            spawn @walks Walk(a)
+            spawn @race Agent(a, map, flags, falses, goal)
         }
-        await :all walks
-        loop _,a in agents {
-            set a.goal = free()
+        await :any race
+    }
+    set w.score = w.score + 1
+
+    ;; the goal in the color of the winner, for a second
+    watching 1s {
+        loop on :draw {
+            pico.set.pencil [ color=w.color ]
+            pico.output.draw.rect(tile(goal, 5))
         }
-    } with {
-        await :mouse.button.dn
-        val m = pico.get.mouse('#')
-        val i = (math.floor(m.y-1) * W) + math.floor(m.x-1)
-        set map@i = !map@i
     }
 }

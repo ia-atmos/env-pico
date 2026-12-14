@@ -57,4 +57,28 @@ func path (map, w, from, to) {
     p
 }
 
-&[path=path]
+;; The tiles that `from` reaches, itself included (a flood fill).
+func region (map, w, from) {
+    val h    = #map // w
+    val seen = []
+    val out  = [from]
+    set seen@from = true
+    var k = 0
+    loop {
+        while k < #out
+        val cur = out@k
+        set k = k + 1
+        loop _,s in STEPS {
+            val x = (cur % w) + s@0
+            val y = (cur // w) + s@1
+            val nxt = (y * w) + x
+            if (x>=0 && x<w && y>=0 && y<h && !map@nxt && !seen@nxt) {
+                set seen@nxt = true
+                vector.insert(out, nxt)
+            }
+        }
+    }
+    out
+}
+
+&[path=path, region=region]

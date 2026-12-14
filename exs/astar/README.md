@@ -1,13 +1,17 @@
 # A* in threads
 
-Six agents in a random maze. Each one searches its path with A* in a thread
-of its own, all in parallel, while the program keeps drawing. A click on a
-tile adds or removes a wall, and the agents plan again from where they are.
+Six agents race for a flag in a random maze. Each round draws a new map
+and 30 flags; only one of them is the goal, and no agent knows which. An
+agent goes to the flag nearest to it in a straight line that is not known
+to be false, along a path that a thread searches with A*. A false flag
+that an agent reaches is shared with all of them (dark blue). The first
+agent that reaches the goal scores; the round is aborted, threads
+included, and a new one starts.
 
 | File | What it is |
 |------|------------|
-| [`astar.atm`](astar.atm) | A* on a grid, a frozen function (no `print`, no pico), so that a thread may call it |
-| [`main.atm`](main.atm)   | The map, the agents, the rounds of plan and walk |
+| [`astar.atm`](astar.atm) | A* and a flood fill on a grid, frozen functions (no `print`, no pico), so that a thread may call them |
+| [`main.atm`](main.atm)   | The rounds, the agents, the drawing |
 | [`test.atm`](test.atm)   | A* in threads with no window |
 
 # Run
@@ -22,28 +26,33 @@ $LANG/atmos --cfg=test.cfg test     # the search alone
 
 # How it works
 
-A round has two phases.
+**The map is lent.** It is built at run time, so it is not a constant: it
+is frozen with `data.freeze(map)` and lent to the threads by `&map`, which
+read it with no copy. Each round builds a new map, instead of
+`data.unfreeze` of the old one: an aborted thread may still hold the old
+map for a moment, and it is released when the last one ends.
 
-**Plan.** The map is built at run time, so it is not a constant: it is
-frozen with `data.freeze(map)` and lent to the threads by `&map`, which
-read it with no copy. Each agent has a task `Plan` in a pool; the task
-runs the search in a thread and waits for its value, the path, which the
-thread made and gives back by `move`:
+**The false flags are shared.** `pin falses = share []` is a table that
+the program and the threads change together, only inside
+`lock falses (...) { ... }`. The thread of an agent picks its flag under
+the lock, so it sees the flags that the others found false up to that
+moment, and gives back the path it made, by `move`:
 
 ```
-set a.path = thread (&map, from, to) {
-    move astar.path(map, W, from, to)
+set a.path = thread (&map, &flags, &falses, at) {
+    val f = lock falses (at, &flags) { nearest(flags, falses, at) }
+    move astar.path(map, W, at, f)
 }
 ```
 
-The program awaits all of them (`await :all plans`) while it goes on
-drawing, and then writes the map again (`data.unfreeze(map)`).
+While it walks, the agent checks under the lock whether another one found
+its flag false, and then picks again.
 
-**Walk.** Each agent takes one tile at a time from the head of its path.
-The phase ends when all of them arrive (they get new goals), or at a click,
-which toggles a wall.
+**The race is a pool.** Each agent is a task in a pool that lives in a
+block; `await :any race` gives the first one that reaches the goal, and
+the end of the block aborts the others, and their threads.
 
-What a thread may reach: its list (`&map`, the numbers `from` and `to`),
-the constant globals declared before it (`W`), and frozen functions
-(`astar.path`, from `val astar = &import "astar.atm"`). No pico call and
-no `print` inside a thread: the drawing stays in the program.
+What a thread may reach: its list (`&map`, `&flags`, `&falses`, the number
+`at`), the constant globals declared before it (`W`), and frozen functions
+(`astar.path`, from `val astar = &import "astar.atm"`, and `nearest`). No
+pico call and no `print` inside a thread: the drawing stays in the program.
