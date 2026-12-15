@@ -99,7 +99,7 @@ task Main () {
 pin main = spawn Main()
 loop {
     await :key.dn &[char='p']
-    mute main(true)
+    mute <!:draw> main(true)
     watching :key.dn &[char='p'] {
         loop on :draw {
             pico.output.draw.image("res/pause.png")
