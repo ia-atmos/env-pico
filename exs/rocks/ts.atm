@@ -1,4 +1,44 @@
-import math, to
+import math
+
+pin meteors = pico.layer.images [
+    path  = "imgs/meteor.gif",
+    sheet = ['#', w=6, h=1],
+]
+
+pin ships = [
+    L = [
+        frames = pico.layer.images [
+            path  = "imgs/ship-L.gif",
+            sheet = ['#', w=1, h=4],
+        ],
+        x = [
+            me   = 0.1,
+            shot = 1,
+            lim  = [ '%', x1=0.025, x2=0.45 ],
+        ],
+        ctl = [
+            move  = [ l='a', r='d', u='w', d='s'],
+            frame = [ l=0, r=1, u=2, d=3 ],
+            shot  = :Shift.Left,
+        ],
+    ],
+    R = [
+        frames = pico.layer.images [
+            path  = "imgs/ship-R.gif",
+            sheet = ['#', w=1, h=4],
+        ],
+        x = [
+            me   = 0.9,
+            shot = -1,
+            lim  = [ '%', x1=0.55, x2=0.975 ],
+        ],
+        ctl = [
+            move  = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
+            frame = [ l=1, r=0, u=2, d=3 ],
+            shot  = :Shift.Right,
+        ],
+    ],
+]
 
 task Move (rect, vel) {
     loop us on :clock {
@@ -7,11 +47,6 @@ task Move (rect, vel) {
         until (rect.x<0 || rect.x>1 || rect.y<0 || rect.y>1)
     }
 }
-
-pin meteors = pico.layer.images [
-    path  = "imgs/meteor.gif",
-    sheet = ['#', w=6, h=1],
-]
 
 task Meteor (from) {
     val dx = match from.x {
@@ -55,10 +90,11 @@ task Meteor (from) {
     }
 }
 
-task Shot (me, dx, pos, vy) {
-    tag(task, me)
+val task Shot (from) {
+    tag(task, from.me)
     pico.output.sound "snds/shot.wav"
-    set pub = [ '%', x=pos.x, y=pos.y, w=0.02, h=0.01 ]
+    val vx = 0.33 * ships@(from.me).x.shot
+    set pub = [ '%', x=from.pos.x, y=from.pos.y, w=0.02, h=0.01 ]
 
     spawn {
         loop on :draw {
@@ -70,44 +106,9 @@ task Shot (me, dx, pos, vy) {
     par :any {
         await :collided
     } with {
-        await Move(pub, [x=dx*0.33, y=vy])
+        await Move(pub, [x=vx, y=from.vy])
     }
 }
-
-pin ships = [
-    L = [
-        frames = pico.layer.images [
-            path  = "imgs/ship-L.gif",
-            sheet = ['#', w=1, h=4],
-        ],
-        x = [
-            me   = 0.1,
-            shot = 1,
-            lim  = [ '%', x1=0.025, x2=0.45 ],
-        ],
-        ctl = [
-            move  = [ l='a', r='d', u='w', d='s'],
-            frame = [ l=0, r=1, u=2, d=3 ],
-            shot  = :Shift.Left,
-        ],
-    ],
-    R = [
-        frames = pico.layer.images [
-            path  = "imgs/ship-R.gif",
-            sheet = ['#', w=1, h=4],
-        ],
-        x = [
-            me   = 0.9,
-            shot = -1,
-            lim  = [ '%', x1=0.55, x2=0.975 ],
-        ],
-        ctl = [
-            move  = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
-            frame = [ l=1, r=0, u=2, d=3 ],
-            shot  = :Shift.Right,
-        ],
-    ],
-]
 
 task Ship (shots) {
     val me = tag(task)
@@ -145,7 +146,11 @@ task Ship (shots) {
     watching :collided {
         par {
             loop on :key.dn &[key=V.ctl.shot] {
-                spawn @shots Shot(me, V.x.shot, ['%',x=pub.x,y=pub.y], vel.y)
+                spawn @shots Shot [
+                    me  = me,
+                    pos = pub,
+                    vy  = vel.y,
+                ]
             }
         } with {
             pin max = &[ '%', x=0.4, y=0.4 ]
@@ -183,4 +188,4 @@ task Ship (shots) {
     pico.output.sound "snds/explosion.wav"
 }
 
-[Meteor=Meteor, Shot=Shot, Ship=Ship]
+[Meteor=Meteor, Ship=Ship]
