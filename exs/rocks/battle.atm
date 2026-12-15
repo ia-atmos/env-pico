@@ -1,5 +1,5 @@
 import math
-val ts = import "ts.atm" ;; task prototypes for Ship, Shot, Meteor
+val ts = import "ts.atm"
 
 ;; Left/Right ship constant parameters
 
@@ -26,31 +26,21 @@ pin V = &[
     ],
 ]
 
-;;;
-;; Declares and spawns the game objects:
-;;  - Meteors live in an unbounded pool of tasks and are spawned periodically.
-;;  - Ships live in a 2-size pool.
-;;  - Shots also live in pools, but one for each ship with only 3 slots.
-;; Pools control the lifecycle of tasks by releasing them from memory
-;; automatically on termination.
-;;;
-
 task Battle () {
-    ;; holds all meteors
     pin meteors = tasks()
 
-    ;; holds all l/r shots (max of 3 simultaneous)
-    pin shots_l = tasks(3)
-    pin shots_r = tasks(3)
+    ;; max of 3 simultaneous l/r shots
+    pin shots = [
+        L = tasks(3),
+        R = tasks(3),
+    ]
 
-    ;; holds l/r ships
     pin ships = tasks(2)
-    spawn @ships ts.Ship(V.l, shots_l)
-    spawn @ships ts.Ship(V.r, shots_r)
+    spawn @ships ts.Ship(V.l, shots.L)
+    spawn @ships ts.Ship(V.r, shots.R)
 
-    ;; `s` becomes the tag of a collided ship within ships
-
-    val _, s = watching :any ships {  ;; GAMEPLAY
+    ;; `t` becomes the collided ship within ships
+    val _, _, t = watching :any ships {
         ;;;
         ;; Runs the gameplay until one of the two ships is destroyed:
         ;;  - Spawns new meteors periodically.
@@ -77,7 +67,7 @@ task Battle () {
 
                 ;; The table refers to the tasks of the pools, and does
                 ;; not outlive this iteration.
-                pin objs = [] ++ ships ++ shots_l ++ shots_r ++ meteors
+                pin objs = [] ++ ships ++ shots.L ++ shots.R ++ meteors
 
                 ;; check valid collisions within `objs` and emit 'collided'
                 ;; (ignore the same side, :L/:L.shot, :R/:R.shot, and :M/:M)
@@ -103,10 +93,10 @@ task Battle () {
 
     ;;;
     ;; Returns the winner index to the main game loop:
-    ;;  - :R, if ship==:L is dead
-    ;;  - :L, if ship==:R is dead
+    ;;  - :R, if ship :L is dead
+    ;;  - :L, if ship :R is dead
     ;;;
-    match s {
+    match t.pub {
         :L => :R
         :R => :L
     }

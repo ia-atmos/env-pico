@@ -180,8 +180,6 @@ task Ship (V, shots) {
             }
         }
     }
-
-    tag(pub)
 }
 
 ;; the tasks that battle.atm spawns
