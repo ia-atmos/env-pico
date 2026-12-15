@@ -135,10 +135,10 @@ pin ships = [
 
 task Ship (shots) {
     val me = tag(task)              ;; :L/:R
-    val T = ships@me                ;; keyed by the tag of the ship
+    val V = ships@me                ;; keyed by the tag of the ship
     pin vel = [x=0,y=0]
 
-    set pub = [ '%', x=T.x.me, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
+    set pub = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
 
     pin acc = [x=0,y=0]
     var key
@@ -146,12 +146,12 @@ task Ship (shots) {
         par {
             loop it on :key.dn {
                 match it.key {
-                    T.ctl.move.l => set acc.x = -0.1
-                    T.ctl.move.r => set acc.x =  0.1
-                    T.ctl.move.u => set acc.y = -0.1
-                    T.ctl.move.d => set acc.y =  0.1
-                    T.ctl.shot => {
-                        val shot = spawn @shots Shot(T.x.shot, ['%',x=pub.x,y=pub.y], vel.y)
+                    V.ctl.move.l => set acc.x = -0.1
+                    V.ctl.move.r => set acc.x =  0.1
+                    V.ctl.move.u => set acc.y = -0.1
+                    V.ctl.move.d => set acc.y =  0.1
+                    V.ctl.shot => {
+                        val shot = spawn @shots Shot(V.x.shot, ['%',x=pub.x,y=pub.y], vel.y)
                         tag(shot, me)
                     }
                 }
@@ -170,13 +170,13 @@ task Ship (shots) {
         par {
             loop on :draw {
                 val frame = match key {
-                    T.ctl.move.l => T.ctl.frame.l
-                    T.ctl.move.r => T.ctl.frame.r
-                    T.ctl.move.u => T.ctl.frame.u
-                    T.ctl.move.d => T.ctl.frame.d
+                    V.ctl.move.l => V.ctl.frame.l
+                    V.ctl.move.r => V.ctl.frame.r
+                    V.ctl.move.u => V.ctl.frame.u
+                    V.ctl.move.d => V.ctl.frame.d
                     else => 0
                 }
-                pico.output.draw.layer(T.frames@frame, pub)
+                pico.output.draw.layer(V.frames@frame, pub)
             }
         } with {
             loop us on :clock {
@@ -186,7 +186,7 @@ task Ship (shots) {
 
                 val x = pub.x + (vel.x*dt)
                 val y = pub.y + (vel.y*dt)
-                set pub.x = between(T.x.lim.x1, x, T.x.lim.x2)
+                set pub.x = between(V.x.lim.x1, x, V.x.lim.x2)
                 set pub.y = between(0.05, y, 0.95)
             }
         }
