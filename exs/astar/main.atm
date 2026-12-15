@@ -156,7 +156,7 @@ loop {
                 pico.output.draw.rect(tile(a.at, 2))
             }
             ;; the score of each agent, in its color
-            pico.set.pencil [ color=:black ]
+            pico.set.pencil &[ color=:black ]
             pico.output.draw.rect ['%', x=0, y=0, w=0.05+(#agents*0.06), h=0.1, anchor=:NW]
             loop i,a in agents {
                 pico.set.pencil [ color=a.color ]
