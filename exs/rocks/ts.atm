@@ -55,7 +55,8 @@ task Meteor (from) {
     }
 }
 
-task Shot (dx, pos, vy) {
+task Shot (me, dx, pos, vy) {
+    tag(task, me)
     pico.output.sound "snds/shot.wav"
     set pub = [ '%', x=pos.x, y=pos.y, w=0.02, h=0.01 ]
 
@@ -115,26 +116,25 @@ task Ship (shots) {
     set pub = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
     pin vel = [x=0,y=0]
     pin acc = [x=0,y=0]
-    var key
+    var frame = 0
 
     watching :collided {
         par {
-            loop e on :key.dn {
-                match e.key {
-                    V.ctl.move.l => set acc.x = -0.1
-                    V.ctl.move.r => set acc.x =  0.1
-                    V.ctl.move.u => set acc.y = -0.1
-                    V.ctl.move.d => set acc.y =  0.1
-                    V.ctl.shot => {
-                        val shot = spawn @shots Shot(V.x.shot, ['%',x=pub.x,y=pub.y], vel.y)
-                        tag(shot, me)
-                    }
-                }
-                set key = e.key
+            loop on :key.dn [key=V.ctl.shot] {
+                spawn @shots Shot(me, V.x.shot, ['%',x=pub.x,y=pub.y], vel.y)
             }
         } with {
-            loop on :key.up {
-                set key = nil
+            loop {
+                val e = await :key.dn
+                set frame = match e.key {
+                    V.ctl.move.l => { set acc.x=-0.1 ; V.ctl.frame.l }
+                    V.ctl.move.r => { set acc.x= 0.1 ; V.ctl.frame.r }
+                    V.ctl.move.u => { set acc.y=-0.1 ; V.ctl.frame.u }
+                    V.ctl.move.d => { set acc.y= 0.1 ; V.ctl.frame.d }
+                    else => skip
+                }
+                await :key.up [key=e.key]
+                set frame = 0
                 set acc.x = 0
                 set acc.y = 0
             }
@@ -152,13 +152,6 @@ task Ship (shots) {
             }
         } with {
             loop on :draw {
-                val frame = match key {
-                    V.ctl.move.l => V.ctl.frame.l
-                    V.ctl.move.r => V.ctl.frame.r
-                    V.ctl.move.u => V.ctl.frame.u
-                    V.ctl.move.d => V.ctl.frame.d
-                    else => 0
-                }
                 pico.output.draw.layer(V.frames@frame, pub)
             }
         }

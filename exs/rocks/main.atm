@@ -57,7 +57,7 @@ loop {
     spawn {
         loop {
             await :key.dn &[char='p']
-            mute battle(true)
+            mute <!:key.up> battle(true)
             spawn {
                 loop on :draw {
                     pico.output.draw.image("imgs/pause.png")
