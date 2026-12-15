@@ -32,10 +32,10 @@ task Meteor (from) {
 
     spawn {
         par {
-            val v = ((vx->math.pow(2)) + (vy->math.pow(2))) --> math.pow(1/2)
+            val v = math.sqrt(vx*vx + vy*vy)
             var x = 0
             loop us on :clock {
-                set x = x + (v * (us/1000))
+                set x += v * us/1000
                 set frame = (x//50) % #meteors
             }
         } with {
@@ -163,7 +163,7 @@ task Ship (shots) {
         var d = 0
         par {
             loop us on :clock {
-                set d = d + ((us/1000)/500)
+                set d += us/1000/500
             }
         } with {
             loop on :draw {

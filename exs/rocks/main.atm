@@ -58,19 +58,18 @@ loop {
         loop {
             await :key.dn &[char='p']
             mute <!:key.up> battle(true)
-            spawn {
+            watching :key.dn &[char='p'] {
                 loop on :draw {
                     pico.output.draw.image("imgs/pause.png")
                         <- &['%', x=0.5, y=0.5, h=0.4]
                 }
             }
-            await :key.dn &[char='p']
             mute battle(false)
         }
     }
 
     ;; battle terminates
     val winner = await battle
-    set points@winner = points@winner + 1
+    set points@winner += 1
     await 1s
 }

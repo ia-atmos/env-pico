@@ -31,13 +31,7 @@ task Battle () {
             pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
             loop _,t1 in objs {
                 loop _,t2 in objs {
-                    skip (
-                        (t1 == t2) ||
-                        (t1 ?? :L) && (t2 ?? :L) ||
-                        (t1 ?? :R) && (t2 ?? :R) ||
-                        (t1 ?? :M) && (t2 ?? :M)
-                    )
-                    if pico.vs.rect.rect(t1.pub, t2.pub) {
+                    if tag(t1)!=tag(t2) && pico.vs.rect.rect(t1.pub,t2.pub) {
                         emit @t1 :collided
                         emit @t2 :collided
                     }
