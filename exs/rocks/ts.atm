@@ -124,16 +124,23 @@ task Ship (shots) {
             set frame = V.ctl.frame@k
             set acc.x += dx
             set acc.y += dy
+            defer {
+                set frame = 0
+                set acc.x -= dx
+                set acc.y -= dy
+            }
             await :key.up &[key=V.ctl.move@k]
-            set frame = 0
-            set acc.x -= dx
-            set acc.y -= dy
         }
     }
-    spawn Key(:l, -0.1,  0)
-    spawn Key(:r,  0.1,  0)
-    spawn Key(:u,  0,   -0.1)
-    spawn Key(:d,  0,    0.1)
+    spawn {
+        loop {
+            spawn Key(:l, -0.1,  0)
+            spawn Key(:r,  0.1,  0)
+            spawn Key(:u,  0,   -0.1)
+            spawn Key(:d,  0,    0.1)
+            await :mute
+        }
+    }
 
     watching :collided {
         par {
