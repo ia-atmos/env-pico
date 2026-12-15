@@ -59,10 +59,7 @@ task Meteor () {
         x = math.random()
         y = if y_sig==1 => 0 => 1
     }
-    set pub = [
-        tag  = :M,
-        rect = rect,
-    ]
+    set pub = :M [ rect=rect ]
 
     par :any {
         val dt = math.random(1, METEOR_AWAIT + 1)
@@ -90,10 +87,7 @@ task Meteor () {
 task Shot (V, pos, vy) {
     pico.output.sound "snds/shot.wav"
     val rect = [ '%', x=pos.x, y=pos.y, w=0.02, h=0.01 ]
-    set pub = [
-        tag  = V.tag,
-        rect = rect,
-    ]
+    set pub = tag([ rect=rect ], V.tag)
     par :any {
         await :collided
     } with {
@@ -118,14 +112,11 @@ pin ships = [
 ]
 
 task Ship (V, shots) {
-    val frames = ships@(V.tag)     ;; keyed by the tag of the ship
+    val frames = ships@(tag(V))     ;; keyed by the tag of the ship
     pin vel = [x=0,y=0]
-    val rect = [ '%', x=V.pos, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
+    val rect = [ '%', x=V.x, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
 
-    set pub = [
-        tag  = V.tag,
-        rect = rect,
-    ]
+    set pub = tag([ rect=rect ], tag(V))
 
     pin acc = [x=0,y=0]
     var key
@@ -190,7 +181,7 @@ task Ship (V, shots) {
         }
     }
 
-    pub.tag
+    tag(pub)
 }
 
 ;; the tasks that battle.atm spawns
