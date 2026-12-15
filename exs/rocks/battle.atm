@@ -117,4 +117,4 @@ task Battle () {
 }
 
 ;; the task that main.atm spawns
-[Battle=Battle]
+Battle

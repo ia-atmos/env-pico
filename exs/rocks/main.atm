@@ -7,13 +7,10 @@ pico.open [
 
 math.randomseed()
 
-val game = import "battle.atm" ;; actual battle gameplay
+val Battle = import "battle.atm"
 
-spawn {    ;; BACKGROUND
-    ;;;
-    ;; This task is the first to spawn, which makes the background image to
-    ;; always be rendered first.
-    ;;;
+;; BACKGROUND
+spawn {
     loop on :draw {
         pico.output.draw.image("imgs/bg.png") <- &['%', x=0.5, y=0.5, h=1]
     }
@@ -21,28 +18,19 @@ spawn {    ;; BACKGROUND
 
 pin points = [ L=0, R=0 ]
 
-spawn {    ;; POINTS
-    ;;;
-    ;; Spawns the players points and place them at the bottom of the screen, in
-    ;; opposite sides.
-    ;; Points are incremented when the ship of the opponent is destroyed.
-    ;; Since points must outlive each individual battle, we spawn them here,
-    ;; outside the main game loop.
-    ;;;
+;; POINTS
+spawn {
     loop on :draw {
-        pico.set.pencil [ color=:white ]
-        pico.output.draw.text(to.string(points.L)) <- &['%', x=0.1, y=0.9, h=0.075]
-        pico.output.draw.text(to.string(points.R)) <- &['%', x=0.9, y=0.9, h=0.075]
+        pico.set.pencil &[ color=:white ]
+        pico.output.draw.text(to.string(points.L)) <- &['%',x=0.1,y=0.9,h=0.1]
+        pico.output.draw.text(to.string(points.R)) <- &['%',x=0.9,y=0.9,h=0.1]
     }
 }
 
 ;; MAIN-LOOP
-;;;
-;; Starts the main game loop:
-;;  - Shows the "press to start" message.
-;;  - Runs the next battle with the actual gameplay.
-;;  - Restarts whenever one of the ships is destroyed.
-;;;
+;;  - "enter-to-start" message
+;;  - battle with the gameplay
+;;  - restarts when ship is destroyed
 loop {
     ;; ENTER-TO-START
     watching :key.dn [key=:Enter] {
@@ -53,8 +41,8 @@ loop {
             ;; 500ms on
             watching 500ms {
                 loop on :draw {
-                    pico.set.pencil [ color=:white ]
-                    pico.output.draw.text("= PRESS ENTER TO START =") <- &['%', x=0.5, y=0.5, h=0.075]
+                    pico.set.pencil &[ color=:white ]
+                    pico.output.draw.text("= PRESS ENTER =") <- &['%', x=0.5, y=0.5, h=0.1]
                 }
             }
             ;; 500ms off
@@ -66,7 +54,7 @@ loop {
     pico.output.sound "snds/start.wav"
 
     ;; spawns the actual battle
-    pin battle = spawn game.Battle()
+    pin battle = spawn Battle()
 
     ;; Pause with 'P':
     ;;  * awaits 'P' to mute battle
