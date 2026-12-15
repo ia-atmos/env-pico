@@ -114,7 +114,7 @@ task Ship (V, shots) {
     val frames = ships@me           ;; keyed by the tag of the ship
     pin vel = [x=0,y=0]
 
-    set pub = [ '%', x=V.x, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
+    set pub = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
 
     pin acc = [x=0,y=0]
     var key
@@ -127,7 +127,7 @@ task Ship (V, shots) {
                     V.ctl.move.u => set acc.y = -0.1
                     V.ctl.move.d => set acc.y =  0.1
                     V.ctl.shot => {
-                        val shot = spawn @shots Shot(V.shot, ['%',x=pub.x,y=pub.y], vel.y)
+                        val shot = spawn @shots Shot(V.x.shot, ['%',x=pub.x,y=pub.y], vel.y)
                         tag(shot, me)
                     }
                 }
@@ -162,7 +162,7 @@ task Ship (V, shots) {
 
                 val x = pub.x + (vel.x*dt)
                 val y = pub.y + (vel.y*dt)
-                set pub.x = between(V.lim.x1, x, V.lim.x2)
+                set pub.x = between(V.x.lim.x1, x, V.x.lim.x2)
                 set pub.y = between(0.05, y, 0.95)
             }
         }
