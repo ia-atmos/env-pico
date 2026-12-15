@@ -81,16 +81,16 @@ task Car () {
 
     par {
         loop {
-            await :key.dn [key=:Arrow.Left]
+            await :key.dn &[key=:Arrow.Left]
             set phy.x.acc = -0.5
-            await :key.up [key=:Arrow.Left]
+            await :key.up &[key=:Arrow.Left]
             set phy.x.acc = 0
         }
     } with {
         loop {
-            await :key.dn [key=:Arrow.Right]
+            await :key.dn &[key=:Arrow.Right]
             set phy.x.acc = 0.5
-            await :key.up [key=:Arrow.Right]
+            await :key.up &[key=:Arrow.Right]
             set phy.x.acc = 0
         }
     }

@@ -1,6 +1,6 @@
 import math
 
-pico.open [
+pico.open &[
     title = "Storm",
     dim   = ['!', w=640, h=480],
 ]
@@ -30,7 +30,7 @@ spawn collisions.Collisions(G)
 ;; DEBUG: press Down to spawn lightning
 spawn {
     loop {
-        await :key.dn [key=:Arrow.Down]
+        await :key.dn &[key=:Arrow.Down]
         spawn @(G.lights) light.Light(
             G, [ x=0.5, y=0 ], 270, 0.1, false
         )

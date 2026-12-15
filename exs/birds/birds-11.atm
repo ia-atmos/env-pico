@@ -1,6 +1,6 @@
 import math
 
-pico.open [
+pico.open &[
     title = "Birds - 11 (pause)",
     dim   = ['!', w=640, h=480],
 ]
@@ -100,11 +100,12 @@ task Main () {
 
 pin main = spawn Main()
 loop {
-    await :key.dn [char='p']
+    await :key.dn &[char='p']
     mute main(true)
-    watching :key.dn [char='p'] {
+    watching :key.dn &[char='p'] {
         loop on :draw {
-            pico.output.draw.image("res/pause.png") <- &['%', x=0.5, y=0.5, h=0.4]
+            pico.output.draw.image("res/pause.png") <-
+                &['%', x=0.5, y=0.5, h=0.4]
         }
     }
     mute main(false)

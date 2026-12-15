@@ -1,6 +1,6 @@
 import math
 
-pico.open [
+pico.open &[
     title = "Birds - 02 (scope)",
     dim   = ['!', w=640, h=480],
 ]

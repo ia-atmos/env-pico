@@ -16,7 +16,7 @@ val H     = 192
 val T     = 3
 val FLAGS = 60
 
-pico.open [
+pico.open &[
     title = "A* in threads",
     dim   = ['!', w=W*T, h=H*T],
 ]
