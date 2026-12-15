@@ -4,25 +4,27 @@ val ts = import "ts.atm"
 ;; Left/Right ship constant parameters
 
 pin V = &[
-    l = :L [
-        x   = 0.1,
+    l = [
+        tag = :L,
+        x = 0.1,
+        lim = [ '%', x1=0.025, x2=0.45 ],
+        shot = [ tag=:L.shot, x=1 ],
         ctl = [
             move  = [ l='a', r='d', u='w', d='s'],
             frame = [ l=0, r=1, u=2, d=3 ],
             shot  = :Shift.Left,
         ],
-        lim = [ '%', x1=0.025, x2=0.45 ],
-        shot = [ tag=:L.shot, x=1 ],
     ],
-    r = :R [
-        x   = 0.9,
+    r = [
+        tag = :R,
+        x = 0.9,
+        lim = [ '%', x1=0.55, x2=0.975 ],
+        shot = [ tag=:R.shot, x=-1 ],
         ctl = [
             move = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
             frame = [ l=1, r=0, u=2, d=3 ],
             shot = :Shift.Right,
         ],
-        lim = [ '%', x1=0.55, x2=0.975 ],
-        shot = [ tag=:R.shot, x=-1 ],
     ],
 ]
 
@@ -35,12 +37,14 @@ task Battle () {
         R = tasks(3),
     ]
 
-    pin ships = tasks(2)
-    spawn @ships ts.Ship(V.l, shots.L)
-    spawn @ships ts.Ship(V.r, shots.R)
+    ;; each ship tags itself (:L/:R) and returns its tag
+    pin ships = [
+        L = spawn ts.Ship(V.l, shots.L),
+        R = spawn ts.Ship(V.r, shots.R),
+    ]
 
-    ;; `t` becomes the collided ship within ships
-    val _, _, t = watching :any ships {
+    ;; `dead` becomes the tag of the collided ship
+    val _, dead = watching <ships.L || ships.R> {
         ;;;
         ;; Runs the gameplay until one of the two ships is destroyed:
         ;;  - Spawns new meteors periodically.
@@ -67,7 +71,7 @@ task Battle () {
 
                 ;; The table refers to the tasks of the pools, and does
                 ;; not outlive this iteration.
-                pin objs = [] ++ ships ++ shots.L ++ shots.R ++ meteors
+                pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
 
                 ;; check valid collisions within `objs` and emit 'collided'
                 ;; (ignore the same side, :L/:L.shot, :R/:R.shot, and :M/:M)
@@ -96,11 +100,10 @@ task Battle () {
     ;;  - :R, if ship :L is dead
     ;;  - :L, if ship :R is dead
     ;;;
-    match t.pub {
+    match dead {
         :L => :R
         :R => :L
     }
 }
 
-;; the task that main.atm spawns
 Battle

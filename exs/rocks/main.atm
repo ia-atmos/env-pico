@@ -29,7 +29,7 @@ spawn {
 
 ;; MAIN-LOOP
 ;;  - "enter-to-start" message
-;;  - battle with the gameplay
+;;  - gameplay with the battle
 ;;  - restarts when ship is destroyed
 loop {
     ;; enter-to-start

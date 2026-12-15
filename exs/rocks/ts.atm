@@ -112,11 +112,12 @@ pin ships = [
 ]
 
 task Ship (V, shots) {
-    val frames = ships@(tag(V))     ;; keyed by the tag of the ship
+    tag(task, V.tag)                ;; :L/:R
+    val frames = ships@(V.tag)      ;; keyed by the tag of the ship
     pin vel = [x=0,y=0]
     val rect = [ '%', x=V.x, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
 
-    set pub = tag([ rect=rect ], tag(V))
+    set pub = tag([ rect=rect ], V.tag)
 
     pin acc = [x=0,y=0]
     var key
@@ -180,6 +181,8 @@ task Ship (V, shots) {
             }
         }
     }
+
+    tag(task)
 }
 
 ;; the tasks that battle.atm spawns
