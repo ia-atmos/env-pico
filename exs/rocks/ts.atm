@@ -1,10 +1,4 @@
 import math, to
-val SHIP_FRAMES   = 4
-val SHIP_ACC_DIV  = 10
-pin SHIP_VEL_MAX  = &[ '%', x=0.4, y=0.4 ]
-pin SHOT_COLOR    = &[ r=0xFF, g=0xFF, b=0x88 ]
-val METEOR_FRAMES = 6
-val METEOR_AWAIT  = 5000
 
 ;; Simple "physics" to update Meteor/Shot `rect` position based on `vel` speed:
 ;;  * updates rect every 'step' frame
@@ -32,7 +26,7 @@ task Move_T (rect, vel) {
 
 pin meteors = pico.layer.images [
     path  = "imgs/meteor.gif",
-    sheet = ['#', w=METEOR_FRAMES, h=1],
+    sheet = ['#', w=6, h=1],
 ]
 
 task Meteor (from) {
@@ -53,7 +47,7 @@ task Meteor (from) {
     set pub = [ '%', x=math.random(), y=y, w=0.075, h=0.1 ]  ;; 48x48 px, a frame (30x30 sprite, centered)
 
     par :any {
-        val dt = math.random(1, METEOR_AWAIT + 1)
+        val dt = math.random(10, 5000)
         await (dt * 1ms)
         par :any {
             await Move_T(pub, [x=vx,y=vy])
@@ -70,7 +64,7 @@ task Meteor (from) {
         var x = 0
         loop us on :clock {
             set x = x + (v * (us/1000))
-            set frame = (x//50) % METEOR_FRAMES
+            set frame = (x//50) % #meteors
         }
     }
 }
@@ -84,7 +78,7 @@ task Shot (dx, pos, vy) {
         await Move_T(pub, [x=dx*0.33, y=vy])
     } with {
         loop on :draw {
-            pico.set.pencil [ color=SHOT_COLOR ]
+            pico.set.pencil &[ color=[r=0xFF,g=0xFF,b=0x88] ]
             pico.output.draw.rect(pub)
         }
     }
@@ -94,7 +88,7 @@ pin ships = [
     L = [
         frames = pico.layer.images [
             path  = "imgs/ship-L.gif",
-            sheet = ['#', w=1, h=SHIP_FRAMES],
+            sheet = ['#', w=1, h=4],
         ],
         x = [
             me   = 0.1,
@@ -110,7 +104,7 @@ pin ships = [
     R = [
         frames = pico.layer.images [
             path  = "imgs/ship-R.gif",
-            sheet = ['#', w=1, h=SHIP_FRAMES],
+            sheet = ['#', w=1, h=4],
         ],
         x = [
             me   = 0.9,
@@ -171,15 +165,14 @@ task Ship (shots) {
                 pico.output.draw.layer(V.frames@frame, pub)
             }
         } with {
+            pin max = &[ '%', x=0.4, y=0.4 ]
             loop us on :clock {
                 val dt = us / 1000000
-                set vel.x = math.clamp(vel.x + (acc.x*dt))
-                    <- (-SHIP_VEL_MAX.x, SHIP_VEL_MAX.x)
-                set vel.y = math.clamp(vel.y + (acc.y*dt))
-                    <- (-SHIP_VEL_MAX.y, SHIP_VEL_MAX.y)
+                set vel.x = math.clamp(vel.x + acc.x*dt) <- (-max.x, max.x)
+                set vel.y = math.clamp(vel.y + acc.y*dt) <- (-max.y, max.y)
 
-                val x = pub.x + (vel.x*dt)
-                val y = pub.y + (vel.y*dt)
+                val x = pub.x + vel.x*dt
+                val y = pub.y + vel.y*dt
                 set pub.x = math.clamp(x) <- (V.x.lim.x1, V.x.lim.x2)
                 set pub.y = math.clamp(y) <- (0.05, 0.95)
             }
