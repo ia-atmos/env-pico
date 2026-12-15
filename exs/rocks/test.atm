@@ -1,0 +1,117 @@
+;; The ships, the shots, and the battle of rocks, with no window:
+;;      atmos --test --cfg=main.cfg test
+import math
+
+pico.open &[ title="test", dim=['!', w=640, h=480] ]
+
+val ts     = import "ts.atm"
+val Battle = import "battle.atm"
+
+;; is the ship accelerating, in x and in y?
+func accel (ship) {
+    val x0, y0 = (ship.pub.x, ship.pub.y)
+    emit @:global (50ms)
+    val x1, y1 = (ship.pub.x, ship.pub.y)
+    emit @:global (50ms)
+    val dx = (ship.pub.x - x1) - (x1 - x0)
+    val dy = (ship.pub.y - y1) - (y1 - y0)
+    (math.abs(dx) > 0.0001, math.abs(dy) > 0.0001)
+}
+
+;; a key moves the ship until its release
+test {
+    pin shots = tasks(3)
+    pin l = spawn :L ts.Ship(shots)
+    emit :key.dn [key='d']
+    val x1, y1 = accel(l)
+    assert(x1 && !y1)
+    emit :key.up [key='d']
+    val x2, y2 = accel(l)
+    assert(!x2 && !y2)
+}
+
+;; two keys move in diagonal, each with its release
+test {
+    pin shots = tasks(3)
+    pin l = spawn :L ts.Ship(shots)
+    emit :key.dn [key='d']
+    emit :key.dn [key='w']
+    val x1, y1 = accel(l)
+    assert(x1 && y1)
+    emit :key.up [key='w']
+    val x2, y2 = accel(l)
+    assert(x2 && !y2)
+    emit :key.up [key='d']
+    val x3, y3 = accel(l)
+    assert(!x3 && !y3)
+}
+
+;; a shot and the keys of the other ship do not interfere
+test {
+    pin shots = tasks(3)
+    pin l = spawn :L ts.Ship(shots)
+    emit :key.dn [key='d']
+    emit :key.dn [key=:Shift.Left]
+    emit :key.up [key=:Shift.Left]
+    emit :key.dn [key=:Arrow.Up]
+    emit :key.up [key=:Arrow.Up]
+    val x1, y1 = accel(l)
+    assert(x1 && !y1)
+    emit :key.up [key='d']
+    val x2, y2 = accel(l)
+    assert(!x2 && !y2)
+}
+
+;; a key released in the pause is not stuck
+test {
+    pin shots = tasks(3)
+    pin l = spawn :L ts.Ship(shots)
+    emit :key.dn [key='d']
+    emit @l :mute
+    mute <!:draw> l(true)
+    emit :key.up [key='d']
+    mute l(false)
+    val x1, y1 = accel(l)
+    assert(!x1 && !y1)
+    emit :key.dn [key='d']
+    val x2, y2 = accel(l)
+    assert(x2 && !y2)
+}
+
+;; at most 3 shots, each to its side, and the ship stays
+test {
+    pin sl = tasks(3)
+    pin sr = tasks(3)
+    pin l = spawn :L ts.Ship(sl)
+    pin r = spawn :R ts.Ship(sr)
+    loop _ in 4 {
+        emit :key.dn [key=:Shift.Left]
+        emit :key.dn [key=:Shift.Right]
+    }
+    assert(#sl==3 && #sr==3)
+    emit @:global (500ms)
+    assert(#sl==3 && #sr==3)        ;; none left the screen
+    loop s in sl {
+        assert(tag(s)==:L && s.pub.x>l.pub.x)
+    }
+    loop s in sr {
+        assert(tag(s)==:R && s.pub.x<r.pub.x)
+    }
+    assert(l.pub.x==0.1 && r.pub.x==0.9)
+}
+
+;; the ship that shoots wins
+test {
+    loop me, key in [L=:Shift.Left, R=:Shift.Right] {
+        pin battle = spawn Battle()
+        var winner
+        spawn {
+            set winner = await battle
+        }
+        emit :key.dn [key=key]
+        loop _ in 60 {
+            emit @:global (50ms)
+        }
+        assert(winner == me)
+    }
+}
