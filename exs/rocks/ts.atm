@@ -139,7 +139,7 @@ task Ship (shots) {
             spawn Key(:r,  0.1,  0)
             spawn Key(:u,  0,   -0.1)
             spawn Key(:d,  0,    0.1)
-            await :mute [true]
+            await :mute &[true]
         }
     }
 
