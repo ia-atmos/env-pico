@@ -5,10 +5,9 @@ val ts = import "ts.atm"
 
 pin V = &[
     l = [
-        tag = :L,
         x = 0.1,
         lim = [ '%', x1=0.025, x2=0.45 ],
-        shot = [ tag=:L.shot, x=1 ],
+        shot = 1,
         ctl = [
             move  = [ l='a', r='d', u='w', d='s'],
             frame = [ l=0, r=1, u=2, d=3 ],
@@ -16,10 +15,9 @@ pin V = &[
         ],
     ],
     r = [
-        tag = :R,
         x = 0.9,
         lim = [ '%', x1=0.55, x2=0.975 ],
-        shot = [ tag=:R.shot, x=-1 ],
+        shot = -1,
         ctl = [
             move = [ l=:Arrow.Left, r=:Arrow.Right, u=:Arrow.Up, d=:Arrow.Down ],
             frame = [ l=1, r=0, u=2, d=3 ],
@@ -30,6 +28,13 @@ pin V = &[
 
 task Battle () {
     pin meteors = tasks()
+    spawn {
+        loop {
+            val dt = math.random(1000, 5001)
+            await (dt * 1ms)
+            spawn @meteors :M ts.Meteor()
+        }
+    }
 
     ;; max of 3 simultaneous l/r shots
     pin shots = [
@@ -37,70 +42,39 @@ task Battle () {
         R = tasks(3),
     ]
 
-    ;; each ship tags itself (:L/:R)
+    ;; ships tagged :L/:R at the spawn
     pin ships = [
-        L = spawn ts.Ship(V.l, shots.L),
-        R = spawn ts.Ship(V.r, shots.R),
+        L = spawn :L ts.Ship(V.l, shots.L),
+        R = spawn :R ts.Ship(V.r, shots.R),
     ]
 
-    ;; `t` becomes the collided ship, tagged :L/:R
-    val _, _, t = watching <ships.L || ships.R> {
-        ;;;
-        ;; Runs the gameplay until one of the two ships is destroyed:
-        ;;  - Spawns new meteors periodically.
-        ;;  - Checks collisions between all objects.
-        ;;;
-        par {                   ;; METEORS
-            ;; Spawns new meteros in the game every period:
-            loop {
-                val dt = math.random(1000, 5001)
-                await (dt * 1ms)
-                spawn @meteors ts.Meteor()
-            }
-        } with {
-            loop on :clock { ;; COLLISIONS
-                ;;;
-                ;; Checks collisions between objects:
-                ;;  1. Collects all references to ships, shots, and meteors.
-                ;;  2. Checks all pairs of colliding objects:
-                ;;      - ignores innocuous collisions
-                ;;  3. Signals colliding objects.
-                ;; A ship collision will eventually terminate the enclosing
-                ;; `watching`, also terminating the current battle.
-                ;;;
+    ;; collisions
+    spawn {
+        loop on :clock {
+            pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
 
-                ;; The table refers to the tasks of the pools, and does
-                ;; not outlive this iteration.
-                pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
-
-                ;; check valid collisions within `objs` and emit 'collided'
-                ;; (ignore the same side, :L/:L.shot, :R/:R.shot, and :M/:M)
-                loop _,t1 in objs {
-                    loop _,t2 in objs {
-                        val no = (
-                            (t1 == t2) ||
-                            ((t1.pub ?? :L) && (t2.pub ?? :L)) ||
-                            ((t1.pub ?? :R) && (t2.pub ?? :R)) ||
-                            ((t1.pub ?? :M) && (t2.pub ?? :M))
-                        )
-                        if (!no) && pico.vs.rect.rect(t1.pub.rect, t2.pub.rect) {
-                            emit @t1 :collided ;; will terminate t1
-                            emit @t2 :collided ;; will terminate t2
-                        }
+            ;; check valid collisions within `objs` and emit 'collided'
+            ;; (ignore the same side, :L/:L, :R/:R, and :M/:M)
+            loop _,t1 in objs {
+                loop _,t2 in objs {
+                    skip (
+                        (t1 == t2) ||
+                        (t1 ?? :L) && (t2 ?? :L) ||
+                        (t1 ?? :R) && (t2 ?? :R) ||
+                        (t1 ?? :M) && (t2 ?? :M)
+                    )
+                    if pico.vs.rect.rect(t1.pub, t2.pub) {
+                        emit @t1 :collided
+                        emit @t2 :collided
                     }
                 }
             }
         }
     }
 
-    pico.output.sound "snds/explosion.wav"
-
-    ;;;
-    ;; Returns the winner index to the main game loop:
-    ;;  - :R, if ship :L is dead
-    ;;  - :L, if ship :R is dead
-    ;;;
-    match t {
+    ;; waits dead ship
+    val _, dead = await <ships.L || ships.R>
+    match dead {
         :L => :R
         :R => :L
     }

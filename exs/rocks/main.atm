@@ -50,7 +50,7 @@ loop {
 
     pico.output.sound "snds/start.wav"
 
-    ;; the actual game
+    ;; the actual gameplay
     pin battle = spawn Battle()
 
     ;; pause with 'p'
