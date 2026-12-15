@@ -11,13 +11,12 @@ task Battle () {
         }
     }
 
-    ;; max of 3 simultaneous l/r shots
+    ;; max of 3 simultaneous shots
     pin shots = [
         L = tasks(3),
         R = tasks(3),
     ]
 
-    ;; ships tagged :L/:R at the spawn
     pin ships = [
         L = spawn :L ts.Ship(shots.L),
         R = spawn :R ts.Ship(shots.R),
@@ -27,9 +26,6 @@ task Battle () {
     spawn {
         loop on :clock {
             pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
-
-            ;; check valid collisions within `objs` and emit 'collided'
-            ;; (ignore the same side, :L/:L, :R/:R, and :M/:M)
             loop _,t1 in objs {
                 loop _,t2 in objs {
                     skip (

@@ -28,7 +28,7 @@ spawn {
 }
 
 ;; MAIN-LOOP
-;;  - "enter-to-start" message
+;;  - "enter to start" blinking message
 ;;  - gameplay with the battle
 ;;  - restarts when ship is destroyed
 loop {

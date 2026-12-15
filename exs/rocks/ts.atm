@@ -6,18 +6,6 @@ pin SHOT_COLOR    = &[ r=0xFF, g=0xFF, b=0x88 ]
 val METEOR_FRAMES = 6
 val METEOR_AWAIT  = 5000
 
-func between (min, v, max) {
-    ifs {
-        v < min => min
-        v > max => max
-        else    => v
-    }
-}
-
-func random_signal () {
-    if (math.random(0,2) == 1) => 1 => -1
-}
-
 ;; Simple "physics" to update Meteor/Shot `rect` position based on `vel` speed:
 ;;  * updates rect every 'step' frame
 ;;  * terminates when rect leaves the screen
@@ -48,9 +36,9 @@ pin meteors = pico.layer.images [
 ]
 
 task Meteor () {
-    val y_sig = random_signal()
+    val y_sig = math.random [1,-1]
 
-    val vx = (math.random()/5) * random_signal()
+    val vx = (math.random()/5) * math.random [1,-1]
     val vy = (math.random()/5) * y_sig
 
     var frame = 0
@@ -181,13 +169,15 @@ task Ship (shots) {
         } with {
             loop us on :clock {
                 val dt = us / 1000000
-                set vel.x = between(-SHIP_VEL_MAX.x, vel.x+(acc.x*dt), SHIP_VEL_MAX.x)
-                set vel.y = between(-SHIP_VEL_MAX.y, vel.y+(acc.y*dt), SHIP_VEL_MAX.y)
+                set vel.x = math.clamp(vel.x + (acc.x*dt))
+                    <- (-SHIP_VEL_MAX.x, SHIP_VEL_MAX.x)
+                set vel.y = math.clamp(vel.y + (acc.y*dt))
+                    <- (-SHIP_VEL_MAX.y, SHIP_VEL_MAX.y)
 
                 val x = pub.x + (vel.x*dt)
                 val y = pub.y + (vel.y*dt)
-                set pub.x = between(V.x.lim.x1, x, V.x.lim.x2)
-                set pub.y = between(0.05, y, 0.95)
+                set pub.x = math.clamp(x) <- (V.x.lim.x1, V.x.lim.x2)
+                set pub.y = math.clamp(y) <- (0.05, 0.95)
             }
         }
     }
