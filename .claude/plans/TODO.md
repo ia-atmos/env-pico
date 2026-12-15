@@ -94,15 +94,28 @@ section numbers for what was already written.
 | #76 | Excerpt, bad (constant pencil): `pico.set.pencil(&[...])` needed parentheses, since `f &[...]` was a binary `&` (same ambiguity as `f -x`) | closed 2026-12-14: atmos#214 (lang ad7b5987) moved the binary `&` to the module `bit`; `f &[...]` is a call, parentheses dropped |
 | #77 | Constant tables where nothing writes: `pico.open &[...]`, `await`/`watching :key.dn &[...]`; a long `<-` breaks before `&[...]` (the author's rocks, 2026-12-14) | done 2026-12-14: birds-01..11, storm (main, car), astar (`pico.open`, with `W*T`: numbers are static) |
 | #78 | rocks: the tag of a value instead of a field `tag=` (an ordinary key, manual 'The key `:tag`'): `l = :L [...]`, `shot = :l [...]`, `pub = :M [...]` / `tag([rect=rect], tag(V))`, tests by `??`; `V.pos` renamed `V.x`; shots `:L.shot`/`:R.shot` by a field `tag=` in `V` (`++` refuses a tag), same side never collides; `watching :any ships` gives the ship `t`, `match t.pub` (no tag returned by Ship); `shots = [L=tasks(3), R=tasks(3)]` (`:L =` does not parse) (the author, 2026-12-15) | done 2026-12-15: battle.atm, ts.atm; tagged entries in `&[...]`, `tag(v,t)` and `??` checked in a small file |
-| #79 | rocks: two ships `[L=, R=]` instead of a pool; `watching <ships.L \|\| ships.R>`; `V.l/V.r` tagged by a field `tag=` (as shots); the ship tags its own task (`tag(task, V.tag)`) and returns its tag (the author, 2026-12-15) | done 2026-12-15: battle.atm, ts.atm; `--test` scratch: a left shot gives `:L`, a right one `:R` |
-| #80 | Excerpt, idiomatic (two ships): `exs/rocks/battle.atm:41-47`, `pin ships = [L=spawn ..., R=spawn ...]` and `val _, dead = watching <ships.L \|\| ships.R>`: the ship's result is the loser tag | shown 2026-12-15 |
-| #81 | Excerpt, bad (task tag): `exs/rocks/ts.atm:115`, `tag(task, V.tag)` inside `Ship`: a task instance has a tag, but no syntax gives it at the spawn (`spawn :L T()` does not exist); `tag(spawn T(), :L)` comes after the body has already run up to its first await (too late for `pub`) | open: `spawn :L T()` to propose in `atmos` |
+| #79 | rocks: two ships `[L=, R=]` instead of a pool; `val _, _, t = watching <ships.L \|\| ships.R>`, `match t` (`??` sees the task tag, no `tag(t)`); `V.l/V.r` tagged by a field `tag=` (as shots); the ship tags its own task (`tag(task, V.tag)`), returns nothing (the author, 2026-12-15) | done 2026-12-15: battle.atm, ts.atm; `--test` scratch: a left shot gives `:L`, a right one `:R` |
+| #80 | Excerpt, idiomatic (two ships): `exs/rocks/battle.atm:41-47`, `pin ships = [L=spawn ..., R=spawn ...]` and `val _, _, t = watching <ships.L \|\| ships.R>` then `match t { :L => :R ... }`: the dead ship by its tag | shown 2026-12-15 |
+| #81 | Excerpt, bad (task tag): `exs/rocks/ts.atm:115`, `tag(task, V.tag)` inside `Ship`: a task instance has a tag, but no syntax gives it at the spawn (`spawn :L T()` does not exist); `tag(spawn T(), :L)` comes after the body has already run up to its first await (too late for `pub`) | proposed 2026-12-15 (text below the index, "Proposal #81"); sent to session `atmos` 2026-12-15, not confirmed read |
 | astar#1 | Excerpt, idiomatic (session `pico-astar`, A* in threads): `exs/astar/main.atm:54-56`, `set a.path = thread (&map, from, to) { move astar.path(map, W, from, to) }`: the frozen map is lent with no copy, and the path the thread made comes back by `move`, with no await written | shown 2026-12-14 |
 | astar#2 | Excerpt, bad (session `pico-astar`): `exs/astar/main.atm:52-53`, `val from = a.at` and `val to = a.goal` only to name them in the list of the thread. Why: the list takes only names (`thread (a.at)` and `thread (at=a.at)` are syntax errors); a binding in the list, `thread (&map, from=a.at, to=a.goal)` (language), would remove the two lines | closed 2026-12-14: the list of a thread takes only names (the author, relayed by `atmos-threads`); the two lines stay |
 | astar#3 | Excerpt, idiomatic (the race, session `pico-astar`): `exs/astar/main.atm:58-61`, a thread takes the frozen map, the frozen flags and the shared false flags; it picks its flag under `lock falses (at, &flags) { nearest(...) }` and gives back the path by `move` | shown 2026-12-14 |
 | astar#4 | Excerpt, bad (the race): `exs/astar/main.atm:62`, `val flag = a.path@(#a.path - 1)`: the flag the thread picked is read back from the end of the path. Why: the thread gives one value; giving two (`flag, move path`) or a table `move [flag, path]` (an extra wrapping) would say it directly; a thread gives one value: `return(7, 8)` gives `7, nil` with no error, and `move` only on the whole last expression (`return(7, move t)` is refused) | shown 2026-12-14; closed 2026-12-14: a thread gives one value (the author, relayed by `atmos-threads`); more is an error on lang `multi` ("several go as 'move [a, b]'"); the example keeps reading the flag from the path |
 | astar#5 | Excerpt, idiomatic (the world in a thread): `exs/astar/main.atm:184-198`, `val _, n = par :all { ...the goal blinks 1s... } with { await World() }`: the next map is made in parallel with the pause, with no flag or polling | shown 2026-12-14 |
 | astar#6 | Excerpt, bad (the world in a thread): `exs/astar/main.atm:53`, `math.randomseed(seed)` as the first line of the thread, with a seed drawn by the program. Why: a thread starts its generator from a fixed seed, whatever `math.randomseed()` did in the program (two threads draw the same numbers, at every run); a seed derived from the program's state at the creation of the thread (language) would remove it; reported to `atmos-threads` | shown 2026-12-14; closed 2026-12-14: a thread now starts from a seed the program draws (the author, lang 928bd29c); the seed left the example |
+
+### Proposal #81 (to `atmos`): tag at the spawn
+
+- Before (`exs/rocks/ts.atm:115`), the task tags itself:
+    - `task Ship (V, shots) { tag(task, V.tag) ... }`
+- Problem: `tag(spawn T(), :L)` is too late
+    - the body already ran up to its first await
+    - e.g. `set pub = tag([...], tag(task))` sees `nil`
+- After: `spawn [@ts] :L T(...)`
+    - the instance is born with `:L`, before its body
+    - default stays the tag of the prototype
+    - `pin ships = [ L = spawn :L Ship(...), ... ]`
+- Open: also `spawn :L { ... }` for blocks promoted to tasks?
 
 ## A. Decisions waiting for an answer
 

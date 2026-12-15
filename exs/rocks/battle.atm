@@ -37,14 +37,14 @@ task Battle () {
         R = tasks(3),
     ]
 
-    ;; each ship tags itself (:L/:R) and returns its tag
+    ;; each ship tags itself (:L/:R)
     pin ships = [
         L = spawn ts.Ship(V.l, shots.L),
         R = spawn ts.Ship(V.r, shots.R),
     ]
 
-    ;; `dead` becomes the tag of the collided ship
-    val _, dead = watching <ships.L || ships.R> {
+    ;; `t` becomes the collided ship, tagged :L/:R
+    val _, _, t = watching <ships.L || ships.R> {
         ;;;
         ;; Runs the gameplay until one of the two ships is destroyed:
         ;;  - Spawns new meteors periodically.
@@ -100,7 +100,7 @@ task Battle () {
     ;;  - :R, if ship :L is dead
     ;;  - :L, if ship :R is dead
     ;;;
-    match dead {
+    match t {
         :L => :R
         :R => :L
     }
