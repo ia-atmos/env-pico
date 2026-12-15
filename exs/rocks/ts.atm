@@ -58,15 +58,18 @@ task Meteor (from) {
 task Shot (dx, pos, vy) {
     pico.output.sound "snds/shot.wav"
     set pub = [ '%', x=pos.x, y=pos.y, w=0.02, h=0.01 ]
-    par :any {
-        await :collided
-    } with {
-        await Move(pub, [x=dx*0.33, y=vy])
-    } with {
+
+    spawn {
         loop on :draw {
             pico.set.pencil &[ color=[r=0xFF,g=0xFF,b=0x88] ]
             pico.output.draw.rect(pub)
         }
+    }
+
+    par :any {
+        await :collided
+    } with {
+        await Move(pub, [x=dx*0.33, y=vy])
     }
 }
 
@@ -106,18 +109,18 @@ pin ships = [
 ]
 
 task Ship (shots) {
-    val me = tag(task)              ;; :L/:R
-    val V = ships@me                ;; keyed by the tag of the ship
+    val me = tag(task)
+    val V = ships@me
+
+    set pub = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
     pin vel = [x=0,y=0]
-
-    set pub = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]     ;; 48x48 px, a frame (30x30 sprite, centered)
-
     pin acc = [x=0,y=0]
     var key
-    spawn {
+
+    watching :collided {
         par {
-            loop it on :key.dn {
-                match it.key {
+            loop e on :key.dn {
+                match e.key {
                     V.ctl.move.l => set acc.x = -0.1
                     V.ctl.move.r => set acc.x =  0.1
                     V.ctl.move.u => set acc.y = -0.1
@@ -127,28 +130,13 @@ task Ship (shots) {
                         tag(shot, me)
                     }
                 }
-                set key = it.key
+                set key = e.key
             }
         } with {
             loop on :key.up {
                 set key = nil
                 set acc.x = 0
                 set acc.y = 0
-            }
-        }
-    }
-
-    watching :collided {
-        par {
-            loop on :draw {
-                val frame = match key {
-                    V.ctl.move.l => V.ctl.frame.l
-                    V.ctl.move.r => V.ctl.frame.r
-                    V.ctl.move.u => V.ctl.frame.u
-                    V.ctl.move.d => V.ctl.frame.d
-                    else => 0
-                }
-                pico.output.draw.layer(V.frames@frame, pub)
             }
         } with {
             pin max = &[ '%', x=0.4, y=0.4 ]
@@ -161,6 +149,17 @@ task Ship (shots) {
                 val y = pub.y + vel.y*dt
                 set pub.x = math.clamp(x) <- (V.x.lim.x1, V.x.lim.x2)
                 set pub.y = math.clamp(y) <- (0.05, 0.95)
+            }
+        } with {
+            loop on :draw {
+                val frame = match key {
+                    V.ctl.move.l => V.ctl.frame.l
+                    V.ctl.move.r => V.ctl.frame.r
+                    V.ctl.move.u => V.ctl.frame.u
+                    V.ctl.move.d => V.ctl.frame.d
+                    else => 0
+                }
+                pico.output.draw.layer(V.frames@frame, pub)
             }
         }
     }
@@ -182,5 +181,4 @@ task Ship (shots) {
     pico.output.sound "snds/explosion.wav"
 }
 
-;; the tasks that battle.atm spawns
 [Meteor=Meteor, Shot=Shot, Ship=Ship]
