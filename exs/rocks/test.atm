@@ -67,7 +67,6 @@ test {
     pin shots = tasks(3)
     pin l = spawn :L ts.Ship(shots)
     emit :key.dn [key='d']
-    emit @l :mute
     mute <!:draw> l(true)
     emit :key.up [key='d']
     mute l(false)
