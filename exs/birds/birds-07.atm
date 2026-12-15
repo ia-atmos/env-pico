@@ -14,18 +14,19 @@ pin birds = tasks(5)
 task Bird (y, speed) {
     set pub = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
     var img = dn
-    watching true -> filter \{ (it ?? :collided) || (pub.x > 1) } {
-        par {
-            loop us on :clock {
-                set pub.x = pub.x + speed*us/1000000
-                val ang = 10 * math.pi * pub.x
-                set pub.y = y - speed/5 * math.sin(ang)
-                set img = if math.cos(ang) >= 0 => up => dn
-            }
-        } with {
-            loop on :draw {
-                pico.output.draw.layer(img, pub)
-            }
+    par :any {
+        await :collided
+    } with {
+        loop us on :clock {
+            set pub.x += speed*us/1000000
+            val ang = 10 * math.pi * pub.x
+            set pub.y = y - speed/5 * math.sin(ang)
+            set img = if math.cos(ang) >= 0 => up => dn
+            until (pub.x > 1)
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.layer(img, pub)
         }
     }
 }

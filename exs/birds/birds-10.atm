@@ -14,36 +14,34 @@ pin deads = tasks()
 
 task Bird (y, speed) {
     set pub = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
-    watching true -> filter \{ pub.x>1 } {
-        watching :collided {
-            var img = dn
-            par {
-                loop us on :clock {
-                    set pub.x = pub.x + speed*us/1000000
-                    val ang = 10 * math.pi * pub.x
-                    set pub.y = y - speed/5 * math.sin(ang)
-                    set img = if math.cos(ang) >= 0 => up => dn
-                }
-            } with {
-                loop on :draw {
-                    pico.output.draw.layer(img, pub)
-                }
-            }
-        }
+    var img = dn
+    par :any {
+        await :collided
         spawn @deads Dead(pub)
+    } with {
+        loop us on :clock {
+            set pub.x += speed*us/1000000
+            val ang = 10 * math.pi * pub.x
+            set pub.y = y - speed/5 * math.sin(ang)
+            set img = if math.cos(ang) >= 0 => up => dn
+            until (pub.x > 1)
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.layer(img, pub)
+        }
     }
 }
 
 task Dead (rect) {
-    watching true -> filter \{ rect.y>0.9 } {
-        par {
-            loop us on :clock {
-                set rect.y = rect.y + us/1000/1000
-            }
-        } with {
-            loop on :draw {
-                pico.output.draw.layer(dn, rect)
-            }
+    par :any {
+        loop us on :clock {
+            set rect.y += us/1000000
+            until (rect.y > 0.9)
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.layer(dn, rect)
         }
     }
     watching 1s {
