@@ -1,26 +1,10 @@
 import math, to
 
-;; Simple "physics" to update Meteor/Shot `rect` position based on `vel` speed:
-;;  * updates rect every 'step' frame
-;;  * terminates when rect leaves the screen
-
-task Move_T (rect, vel) {
-    watching true -> filter \{ out_of_screen() } {
-        loop us on :clock {
-            val dt = us / 1000000
-            set rect.x = rect.x + (vel.x * dt)
-            set rect.y = rect.y + (vel.y * dt)
-        }
-    } where {
-        out_of_screen = func () {
-            ifs {
-                rect.x < 0 => true
-                rect.x > 1 => true
-                rect.y < 0 => true
-                rect.y > 1 => true
-                else       => false
-            }
-        }
+task Move (rect, vel) {
+    loop us on :clock {
+        set rect.x += vel.x * us / 1000000
+        set rect.y += vel.y * us / 1000000
+        until (rect.x<0 || rect.x>1 || rect.y<0 || rect.y>1)
     }
 }
 
@@ -44,28 +28,30 @@ task Meteor (from) {
 
     var frame = 0
 
-    set pub = [ '%', x=math.random(), y=y, w=0.075, h=0.1 ]  ;; 48x48 px, a frame (30x30 sprite, centered)
+    set pub = [ '%', x=math.random(), y=y, w=0.075, h=0.1 ]
 
-    par :any {
-        val dt = math.random(10, 5000)
-        await (dt * 1ms)
-        par :any {
-            await Move_T(pub, [x=vx,y=vy])
+    spawn {
+        par {
+            val v = ((vx->math.pow(2)) + (vy->math.pow(2))) --> math.pow(1/2)
+            var x = 0
+            loop us on :clock {
+                set x = x + (v * (us/1000))
+                set frame = (x//50) % #meteors
+            }
         } with {
-            await :collided
-            pico.output.sound "snds/meteor.wav"
+            loop on :draw {
+                pico.output.draw.layer(meteors@frame, pub)
+            }
         }
+    }
+
+    val dt = math.random(10, 5000)
+    await (dt * 1ms)
+    par :any {
+        await Move(pub, [x=vx,y=vy])
     } with {
-        loop on :draw {
-            pico.output.draw.layer(meteors@frame, pub)
-        }
-    } with {
-        val v = ((vx->math.pow(2)) + (vy->math.pow(2))) --> math.pow(1/2)
-        var x = 0
-        loop us on :clock {
-            set x = x + (v * (us/1000))
-            set frame = (x//50) % #meteors
-        }
+        await :collided
+        pico.output.sound "snds/meteor.wav"
     }
 }
 
@@ -75,7 +61,7 @@ task Shot (dx, pos, vy) {
     par :any {
         await :collided
     } with {
-        await Move_T(pub, [x=dx*0.33, y=vy])
+        await Move(pub, [x=dx*0.33, y=vy])
     } with {
         loop on :draw {
             pico.set.pencil &[ color=[r=0xFF,g=0xFF,b=0x88] ]
