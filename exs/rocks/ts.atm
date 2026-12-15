@@ -35,18 +35,22 @@ pin meteors = pico.layer.images [
     sheet = ['#', w=METEOR_FRAMES, h=1],
 ]
 
-task Meteor () {
-    val y_sig = math.random [1,-1]
+task Meteor (from) {
+    val dx = match from.x {
+        :W =>  1
+        :E => -1
+    }
+    val y, dy = match from.y {
+        :N => (0,  1)
+        :S => (1, -1)
+    }
 
-    val vx = (math.random()/5) * math.random [1,-1]
-    val vy = (math.random()/5) * y_sig
+    val vx = math.random()/5 * dx
+    val vy = math.random()/5 * dy
 
     var frame = 0
 
-    set pub = [ '%', x=x, y=y, w=0.075, h=0.1 ] where {     ;; 48x48 px, a frame (30x30 sprite, centered)
-        x = math.random()
-        y = if y_sig==1 => 0 => 1
-    }
+    set pub = [ '%', x=math.random(), y=y, w=0.075, h=0.1 ]  ;; 48x48 px, a frame (30x30 sprite, centered)
 
     par :any {
         val dt = math.random(1, METEOR_AWAIT + 1)
