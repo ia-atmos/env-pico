@@ -29,7 +29,7 @@ task Wheel (car_phy, offset) {
                 math.pow(car_phy.x.vel, 2)
                 + math.pow(car_phy.y.vel, 2)
             )
-            set pst = pst + (s * mod * dt / radius.x)
+            set pst += s * mod * dt / radius.x
         }
     } with {
         loop on :draw {

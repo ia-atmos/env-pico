@@ -67,7 +67,7 @@ func region (map, w, from) {
     loop {
         while k < #out
         val cur = out@k
-        set k = k + 1
+        set k += 1
         loop _,s in STEPS {
             val x = (cur % w) + s@0
             val y = (cur // w) + s@1

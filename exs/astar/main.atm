@@ -174,7 +174,7 @@ loop {
         }
         await :any race
     }
-    set w.score = w.score + 1
+    set w.score += 1
 
     ;; the goal blinks in the color of the winner, while a thread makes
     ;; the next world

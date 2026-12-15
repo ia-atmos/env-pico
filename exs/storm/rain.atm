@@ -165,10 +165,10 @@ task Cloud (dps, G) {
                         set freq_cur = new_freq
                     }
                     new_freq > freq_cur => {
-                        set freq_cur = freq_cur + 1
+                        set freq_cur += 1
                     }
                     else => {
-                        set freq_cur = freq_cur - 1
+                        set freq_cur -= 1
                     }
                 }
                 set ty = ty_of(freq_cur)
