@@ -39,8 +39,8 @@ loop {
             watching 500ms {
                 loop on :draw {
                     pico.set.pencil &[ color=:white ]
-                    pico.output.draw.text("= PRESS ENTER =") <-
-                        &['%', x=0.5, y=0.5, h=0.1]
+                    pico.output.draw.text("= PRESS ENTER =")
+                        <- &['%', x=0.5, y=0.5, h=0.1]
                 }
             }
             ;; 500ms off
@@ -60,8 +60,8 @@ loop {
             mute battle(true)
             spawn {
                 loop on :draw {
-                    pico.output.draw.image("imgs/pause.png") <-
-                        &['%', x=0.5, y=0.5, h=0.4]
+                    pico.output.draw.image("imgs/pause.png")
+                        <- &['%', x=0.5, y=0.5, h=0.4]
                 }
             }
             await :key.dn &[char='p']
