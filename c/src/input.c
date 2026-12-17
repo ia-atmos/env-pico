@@ -171,7 +171,8 @@ static PICO_EVENT _sdl_enum (SDL_Event* sdl) {
         case SDL_QUIT:
             return PICO_EVENT_QUIT;
         case SDL_KEYDOWN:
-            return PICO_EVENT_KEY_DN;
+            // a key held down is not repeated (as env-sdl, env-web, env-ray)
+            return sdl->key.repeat ? PICO_EVENT_NONE : PICO_EVENT_KEY_DN;
         case SDL_KEYUP:
             return PICO_EVENT_KEY_UP;
         case SDL_MOUSEMOTION:

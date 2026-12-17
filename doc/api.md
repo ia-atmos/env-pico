@@ -65,6 +65,7 @@ In alphabetical order:
     - `:key.dn [ char: byte, key: tag, keypad: boolean, raw: integer, ctrl: boolean,
         shift: boolean, alt: boolean, caps: boolean ]`
     - `:key.up [ ... ]`
+    - a key held down is not repeated: one `:key.dn` per press
     - `:mouse.motion [ '!', x: number, y: number, anchor: Anchor,
         left: boolean, right: boolean, middle: boolean ]`
     - `:mouse.button.dn [ ... ]`

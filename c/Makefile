@@ -76,6 +76,7 @@ tests: lib
 	$(EXE) tst/pixmap.c
 	$(EXE) tst/pixmap_pct.c
 	$(EXE) tst/pixmap_raw.c
+	$(EXE) tst/repeat.c
 	$(EXE) tst/pos.c
 	$(EXE) tst/quit.c
 	$(EXE) tst/quit-aid.c

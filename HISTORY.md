@@ -76,6 +76,9 @@ Layout:
 
 Modifications (C API):
 
+- a key held down is not repeated: the auto-repeat key-downs of SDL are
+  dropped (`PICO_EVENT_KEY_DN`, `:key.dn`), as in env-sdl, env-web, env-ray
+  (atmos#226)
 - Resources are explicit handles with alloc/free (realms removed):
     - `Pico_Layer*`: `pico_layer_*` constructors return a handle (was
       a key) and take no `key`; release with `pico_layer_free`
