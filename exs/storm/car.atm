@@ -56,7 +56,7 @@ task Wheel (car_phy, offset) {
 ;; --------------------------------------------------------
 
 ;; Player-controlled car with 2 wheels.
-;; Its pub is its physics state.
+;; Its field `phy` is its physics state.
 task Car () {
     ;; in the middle, with its base a wheel above the ground
     val w = 0.1
@@ -72,7 +72,7 @@ task Car () {
         clr = [ r=0x3B, g=0xBC, b=0x48 ],
         anchor = :S,
     ]
-    set pub = phy
+    set task.phy = phy
 
     spawn physics.Physics(phy)
     ;; a wheel turns around each bottom corner of the car

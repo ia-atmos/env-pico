@@ -40,7 +40,7 @@ func grid_add (cells, k, i) {
 func grid (drops) {
     val g = [ ds=[], xs=[], ys=[], ws=[], hs=[], cells=[] ]
     loop d in drops {
-        val p = d.pub.phy
+        val p = d.phy
         val i = #g.ds
         set g.ds@i = d
         set g.xs@i = p.x.pst
@@ -81,15 +81,15 @@ task Collisions (G) {
                 loop c2 in G.clouds {
                     if (c1 != c2)
                        && pico.vs.rect.rect(
-                              physics.rect(c1.pub.phy),
-                              physics.rect(c2.pub.phy)) {
+                              physics.rect(c1.phy),
+                              physics.rect(c2.phy)) {
                         emit @c1 :go_blink
                         emit @c2 :go_blink
                         ;; between the left of c1 and
                         ;; the right of c2, and between
                         ;; the two bottoms
-                        val p1 = c1.pub.phy
-                        val p2 = c2.pub.phy
+                        val p1 = c1.phy
+                        val p2 = c2.phy
                         val pos = [
                             x = ((p1.x.pst - (p1.x.len / 2))
                                  + (p2.x.pst + (p2.x.len / 2)))
@@ -109,12 +109,12 @@ task Collisions (G) {
         ;; car vs boom
         loop us on :clock {
             val dt = us / 1000
-            val car = G.car.pub
+            val car = G.car.phy
             loop boom in G.booms {
                 if pico.vs.rect.rect(
-                       physics.rect(boom.pub),
+                       physics.rect(boom.phy),
                        physics.rect(car)) {
-                    pin vel = light.Boom_Vel(boom.pub, car)
+                    pin vel = light.Boom_Vel(boom.phy, car)
                     set car.x.vel =
                         car.x.vel + (vel.x * dt / 20)
                 }
@@ -124,7 +124,7 @@ task Collisions (G) {
         ;; drop vs drop / car
         loop _,late on :clock {
             if late == 0 {      ;; once per frame
-                val car = G.car.pub
+                val car = G.car.phy
 
                 pin g  = grid(G.drops)
                 val ds = g.ds
@@ -134,7 +134,7 @@ task Collisions (G) {
                 val hs = g.hs
 
                 loop i,d1 in ds {
-                    val p1 = d1.pub.phy
+                    val p1 = d1.phy
                     val x1 = xs@i
                     val y1 = ys@i
                     val w1 = ws@i
@@ -159,12 +159,12 @@ task Collisions (G) {
                                         val d2 = ds@j
                                         if pico.vs.rect.rect(
                                                physics.rect(p1),
-                                               physics.rect(d2.pub.phy)) {
-                                            if d1.pub.has_collided {
+                                               physics.rect(d2.phy)) {
+                                            if d1.has_collided {
                                                 set p1.x.vel = 0.1
                                             }
-                                            if d2.pub.has_collided {
-                                                set d2.pub.phy.x.vel = -0.1
+                                            if d2.has_collided {
+                                                set d2.phy.x.vel = -0.1
                                             }
                                         }
                                     }
@@ -185,7 +185,7 @@ task Collisions (G) {
                                 top - (p1.y.len / 2)
                             set p1.y.vel = -(p1.y.vel / 3)
                             set p1.x.vel = car.x.vel / 2
-                            set d1.pub.has_collided = true
+                            set d1.has_collided = true
 
                             ;; d1 moved: also in the new cell
                             set ys@i = p1.y.pst
@@ -205,18 +205,18 @@ task Collisions (G) {
             val dt = us / 1000
             loop boom in G.booms {
                 loop d1 in G.drops {
-                    if physics.near(d1.pub.phy, boom.pub)
+                    if physics.near(d1.phy, boom.phy)
                        && pico.vs.rect.rect(
-                           physics.rect(d1.pub.phy),
-                           physics.rect(boom.pub)) {
+                           physics.rect(d1.phy),
+                           physics.rect(boom.phy)) {
                         pin vel = light.Boom_Vel(
-                            boom.pub, d1.pub.phy
+                            boom.phy, d1.phy
                         )
-                        set d1.pub.phy.x.vel =
-                            d1.pub.phy.x.vel
+                        set d1.phy.x.vel =
+                            d1.phy.x.vel
                             + (vel.x * dt)
-                        set d1.pub.phy.y.vel =
-                            d1.pub.phy.y.vel
+                        set d1.phy.y.vel =
+                            d1.phy.y.vel
                             + (vel.y * dt)
                     }
                 }
