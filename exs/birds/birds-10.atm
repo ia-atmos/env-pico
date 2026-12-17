@@ -13,22 +13,22 @@ pin birds = tasks(5)
 pin deads = tasks()
 
 task Bird (y, speed) {
-    set pub = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
+    set task.rect = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
     var img = dn
     par :any {
         await :collided
-        spawn @deads Dead(pub)
+        spawn @deads Dead(task.rect)
     } with {
         loop us on :clock {
-            set pub.x += speed*us/1000000
-            val ang = 10 * math.pi * pub.x
-            set pub.y = y - speed/5 * math.sin(ang)
+            set task.rect.x += speed*us/1000000
+            val ang = 10 * math.pi * task.rect.x
+            set task.rect.y = y - speed/5 * math.sin(ang)
             set img = if math.cos(ang) >= 0 => up => dn
-            until (pub.x > 1)
+            until (task.rect.x > 1)
         }
     } with {
         loop on :draw {
-            pico.output.draw.layer(img, pub)
+            pico.output.draw.layer(img, task.rect)
         }
     }
 }
@@ -68,7 +68,7 @@ par {
     loop on :clock {
         loop b1 in birds {
             loop b2 in birds {
-                if (b1!=b2) && pico.vs.rect.rect(b1.pub,b2.pub) {
+                if (b1!=b2) && pico.vs.rect.rect(b1.rect,b2.rect) {
                     emit @b1 :collided
                     emit @b2 :collided
                     break
@@ -78,10 +78,10 @@ par {
     }
 } with {
     loop {
-        val bird = do :Track {
+        val _, bird = do :Track {
             loop e on :mouse.button.dn {
                 loop b in birds {
-                    if pico.vs.pos.rect(e,b.pub) {
+                    if pico.vs.pos.rect(e,b.rect) {
                         escape(:Track, b)
                     }
                 }
@@ -89,7 +89,7 @@ par {
         }
         watching bird {
             loop on :draw {
-                pico.output.draw.line(bird.pub, &['%', x=0.5, y=1])
+                pico.output.draw.line(bird.rect, &['%', x=0.5, y=1])
             }
         }
     }
