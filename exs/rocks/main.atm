@@ -70,6 +70,8 @@ loop {
 
     ;; battle terminates
     val winner = await battle
-    set points@winner += 1
+    if winner {
+        set points@winner += 1
+    }
     await 1s
 }
