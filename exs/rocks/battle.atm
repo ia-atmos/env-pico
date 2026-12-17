@@ -31,7 +31,7 @@ task Battle () {
             pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
             loop _,t1 in objs {
                 loop _,t2 in objs {
-                    if tag(t1)!=tag(t2) && pico.vs.rect.rect(t1.pub,t2.pub) {
+                    if tag(t1)!=tag(t2) && pico.vs.rect.rect(t1.rect,t2.rect) {
                         emit @t1 :collided
                         emit @t2 :collided
                     }
@@ -41,11 +41,8 @@ task Battle () {
     }
 
     ;; waits dead ship
-    val _, dead = await <ships.L || ships.R>
-    match dead {
-        :L => :R
-        :R => :L
-    }
+    await <ships.L || ships.R>
+    if ships.L ?? :xtask.done => :R => :L
 }
 
 Battle

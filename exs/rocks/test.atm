@@ -9,12 +9,12 @@ val Battle = import "battle.atm"
 
 ;; is the ship accelerating, in x and in y?
 func accel (ship) {
-    val x0, y0 = (ship.pub.x, ship.pub.y)
+    val x0, y0 = (ship.rect.x, ship.rect.y)
     emit @:global (50ms)
-    val x1, y1 = (ship.pub.x, ship.pub.y)
+    val x1, y1 = (ship.rect.x, ship.rect.y)
     emit @:global (50ms)
-    val dx = (ship.pub.x - x1) - (x1 - x0)
-    val dy = (ship.pub.y - y1) - (y1 - y0)
+    val dx = (ship.rect.x - x1) - (x1 - x0)
+    val dy = (ship.rect.y - y1) - (y1 - y0)
     (math.abs(dx) > 0.0001, math.abs(dy) > 0.0001)
 }
 
@@ -91,12 +91,12 @@ test {
     emit @:global (500ms)
     assert(#sl==3 && #sr==3)        ;; none left the screen
     loop s in sl {
-        assert(tag(s)==:L && s.pub.x>l.pub.x)
+        assert(tag(s)==:L && s.rect.x>l.rect.x)
     }
     loop s in sr {
-        assert(tag(s)==:R && s.pub.x<r.pub.x)
+        assert(tag(s)==:R && s.rect.x<r.rect.x)
     }
-    assert(l.pub.x==0.1 && r.pub.x==0.9)
+    assert(l.rect.x==0.1 && r.rect.x==0.9)
 }
 
 ;; the ship that shoots wins
