@@ -43,7 +43,7 @@ func Boom_Vel (boom, other) {
 ;; Ground explosion: a static, invisible body, centered on
 ;; the ground, lasts 100ms.
 task Boom (x) {
-    set task.phy = [
+    set pub.phy = [
         x = [ pst=x, len=BOOM_LEN.x ],
         y = [ pst=1, len=BOOM_LEN.y ],
     ]

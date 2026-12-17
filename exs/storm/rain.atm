@@ -46,8 +46,7 @@ task Drop (cloud_phy) {
         ],
         clr = [ r=0x98, g=0xC1, b=0xE4 ],
     ]
-    set task.phy = phy
-    set task.has_collided = false
+    set pub = [ phy=phy, has_collided=false ]
 
     spawn physics.Physics(phy)
 
@@ -57,7 +56,7 @@ task Drop (cloud_phy) {
             if phy.y.pst > (1 - (DROPS_LEN / 2)) {
                 set phy.y.pst = 1 - (DROPS_LEN / 2)
                 set phy.y.vel = -(phy.y.vel * 2 / 3)
-                set task.has_collided = true
+                set pub.has_collided = true
             }
 
             ;; out of bounds
@@ -76,7 +75,7 @@ task Drop (cloud_phy) {
         }
     } with {
         ;; decay: wait for ground hit, then fade out
-        watching true -> filter \{ task.has_collided } {
+        watching true -> filter \{ pub.has_collided } {
             await false
         }
         await (DROPS_DECAY_MS * 1ms)
@@ -125,8 +124,7 @@ task Cloud (dps, G) {
         clr = clr_of(ty),
         anchor = :N,
     ]
-    set task.phy = phy
-    set task.dps = dps
+    set pub = [ phy=phy, dps=dps ]
 
     spawn physics.Physics(phy)
 
@@ -157,7 +155,7 @@ task Cloud (dps, G) {
     } with {
         ;; adjust frequency when dps changes
         loop on 50ms {
-            val new_freq = 1000 / task.dps
+            val new_freq = 1000 / pub.dps
             if new_freq != freq_cur {
                 ifs {
                     math.abs(new_freq - freq_cur) < 1 => {

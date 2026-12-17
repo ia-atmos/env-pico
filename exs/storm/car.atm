@@ -72,7 +72,7 @@ task Car () {
         clr = [ r=0x3B, g=0xBC, b=0x48 ],
         anchor = :S,
     ]
-    set task.phy = phy
+    set pub.phy = phy
 
     spawn physics.Physics(phy)
     ;; a wheel turns around each bottom corner of the car
