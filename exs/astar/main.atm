@@ -167,7 +167,7 @@ loop {
 
     ;; the race: the first agent to reach the goal ends it, and the others
     ;; are aborted with the block of their pool
-    val w = do {
+    val _, w = do {
         pin race = tasks()
         loop _,a in agents {
             spawn @race Agent(a, map, flags, falses, goal)
