@@ -83,7 +83,7 @@ test {
     pin sr = tasks(3)
     pin l = spawn :L ts.Ship(sl)
     pin r = spawn :R ts.Ship(sr)
-    loop _ in 4 {
+    loop in 4 {
         emit :key.dn [key=:Shift.Left]
         emit :key.dn [key=:Shift.Right]
     }
@@ -108,7 +108,7 @@ test {
             set winner = await battle
         }
         emit :key.dn [key=key]
-        loop _ in 60 {
+        loop in 60 {
             emit @:global (50ms)
         }
         assert(winner == me)
