@@ -48,3 +48,25 @@ read by the author at the end.
 - Why: the Atmos of `env.atm` is a table of natives and the contexts, with
   no task; the programs of `doc/` draw a fixed image. The tests check the
   binding, one feature at a time, and are not models of style.
+
+## 6. The idiom `pico-height` (240 hits of the SHOULD signal)
+
+- What: IDIOMS.md asks to size a pico image or rectangle by its height in
+  `%`, the width following the aspect ratio. Its signal hits every
+  `['%', ..., w=...]`.
+- Options: (a) drop the `w` where the shape follows the aspect ratio of an
+  image; (b) leave them.
+- Chosen: (b), no change.
+- Why: the hits are rectangles with a width and a height of their own (the
+  tests of geometry, anchors, clips, the bar of the score in astar), the
+  map of astar that fills the window, and two frames in `doc/anims.atm`
+  whose images in the guide would change. None is an image sized by its
+  height. The signal could skip `['%', ...]` with both `w` and `h`.
+
+## 7. The idioms `step-on-clock` and `no-unused-val` in tests
+
+- What: five tests await `:frame` (`ctx-layer`, `env-mods`, `env-resize`,
+  `expert-timer`, `frame`), and `tst/guide.atm` has `val _ = :black`.
+- Chosen: kept, with `;; idiom-ok <id>: <reason>`.
+- Why: the tests count or check the event `:frame` of the environment
+  itself; `_` is the name of the black pixel in the matrix of a pixmap.
