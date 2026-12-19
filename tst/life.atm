@@ -1,5 +1,5 @@
 ;; Lifetime of layers, fonts, and sounds.
-import io, vector, is
+import io, vector
 
 val OUT = "../c/tst/out/"
 
@@ -48,7 +48,7 @@ fails("pico is not open", pico.close)
 
 ;; the first open, with the defaults
 pico.open()
-assert(is.deep(pico.get.app().title, "pico-SDL"))
+assert(pico.get.app().title ?? ("pico-SDL"))
 fails("pico is already open", pico.open)
 val first = pico.layer.world
 assert(type(first) ?? :native && type(pico.layer.window) ?? :native)
@@ -79,13 +79,13 @@ do {
     fill(parent, :blue)
     fill(child, :red)
     val both = redraw("1-both")
-    assert(!is.deep(both, empty))
+    assert(both !? empty)
     set parent = nil                ;; still alive: the child depends on it
-    assert(is.deep(redraw("1-drop"), both))
+    assert(redraw("1-drop") ?? both)
     fill(child, :red)              ;; the child is still usable
-    assert(is.deep(redraw("1-fill"), both))
+    assert(redraw("1-fill") ?? both)
 }                                   ;; the child goes, then the parent
-assert(is.deep(redraw("1-none"), empty))
+assert(redraw("1-none") ?? empty)
 
 print "2. a child belongs to the block of its parent"
 do {
@@ -98,14 +98,14 @@ do {
         fill(parent, :blue)
         fill(child, :red)
         set both = redraw("2-both")
-        assert(!is.deep(both, empty))
+        assert(both !? empty)
         ;; a child cannot leave the block of its parent
         fails("invalid escape : native pinned at", \{
             set out.child = pico.layer.empty [ up=parent, dim=['!',w=4,h=4] ]
         })
-        assert(is.deep(redraw("2-fail"), both))
+        assert(redraw("2-fail") ?? both)
     }                               ;; the child goes, then the parent
-    assert(is.deep(redraw("2-none"), empty))
+    assert(redraw("2-none") ?? empty)
     do {
         ;; the table is pinned before the parent of what it holds: the
         ;; parent is finalized first, and postponed until the child goes
@@ -114,9 +114,9 @@ do {
         set ts.child = pico.layer.empty [ up=parent, dim=['!',w=4,h=4], target=HALF ]
         fill(parent, :blue)
         fill(ts.child, :red)
-        assert(is.deep(redraw("2-order"), both))
+        assert(redraw("2-order") ?? both)
     }
-    assert(is.deep(redraw("2-gone"), empty))
+    assert(redraw("2-gone") ?? empty)
 }
 
 print "3. current layer dropped"
@@ -150,9 +150,9 @@ do {
     pico.output.clear()
     pico.output.draw.rect(RED)      ;; on the world
     val red = shot("4-world")
-    assert(!is.deep(red, empty))
+    assert(red !? empty)
     assert(pico.set.layer(world) == world)
-    assert(is.deep(redraw("4-clear"), empty))
+    assert(redraw("4-clear") ?? empty)
 
     ;; the current layer is a child, in the block of its parent: the
     ;; child goes first, then the parent
@@ -162,7 +162,7 @@ do {
         pico.set.layer(child)
     }
     assert(pico.get.layer() == world)
-    assert(is.deep(redraw("4-child"), empty))
+    assert(redraw("4-child") ?? empty)
 
     ;; the current layer is a parent, finalized while its child is alive
     ;; (the table is pinned before it): it waits for the child
@@ -173,7 +173,7 @@ do {
         pico.set.layer(parent)
     }
     assert(pico.get.layer() == world)
-    assert(is.deep(redraw("4-parent"), empty))
+    assert(redraw("4-parent") ?? empty)
 
     ;; the current layer leaves its table: the binding still refers to it,
     ;; as a name, until the end of the block of the table
@@ -208,11 +208,11 @@ do {
     pico.output.clear()
     pico.output.draw.layer(sub, HALF)
     val drawn = shot("5-with")
-    assert(!is.deep(drawn, empty))
+    assert(drawn !? empty)
     set t.src = nil                 ;; still alive: the sub-layer depends on it
     pico.output.clear()
     pico.output.draw.layer(sub, HALF)
-    assert(is.deep(shot("5-drop"), drawn))
+    assert(shot("5-drop") ?? drawn)
     pico.output.clear()
     do {
         ;; a sub-layer cannot leave the block of its source
@@ -233,7 +233,7 @@ do {
     set t.imgs = nil
     pico.output.clear()
     pico.output.draw.layer(one, HALF)
-    assert(!is.deep(shot("6-one"), empty))
+    assert(shot("6-one") !? empty)
     pico.output.clear()
 
     pin named = pico.layer.images [ path="../c/res/open.png",
@@ -258,13 +258,13 @@ do {
     val TXT = ['!', x=10, y=10, h=10, anchor=:NW]
     pico.output.draw.text("abc", TXT)
     val builtin = shot("7-builtin")
-    assert(!is.deep(builtin, empty))
+    assert(builtin !? empty)
     pico.output.clear()
     pin dv = pico.font.load("../c/res/DejaVuSans.ttf")
     pico.set.pencil [ text=[font=dv] ]
     pico.output.draw.text("abc", TXT)
     val dejavu = shot("7-dejavu")
-    assert((!is.deep(dejavu, empty)) && (!is.deep(dejavu, builtin)))
+    assert((dejavu !? empty) && (dejavu !? builtin))
     pico.set.pencil [ text=[font=true] ]
     pico.output.clear()
 
@@ -275,7 +275,7 @@ do {
     }                               ;; released: the pencil goes back to the built-in font
     assert(pico.get.pencil().text.font == nil)
     pico.output.draw.text("abc", TXT)
-    assert(is.deep(shot("7-text"), builtin))
+    assert(shot("7-text") ?? builtin)
     pico.output.clear()
 
     ;; the font of the pencils of two layers, the current one and another
@@ -303,7 +303,7 @@ do {
         pico.set.layer(world)
         pico.set.pencil [ text=[font=true] ]
         pico.output.draw.text("abc", TXT)
-        assert(is.deep(shot("7-two-true"), two))
+        assert(shot("7-two-true") ?? two)
         pico.output.clear()
     }
 
@@ -371,7 +371,7 @@ fails("cannot host children",  \{
     pin img = pico.layer.image [ path="../c/res/open.png" ]
     pico.layer.empty [ up=img, dim=['!',w=1,h=1] ]
 })
-assert(is.deep(redraw("8-none"), empty))
+assert(redraw("8-none") ?? empty)
 
 print "9. use after pico.close"
 pin kept  = pico.layer.empty [ up=world, dim=['!',w=8,h=8] ]
@@ -386,7 +386,7 @@ fails("pico is not open", pico.get.layer)
 
 print "10. open again: the values from before are invalid"
 pico.open [ title="Life", show=true ]
-assert(is.deep(pico.get.app().title, "Life"))
+assert(pico.get.app().title ?? ("Life"))
 fails("invalid layer", \{ pico.set.layer(kept) })
 fails("invalid layer", \{ pico.set.layer(world) })
 fails("invalid layer", \{ pico.output.draw.layer(ksub) })
@@ -396,7 +396,7 @@ fails("invalid sound", \{ pico.output.sound(ksnd) })
 set world = pico.layer.world
 assert(pico.get.layer() == world)
 pico.output.clear()
-assert(is.deep(shot("10-empty"), empty))
+assert(shot("10-empty") ?? empty)
 
 print "11. termination with values alive and pico open"
 pin last1 = pico.layer.empty [ up=world, dim=['!',w=8,h=8] ]

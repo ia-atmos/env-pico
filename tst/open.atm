@@ -1,5 +1,5 @@
 ;; A program opens pico itself: the binding comes from --env.
-import vector, is
+import vector
 
 func fails (msg, f) {
     val ok, err = catch true { f() }
@@ -15,7 +15,7 @@ do {
     assert(pico.layer.world==nil && pico.layer.window==nil)
     pico.open()
     val w = pico.get.app()
-    assert(is.deep(w.title, "pico-SDL") && w.show==true && w.fullscreen==false)
+    assert(w.title ?? ("pico-SDL") && w.show==true && w.fullscreen==false)
     assert(pico.test == nil)        ;; only under `--test` (see t-test.atm)
     assert(pico.get.layer() == pico.layer.world)
     assert(pico.get.scene().dim.w == 100)
@@ -24,7 +24,7 @@ do {
     ;; the screen is larger than the window, fullscreen or not
     assert(w.screen.w>=500 && w.screen.h>=500)
     pico.set.app [ title="Open" ]
-    assert(is.deep(pico.get.app().title, "Open"))
+    assert(pico.get.app().title ?? ("Open"))
 
     ;; invalid arguments
     fails("invalid mode", \{ pico.output.draw.rect ["!!", x=1, y=1, w=1, h=1] })
@@ -43,7 +43,7 @@ do {
     fails("expected string field 'title'", \{ pico.open [ title=10 ] })
     pico.open [ title="Hidden", show=false ]
     val w = pico.get.app()
-    assert(is.deep(w.title, "Hidden") && w.show==false)
+    assert(w.title ?? ("Hidden") && w.show==false)
     fails("pico is already open", pico.open)
 }
 

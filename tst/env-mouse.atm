@@ -17,7 +17,7 @@ func shape (t) {
     loop k,v in t {
         set ks@+ = to.stringf("%s:%s", k, type(v))
     }
-    vector.sort(ks, \(a, b) { string.compare(a, b) == :lt })
+    vector.sort(ks, \(a, b) { is.order(a, b) == :lt })
     var s = ""
     loop _,k in ks {
         set s = s ++ k ++ " "
@@ -37,8 +37,8 @@ func check (e, etag, px, py, left) {
     print(tag(e), e@0, e.x, e.y, e.anchor.x, e.anchor.y, e.left, e.right, e.middle)
     assert(tag(e) == etag)
     assert(e ?? :mouse)
-    assert(is.deep(shape(e), shape(real)), "shape")
-    assert(is.deep(shape(e.anchor), shape(real.anchor)), "shape of anchor")
+    assert(shape(e) ?? shape(real), "shape")
+    assert(shape(e.anchor) ?? shape(real.anchor), "shape of anchor")
     ;; pixels of the window, anchor :C
     assert(e@0 == '!')
     assert(e.x==px+0.5 && e.y==py+0.5)
@@ -131,7 +131,7 @@ func same (a, b) {
     val c2 = io.read(f2, :all)
     io.close(f1)
     io.close(f2)
-    is.deep(c1, c2)
+    c1 ?? c2
 }
 assert(same("../c/tst/out/env-mouse-01.png", "../c/tst/out/env-mouse-02.png"), "env-mouse-01 vs env-mouse-02")
 

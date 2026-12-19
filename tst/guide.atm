@@ -2,7 +2,7 @@
 ;; Mirrors the scenes of the user guide (lua/doc/guide.md) for interactive
 ;; inspection.
 ;; State carries between scenes; restarts only where the guide explicitly does.
-import math, is
+import math
 
 ;;-----------------------------------------------------------------------------
 ;; Section 2: Initialization
@@ -392,7 +392,7 @@ pico.set.app [ title="guide-10-01-01" ]
 pico.set.pencil [ color=:red ]
 pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
 val path = pico.output.screenshot(pico.layer.window, "../c/tst/out/guide-10-01-01.png")
-assert(is.deep(path, "../c/tst/out/guide-10-01-01.png"))
+assert(path ?? ("../c/tst/out/guide-10-01-01.png"))
 pico.check("guide-10-01-01")
 
 ;; §10.1.b: screenshot with crop rect
