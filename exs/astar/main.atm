@@ -137,7 +137,7 @@ loop {
     }
     pin walls = pico.layer.pixmap [ pixels=wd.pixels ]
 
-    pin falses = share []
+    pin falses = monitor []
 
     ;; the drawing of this round
     spawn {

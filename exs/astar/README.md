@@ -33,7 +33,7 @@ read it with no copy. Each round has a new map, instead of
 `data.unfreeze` of the old one: an aborted thread may still hold the old
 map for a moment, and it is released when the last one ends.
 
-**The false flags are shared.** `pin falses = share []` is a table that
+**The false flags are shared.** `pin falses = monitor []` is a table that
 the program and the threads change together, only inside
 `lock falses (...) { ... }`. The thread of an agent picks its flag under
 the lock, so it sees the flags that the others found false up to that
