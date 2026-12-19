@@ -23,14 +23,14 @@ pico.output.draw.rect(['!', x=2, y=2, w=2, h=2, anchor=:NW])
 pico.set.layer(pico.layer.world)
 
 ;; Shot 1: draw full layer (normal quadrants)
-print("Test 1: full layer")
+print "Test 1: full layer"
 pico.output.clear()
 pico.output.draw.layer(sheet,
     ['%', x=0.5, y=0.5, w=1, h=1, anchor=:C])
 pico.check("sheet-01")
 
 ;; Create sub-layers for each quadrant
-print("Test 2: explicit sub-layers (swapped)")
+print "Test 2: explicit sub-layers (swapped)"
 pin tl = pico.layer.sub [ sup=sheet,
     crop=['!', x=0, y=0, w=2, h=2, anchor=:NW] ]
 pin tr = pico.layer.sub [ sup=sheet,
@@ -54,7 +54,7 @@ pico.output.draw.layer(br,
 pico.check("sheet-02")
 
 ;; Test 3: pico.layer.images (grid form)
-print("Test 3: grid form")
+print "Test 3: grid form"
 pico.set.effect [ color=:black ]
 pico.output.clear()
 pico.set.pencil [ color=:red ]
@@ -83,7 +83,7 @@ pico.output.draw.layer(grid@1,
 pico.check("sheet-03")
 
 ;; Test 4: pico.layer.images (explicit form)
-print("Test 4: explicit form")
+print "Test 4: explicit form"
 ;; a table with the layers, with the same names of the sheet
 pin expl = pico.layer.images [
     path="../c/tst/out/sheet-grid.png",

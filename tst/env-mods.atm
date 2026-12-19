@@ -13,7 +13,7 @@ par :any {
         set got@key = k
     }
 } with {
-    loop on :frame {
+    loop on :frame {         ;; idiom-ok step-on-clock: counts the frames of the environment
         if got@('r') && (got.kb_ctrl == nil) {
             set got.kb_ctrl = pico.get.keyboard().ctrl
         }
@@ -42,4 +42,4 @@ assert(got@('c').caps && !got@('c').shift)
 assert(!got@('d').caps)
 ;; alt pressed before E in the same frame
 assert(got@('e').alt && !got@('d').alt)
-print("ok")
+print "ok"

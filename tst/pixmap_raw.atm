@@ -29,7 +29,7 @@ val pixmap = [
 ]
 
 do {
-    print("centered 3x3 on black - 1dir/1baixo")
+    print "centered 3x3 on black - 1dir/1baixo"
     val r = ['!', x=5-1, y=5-1, anchor=:NW]
     pico.output.clear()
     pin buf1 = pico.layer.pixmap [ pixels=pixmap ]
@@ -52,7 +52,7 @@ do {
         ]
     ]
 
-    print("bottomright 9x1 on white")
+    print "bottomright 9x1 on white"
     pico.set.effect [ color=:white ]
     pico.output.clear()
     val r = ['!', x=1, y=9, anchor=:NW]
@@ -62,7 +62,7 @@ do {
 }
 
 do {
-    print("aspect: w=6 only on 3x3 -> 6x6")
+    print "aspect: w=6 only on 3x3 -> 6x6"
     pico.set.effect [ color=:black ]
     pico.output.clear()
     val r = ['!', x=1, y=1, w=6, anchor=:NW]
@@ -72,7 +72,7 @@ do {
 }
 
 do {
-    print("distort: w=6, h=3 -> x-stretched")
+    print "distort: w=6, h=3 -> x-stretched"
     pico.set.effect [ color=:white ]
     pico.output.clear()
     val r = ['!', x=1, y=1, w=6, h=3, anchor=:NW]

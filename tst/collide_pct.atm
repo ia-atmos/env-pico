@@ -9,7 +9,7 @@ pico.set.scene [ dim=log ]
 
 val r = ['%', x=0.5, y=0.5, w=0.5, h=0.5]
 
-print("pos_vs_rect")
+print "pos_vs_rect"
 ;; (`on` is a keyword in Atmos: the Lua variable `on` is `on_`)
 loop y in (-1, 11) {
     loop x in (-1, 11) {
@@ -45,7 +45,7 @@ loop y in (-1, 11) {
     }
 }
 
-print("rect_vs_rect - same anchor")
+print "rect_vs_rect - same anchor"
 ;; Lua: `for y = -25, 125, 10` (16 iterations)
 loop j in 16 {
     val y = -25 + j*10
@@ -83,7 +83,7 @@ loop j in 16 {
     }
 }
 
-print("rect_vs_rect - diff anchor")
+print "rect_vs_rect - diff anchor"
 loop y in (-5, 11) {
     loop x in (-5, 11) {
         pico.output.clear()

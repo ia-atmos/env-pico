@@ -8,9 +8,9 @@ func fails (msg, f) {
     print("error", err)
 }
 
-print("1. nothing is open before the program opens it")
+print "1. nothing is open before the program opens it"
 do {
-    fails("pico is not open", \{ pico.get.app() })
+    fails("pico is not open", pico.get.app)
     fails("pico is not open", \{ pico.set.app [ title="X" ] })
     assert(pico.layer.world==nil && pico.layer.window==nil)
     pico.open()
@@ -19,7 +19,7 @@ do {
     assert(pico.test == nil)        ;; only under `--test` (see t-test.atm)
     assert(pico.get.layer() == pico.layer.world)
     assert(pico.get.scene().dim.w == 100)
-    fails("pico is already open", \{ pico.open() })
+    fails("pico is already open", pico.open)
     fails("pico is already open", \{ pico.open [ title="X" ] })
     ;; the screen is larger than the window, fullscreen or not
     assert(w.screen.w>=500 && w.screen.h>=500)
@@ -35,18 +35,18 @@ do {
     })
 }
 
-print("2. a hidden window from its creation")
+print "2. a hidden window from its creation"
 do {
     pico.close()
     assert(pico.layer.world==nil && pico.layer.window==nil)
-    fails("pico is not open", \{ pico.get.app() })
+    fails("pico is not open", pico.get.app)
     fails("expected string field 'title'", \{ pico.open [ title=10 ] })
     pico.open [ title="Hidden", show=false ]
     val w = pico.get.app()
     assert(is.deep(w.title, "Hidden") && w.show==false)
-    fails("pico is already open", \{ pico.open() })
+    fails("pico is already open", pico.open)
 }
 
-print("3. closed at the end: the termination does not close it again")
+print "3. closed at the end: the termination does not close it again"
 pico.close()
-print("ok")
+print "ok"

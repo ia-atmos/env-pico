@@ -15,7 +15,7 @@ val MSG  = "cannot resize a layer with live sub-layers"
 val CROP = ['!', x=0, y=0, w=4, h=4, anchor=:NW]
 val world = pico.layer.world
 
-print("1. pico.set.scene [dim=]")
+print "1. pico.set.scene [dim=]"
 do {
     pin src = pico.layer.empty [ dim=['!',w=8,h=8] ]
     pico.set.layer(src)
@@ -39,7 +39,7 @@ do {
     pico.set.layer(world)
 }
 
-print("2. two sub-layers: both must go")
+print "2. two sub-layers: both must go"
 do {
     pin src = pico.layer.empty [ dim=['!',w=8,h=8] ]
     var s1 = pico.layer.sub [ sup=src, crop=CROP ]
@@ -54,7 +54,7 @@ do {
     pico.set.layer(world)
 }
 
-print("3. pico.set.dim: world and window")
+print "3. pico.set.dim: world and window"
 do {
     do {
         pin sub = pico.layer.sub [ sup=world, crop=CROP ]
@@ -70,10 +70,10 @@ do {
     assert(pico.get.scene().dim.w == 200)
 }
 
-print("4. sprite sheet: the image has sub-layers")
+print "4. sprite sheet: the image has sub-layers"
 do {
     var imgs = pico.layer.images [ path="../c/res/open.png", sheet=['#', w=2, h=2] ]
     set imgs = nil
 }
 
-print("ok")
+print "ok"

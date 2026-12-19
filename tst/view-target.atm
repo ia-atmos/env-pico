@@ -3,7 +3,7 @@ pico.set.app [ title="View Target" ]
 
 ;; 01: target = bottom-right quadrant, draw centered rect
 do {
-    print("target: bottom-right quadrant")
+    print "target: bottom-right quadrant"
     pico.set.scene [
         target = ['%', x=1, y=1, w=0.5, h=0.5, anchor=:SE]
     ]
@@ -14,7 +14,7 @@ do {
 
 ;; 02: same target, r2 nested inside r1
 do {
-    print("target: r2 inside r1")
+    print "target: r2 inside r1"
     pico.output.clear()
     val r1 = ['%', x=0.5, y=0.5, w=0.5, h=0.5]
     pico.output.draw.rect(r1)
@@ -26,7 +26,7 @@ do {
 
 ;; 03: reset target, draw same — should fill full window
 do {
-    print("target: reset to full window")
+    print "target: reset to full window"
     pico.set.scene [
         target = ['%', x=0.5, y=0.5, w=1, h=1]
     ]
@@ -40,7 +40,7 @@ do {
 ;; (the layer is declared out of the block: it is also used in 04b)
 pin bg = pico.layer.empty [ dim=['!', w=32, h=32] ]
 do {
-    print("target: explicit layer")
+    print "target: explicit layer"
     pico.set.layer(bg)
     pico.set.effect [ color=[r=0x80, g=0x00, b=0x00] ]
     pico.output.clear()
@@ -58,7 +58,7 @@ do {
 ;;      explicit-rect blit of test 04. Runs before bg2 (an attached
 ;;      child of world) exists, so the cascade adds nothing.
 do {
-    print("target: detached stored target matches explicit rect (04)")
+    print "target: detached stored target matches explicit rect (04)"
     pico.set.layer(bg)
     pico.set.scene [ target = ['%', x=1, y=1, w=0.5, h=0.5, anchor=:SE] ]
     pico.set.layer(pico.layer.world)
@@ -73,7 +73,7 @@ do {
 ;; remains attached to the world until the end)
 pin bg2 = pico.layer.empty [ up=pico.layer.world, dim=['!', w=80, h=40] ]
 do {
-    print("target: h only, w inferred")
+    print "target: h only, w inferred"
     pico.set.layer(bg2)
     pico.set.scene [
         target = ['%', x=0.5, y=0.5, h=0.4]
@@ -89,7 +89,7 @@ do {
 
 ;; 06: target w only, h=0 -> h inferred from 2:1 layer aspect
 do {
-    print("target: w only, h inferred")
+    print "target: w only, h inferred"
     pico.set.layer(bg2)
     pico.set.scene [
         target = ['%', x=0.5, y=0.5, w=0.4, h=0]
@@ -102,7 +102,7 @@ do {
 
 ;; 07: target w=h=0 -> full layer dim
 do {
-    print("target: w=h=0, full layer dim")
+    print "target: w=h=0, full layer dim"
     pico.set.layer(bg2)
     pico.set.scene [
         target = ['%', x=0, y=0, w=0, anchor=:NW]
@@ -117,7 +117,7 @@ do {
 ;;     in one call. Rect's mode/w/h are used as the layer Dim, full rect
 ;;     becomes scene.target.
 do {
-    print("target: rect-as-dim shortcut")
+    print "target: rect-as-dim shortcut"
     val r = ['%', x=1, y=1, w=0.5, h=0.5, anchor=:SE]
     pin bg3 = pico.layer.empty [ up=pico.layer.world, target=r ]
     pico.set.layer(bg3)

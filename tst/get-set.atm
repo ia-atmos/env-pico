@@ -7,7 +7,7 @@ pico.set.layer(pico.layer.world)
 pico.set.scene [ dim=['!', w=64, h=48] ]
 
 ;; color_clear
-print("color_clear")
+print "color_clear"
 do {
     pico.set.effect [ color=:red ]
     var c = pico.get.effect().color
@@ -21,7 +21,7 @@ do {
 }
 
 ;; color_clear with alpha
-print("color_clear_alpha")
+print "color_clear_alpha"
 do {
     pico.set.effect [ color=['!', r=0, g=0, b=255, a=128] ]
     var c = pico.get.effect().color
@@ -32,7 +32,7 @@ do {
 }
 
 ;; color_draw
-print("color_draw")
+print "color_draw"
 do {
     pico.set.pencil [ color=:green ]
     var c = pico.get.pencil().color
@@ -46,7 +46,7 @@ do {
 }
 
 ;; style
-print("style")
+print "style"
 do {
     pico.set.pencil [ shape=[style=:fill] ]
     assert(pico.get.pencil().shape.style == :fill)
@@ -57,7 +57,7 @@ do {
 }
 
 ;; pencil: the parts `shape` and `text`, fields not given keep their values
-print("pencil parts")
+print "pencil parts"
 do {
     pico.set.pencil [ color=:red, shape=[style=:stroke], text=[bold=true, smooth=true] ]
     pico.set.pencil [ text=[italic=true] ]          ;; only italic changes
@@ -80,7 +80,7 @@ do {
 }
 
 ;; view (get defaults, set, get back)
-print("view")
+print "view"
 do {
     var v = pico.get.scene()
     assert(v.dim.w==64 && v.dim.h==48)
@@ -105,7 +105,7 @@ do {
 }
 
 ;; window roundtrip: get -> set -> get must be idempotent
-print("window roundtrip")
+print "window roundtrip"
 do {
     pico.set.layer(pico.layer.window)
     pico.set.effect [ color=['!', r=0x12, g=0x34, b=0x56, a=0x78] ]
@@ -124,7 +124,7 @@ do {
 }
 
 ;; view roundtrip: get -> set -> get must be idempotent
-print("view roundtrip")
+print "view roundtrip"
 do {
     val v1 = pico.get.scene()
     pico.set.scene(v1)
@@ -135,5 +135,5 @@ do {
     assert(v2.clip@0   == v1.clip@0)
 }
 
-print("OK")
+print "OK"
 pico.close()

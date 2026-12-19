@@ -12,9 +12,9 @@ set log@0 = '!'
 val r = ['!', x=50-25, y=50-25, w=50, h=50, anchor=:NW]
 
 ;; phy: normal -> double -> half -> normal
-print("WINDOW")
+print "WINDOW"
 do {
-    print("normal")
+    print "normal"
     pico.set.layer(pico.layer.window)
     pico.set.scene [ dim=phy ]
     pico.set.layer(pico.layer.world)
@@ -24,7 +24,7 @@ do {
 }
 
 do {
-    print("double")
+    print "double"
     val dim = ['!', w=phy.w*2, h=phy.h*2]
     pico.set.layer(pico.layer.window)
     pico.set.scene [ dim=dim ]
@@ -35,7 +35,7 @@ do {
 }
 
 do {
-    print("half")
+    print "half"
     val dim = ['!', w=phy.w/2, h=phy.h/2]
     pico.set.layer(pico.layer.window)
     pico.set.scene [ dim=dim ]
@@ -46,7 +46,7 @@ do {
 }
 
 do {
-    print("normal")
+    print "normal"
     pico.set.layer(pico.layer.window)
     pico.set.scene [ dim=phy ]
     pico.set.layer(pico.layer.world)
@@ -57,7 +57,7 @@ do {
 
 ;; phy: normal -> full -> normal
 do {
-    print("full")
+    print "full"
     pico.set.app [ fullscreen=true ]
     ;; the window layer follows the display
     pico.set.layer(pico.layer.window)
@@ -71,7 +71,7 @@ do {
 }
 
 do {
-    print("normal")
+    print "normal"
     pico.set.app [ fullscreen=false ]
     ;; and gets its previous dim back
     pico.set.layer(pico.layer.window)
@@ -86,9 +86,9 @@ do {
 }
 
 ;; log: normal -> double -> half -> normal
-print("WORLD")
+print "WORLD"
 do {
-    print("normal")
+    print "normal"
     pico.set.scene [ dim=log ]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -96,7 +96,7 @@ do {
 }
 
 do {
-    print("double")
+    print "double"
     val dim = ['!', w=log.w*2, h=log.h*2]
     pico.set.scene [ dim=dim ]
     pico.output.clear()
@@ -106,7 +106,7 @@ do {
 }
 
 do {
-    print("half")
+    print "half"
     val dim = ['!', w=log.w/2, h=log.h/2]
     pico.set.scene [ dim=dim ]
     pico.output.clear()
@@ -116,7 +116,7 @@ do {
 }
 
 do {
-    print("normal")
+    print "normal"
     pico.set.scene [ dim=log ]
     pico.output.clear()
     pico.output.draw.rect(r)

@@ -7,7 +7,7 @@ pico.set.scene [ dim=['!', w=64, h=48] ]
 
 ;; set all: alpha comparison (left=0x80, right=0xFF)
 do {
-    print("set all: alpha comparison")
+    print "set all: alpha comparison"
     pico.output.clear()
     pico.set.pencil [ color=pico.color.alpha(:red, 0x80) ]
     pico.output.draw.rect(['%', x=0.25, y=0.5, w=0.4, h=0.8])
@@ -18,7 +18,7 @@ do {
 
 ;; set all: style (stroke rect)
 do {
-    print("set all: style")
+    print "set all: style"
     pico.output.clear()
     pico.set.pencil [ color=:white, shape=[style=:stroke] ]
     pico.output.draw.rect(['%', x=0.5, y=0.5, w=0.8, h=0.8])
@@ -27,7 +27,7 @@ do {
 
 ;; individual setters (green rect with alpha)
 do {
-    print("individual setters")
+    print "individual setters"
     pico.output.clear()
     pico.set.pencil [ color=pico.color.alpha(:green, 0xCC) ]
     pico.output.draw.rect(['%', x=0.5, y=0.5, w=0.5, h=0.5])

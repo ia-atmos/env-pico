@@ -4,7 +4,7 @@ pico.open [ show=false ]
 pico.set.expert(true)
 var frames = 0
 spawn {
-    loop on :frame {
+    loop on :frame {         ;; idiom-ok step-on-clock: counts the frames of the environment
         set frames = frames + 1
     }
 }
@@ -13,4 +13,4 @@ await 100ms
 val dt = pico.get.now() - t0
 assert(dt>=100 && dt<1000, "timer late")
 assert(frames <= 1, "no frames with no input")
-print("ok")
+print "ok"

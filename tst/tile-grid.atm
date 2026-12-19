@@ -8,7 +8,7 @@ pico.set.layer(pico.layer.world)
 
 ;; Test 1: main layer, no tile mode, pixel grid only
 do {
-    print("pixel grid only (no tile)")
+    print "pixel grid only (no tile)"
     pico.set.effect [ grid=true ]
     pico.set.scene [ dim=['!', w=16, h=16] ]
     pico.output.clear()
@@ -19,7 +19,7 @@ do {
 
 ;; Test 2: main layer, 4x4 tiles of 4x4 pixels, pixel + tile grid
 do {
-    print("pixel + tile grid (4x4 tiles)")
+    print "pixel + tile grid (4x4 tiles)"
     pico.set.effect [ grid=true ]
     pico.set.scene [ dim=['#', w=4, h=4], tile=['!', w=4, h=4] ]
     pico.output.clear()
@@ -30,7 +30,7 @@ do {
 
 ;; Test 3: main layer, 8x8 tiles of 2x2 pixels, pixel + tile grid
 do {
-    print("pixel + tile grid (8x8 tiles)")
+    print "pixel + tile grid (8x8 tiles)"
     pico.set.effect [ grid=true ]
     pico.set.scene [ dim=['#', w=8, h=8], tile=['!', w=2, h=2] ]
     pico.output.clear()
@@ -41,7 +41,7 @@ do {
 
 ;; Test 4: main layer, non-square tiles (4x2), pixel + tile grid
 do {
-    print("pixel + tile grid (non-square 4x2 tiles)")
+    print "pixel + tile grid (non-square 4x2 tiles)"
     pico.set.effect [ grid=true ]
     pico.set.scene [ dim=['#', w=4, h=8], tile=['!', w=4, h=2] ]
     pico.output.clear()
@@ -52,7 +52,7 @@ do {
 
 ;; Test 5: main layer, grid disabled, no grid lines
 do {
-    print("grid disabled")
+    print "grid disabled"
     pico.set.effect [ grid=false ]
     pico.set.scene [ dim=['#', w=4, h=4], tile=['!', w=4, h=4] ]
     pico.output.clear()
@@ -68,7 +68,7 @@ pico.set.effect [ grid=false ]
 ;; Layer A: 4x4 tiles of 4x4 pixels, grid enabled
 pin layerA = pico.layer.empty [ dim=['!', w=16, h=16] ]
 do {
-    print("layer A: 4x4 tiles, grid on")
+    print "layer A: 4x4 tiles, grid on"
     pico.set.layer(layerA)
     pico.set.effect [ grid=true, color=:black ]
     pico.set.scene [ dim=['#', w=4, h=4], tile=['!', w=4, h=4] ]
@@ -81,7 +81,7 @@ do {
 ;; Layer B: 8x4 non-square tiles, grid enabled
 pin layerB = pico.layer.empty [ dim=['!', w=16, h=16] ]
 do {
-    print("layer B: 8x4 non-square tiles, grid on")
+    print "layer B: 8x4 non-square tiles, grid on"
     pico.set.layer(layerB)
     pico.set.effect [ grid=true, color=:black ]
     pico.set.scene [ dim=['#', w=8, h=4], tile=['!', w=2, h=4] ]
@@ -94,7 +94,7 @@ do {
 ;; Layer C: 4x4 tiles of 4x4 pixels, grid disabled
 pin layerC = pico.layer.empty [ dim=['!', w=16, h=16] ]
 do {
-    print("layer C: 4x4 tiles, grid off")
+    print "layer C: 4x4 tiles, grid off"
     pico.set.layer(layerC)
     pico.set.effect [ grid=false, color=:black ]
     pico.set.scene [ dim=['#', w=4, h=4], tile=['!', w=4, h=4] ]
@@ -106,7 +106,7 @@ do {
 
 ;; Test 6: draw all 3 layers side by side on main
 do {
-    print("3 layers: A(grid on) B(grid on) C(grid off)")
+    print "3 layers: A(grid on) B(grid on) C(grid off)"
     pico.output.clear()
     pico.output.draw.layer(layerA, ['!', x=0,   y=0, w=150, h=150, anchor=:NW])
     pico.output.draw.layer(layerB, ['!', x=160, y=0, w=150, h=150, anchor=:NW])
@@ -116,7 +116,7 @@ do {
 
 ;; Test 7: layers at different scales
 do {
-    print("3 layers: different scales")
+    print "3 layers: different scales"
     pico.output.clear()
     pico.output.draw.layer(layerA, ['!', x=0,   y=170, w=120, h=120, anchor=:NW])
     pico.output.draw.layer(layerB, ['!', x=140, y=170, w=200, h=200, anchor=:NW])

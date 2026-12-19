@@ -18,7 +18,7 @@ val poly = [
 ]
 
 do {
-    print("default fill")
+    print "default fill"
     pico.output.clear()
     pico.set.pencil [ color=:white ]
     pico.output.draw.rect(rect)
@@ -29,7 +29,7 @@ do {
 }
 
 do {
-    print("stroke")
+    print "stroke"
     pico.output.clear()
     pico.set.pencil [ color=:white, shape=[style=:stroke] ]
     pico.output.draw.rect(rect)
@@ -40,7 +40,7 @@ do {
 }
 
 do {
-    print("back to fill")
+    print "back to fill"
     pico.output.clear()
     pico.set.pencil [ color=:white, shape=[style=:fill] ]
     pico.output.draw.rect(rect)

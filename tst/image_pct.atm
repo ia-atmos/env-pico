@@ -59,7 +59,7 @@ do {
 }
 
 do {
-    print("show original centered")
+    print "show original centered"
     pico.output.clear()
     val r = ['%', x=0.5, y=0.5]
     pico.output.draw.image(IMG, r)
@@ -67,7 +67,7 @@ do {
 }
 
 do {
-    print("show big centered")
+    print "show big centered"
     pico.output.clear()
     val r = ['%', x=0.5, y=0.5, w=1.0, h=1.0]
     pico.output.draw.image(IMG, r)
@@ -75,7 +75,7 @@ do {
 }
 
 do {
-    print("show small centered")
+    print "show small centered"
     pico.output.clear()
     val r = ['%', x=0.5, y=0.5, w=0.2, h=0.2]
     pico.output.draw.image(IMG, r)
@@ -83,7 +83,7 @@ do {
 }
 
 do {
-    print("show w-half proportional")
+    print "show w-half proportional"
     pico.output.clear()
     val r = ['%', x=0.5, y=0.5, w=0.5]
     pico.output.draw.image(IMG, r)
@@ -91,7 +91,7 @@ do {
 }
 
 do {
-    print("show w-half h-quart distorted")
+    print "show w-half h-quart distorted"
     pico.output.clear()
     val r = ['%', x=0.5, y=0.5, w=0.5, h=0.25]
     pico.output.draw.image(IMG, r)

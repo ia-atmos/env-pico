@@ -2,7 +2,7 @@ import to, is
 pico.open()
 
 ;; TITLE
-print("title: set and get")
+print "title: set and get"
 pico.set.app [ title="Test Title" ]
 val win = pico.get.app()
 assert(is.deep(win.title, "Test Title"), "title mismatch: " ++ to.string(win.title))
@@ -25,7 +25,7 @@ assert(all.dim.w==window.w && all.dim.h==window.h)
 pico.set.scene [ dim=world ]   ;; fallback after test
 
 ;; WORLD - bigger
-print("shows lower-left X, center rect, center/up-right line")
+print "shows lower-left X, center rect, center/up-right line"
 loop i in (0, 50) {
     set world.w = world.w + 1
     set world.h = world.h + 1
@@ -52,7 +52,7 @@ loop i in (0, 50) {
 }
 
 ;; SCROLL - left/up
-print("scrolls left/up")
+print "scrolls left/up"
 loop i in (0, 50) {
     pico.set.scene [
         source = ['!', x=i, y=i, w=100, h=100, anchor=:NW]

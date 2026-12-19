@@ -28,7 +28,7 @@ task Bar (i) {
 }
 
 par :any {
-    loop on :frame {
+    loop on :frame {         ;; idiom-ok step-on-clock: counts the frames of the environment
         set n = n + 1
     }
 } with {

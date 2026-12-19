@@ -4,9 +4,9 @@ pico.set.app [ title="Size - Fullscreen" ]
 val r = ['%', x=0.5, y=0.5, w=0.5, h=0.5]
 
 ;; phy: normal -> double -> half -> normal
-print("WINDOW")
+print "WINDOW"
 do {
-    print("normal")
+    print "normal"
     pico.set.layer(pico.layer.window)
     val win = pico.get.scene().dim
     pico.set.scene [ dim=['!', w=win.w*1, h=win.h*1] ]
@@ -17,7 +17,7 @@ do {
 }
 
 do {
-    print("double")
+    print "double"
     pico.set.layer(pico.layer.window)
     val win = pico.get.scene().dim
     pico.set.scene [ dim=['!', w=win.w*2, h=win.h*2] ]
@@ -28,7 +28,7 @@ do {
 }
 
 do {
-    print("half")
+    print "half"
     pico.set.layer(pico.layer.window)
     val win = pico.get.scene().dim
     pico.set.scene [ dim=['!', w=win.w*0.25, h=win.h*0.25] ]
@@ -39,7 +39,7 @@ do {
 }
 
 do {
-    print("normal")
+    print "normal"
     pico.set.layer(pico.layer.window)
     val win = pico.get.scene().dim
     pico.set.scene [ dim=['!', w=win.w*2, h=win.h*2] ]
@@ -51,7 +51,7 @@ do {
 
 ;; phy: normal -> full -> normal
 do {
-    print("full")
+    print "full"
     pico.set.app [ fullscreen=true ]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -59,7 +59,7 @@ do {
 }
 
 do {
-    print("normal")
+    print "normal"
     pico.set.app [ fullscreen=false ]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -67,9 +67,9 @@ do {
 }
 
 ;; log: normal -> double -> half -> normal
-print("WORLD")
+print "WORLD"
 do {
-    print("normal")
+    print "normal"
     val view = pico.get.scene()
     pico.set.scene [ dim=['!', w=view.dim.w*1, h=view.dim.h*1] ]
     pico.output.clear()
@@ -78,7 +78,7 @@ do {
 }
 
 do {
-    print("double")
+    print "double"
     val view = pico.get.scene()
     pico.set.scene [ dim=['!', w=view.dim.w*2, h=view.dim.h*2] ]
     pico.output.clear()
@@ -87,7 +87,7 @@ do {
 }
 
 do {
-    print("half")
+    print "half"
     val view = pico.get.scene()
     pico.set.scene [ dim=['!', w=view.dim.w*0.25, h=view.dim.h*0.25] ]
     pico.output.clear()
@@ -96,7 +96,7 @@ do {
 }
 
 do {
-    print("normal")
+    print "normal"
     val view = pico.get.scene()
     pico.set.scene [ dim=['!', w=view.dim.w*2, h=view.dim.h*2] ]
     pico.output.clear()

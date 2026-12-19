@@ -32,7 +32,7 @@ val b2 = pico.in.rect(r, btn2)
 val b3 = pico.in.rect(r, btn3)
 
 ;; no collision
-print("no collision (394,355)")
+print "no collision (394,355)"
 do {
     pico.set.layer(window)
     pico.set.mouse(['!', x=394, y=355, anchor=:C])
@@ -63,7 +63,7 @@ do {
 }
 
 ;; click 3
-print("click 3 (457,431)")
+print "click 3 (457,431)"
 do {
     pico.set.layer(window)
     pico.set.mouse(['!', x=457, y=431, anchor=:C])
@@ -85,7 +85,7 @@ do {
 }
 
 ;; click 1
-print("click 1 (362,405)")
+print "click 1 (362,405)"
 do {
     pico.set.layer(window)
     pico.set.mouse(['!', x=362, y=405, anchor=:C])
@@ -107,7 +107,7 @@ do {
 }
 
 ;; click 2
-print("click 2 (419,392)")
+print "click 2 (419,392)"
 do {
     pico.set.layer(window)
     pico.set.mouse(['!', x=419, y=392])

@@ -15,7 +15,7 @@ func mouse_w (x, y) {
 ;;   * mode-string form — new C-anchor default; result is shifted by
 ;;     +0.5 for '!'  and  +0.5/scene.dim.w for '%'
 
-print("phy (500,500) -> log (50,50)")
+print "phy (500,500) -> log (50,50)"
 do {
     pico.set.app [ title="Mouse" ]
     pico.set.layer(window)
@@ -58,7 +58,7 @@ do {
 
 ;; Zoom out: src = [-25, -25, 100, 100]
 ;; centered 100x100 logical
-print("zoom out 2x")
+print "zoom out 2x"
 do {
     pico.set.scene [ source=['!', x=-25, y=-25, w=100, h=100, anchor=:NW] ]
 
@@ -92,7 +92,7 @@ do {
 
 ;; Zoom in: src = [20, 20, 10, 10]
 ;; centered 10x10 logical
-print("zoom in 5x")
+print "zoom in 5x"
 do {
     pico.set.scene [ source=['!', x=20, y=20, w=10, h=10, anchor=:NW] ]
 
@@ -126,7 +126,7 @@ do {
 
 ;; Scroll/Zoom in: src = [25, 25, 25, 25]
 ;; bottom-right (SE) half
-print("scroll/zoom SE")
+print "scroll/zoom SE"
 do {
     pico.set.scene [ source=['!', x=25, y=25, w=25, h=25, anchor=:NW] ]
 
@@ -149,7 +149,7 @@ do {
     }
 }
 
-print("normal PCT")
+print "normal PCT"
 do {
     pico.set.scene [ source=['!', x=0, y=0, w=50, h=50, anchor=:NW] ]
 
@@ -173,7 +173,7 @@ do {
     }
 }
 
-print("zoom PCT")
+print "zoom PCT"
 do {
     pico.set.scene [ source=['!', x=20, y=20, w=10, h=10, anchor=:NW] ]
 
@@ -200,7 +200,7 @@ do {
     }
 }
 
-print("window mode (raw phy)")
+print "window mode (raw phy)"
 do {
     mouse_w(123, 456)
     val old = pico.set.layer(window)
@@ -215,7 +215,7 @@ do {
 }
 
 ;; roundtrip: set(rel) -> get(rel) -> assert equal
-print("roundtrip '!'")
+print "roundtrip '!'"
 do {
     pico.set.scene [ source=['!', x=0, y=0, w=50, h=50, anchor=:NW] ]
 
@@ -229,7 +229,7 @@ do {
     assert(pos.x==25.5 && pos.y==25.5)
 }
 
-print("roundtrip '%'")
+print "roundtrip '%'"
 do {
     pico.set.mouse(['%', x=0.5, y=0.5, anchor=:NW])
     set pos = pico.get.mouse(['%', anchor=:NW])
@@ -240,7 +240,7 @@ do {
     assert(pos.y>0.50 && pos.y<0.52)
 }
 
-print("roundtrip '!' zoomed")
+print "roundtrip '!' zoomed"
 do {
     pico.set.scene [ source=['!', x=20, y=20, w=10, h=10, anchor=:NW] ]
 

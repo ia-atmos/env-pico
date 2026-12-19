@@ -142,5 +142,5 @@ do {
     assert(m.x==70 && m.y==90)
 }
 
-print("ok")
+print "ok"
 pico.close()

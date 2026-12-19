@@ -58,4 +58,4 @@ pico.open [ show=false ]
 assert(pico.get.app().dim.w == 500)
 assert(pico.get.scene().dim.w == 100)
 pico.close()
-print("ok")
+print "ok"

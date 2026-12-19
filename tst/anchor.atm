@@ -9,7 +9,7 @@ pico.set.scene [ dim=log ]
 
 ;; PIXELS
 do {
-    print("centered pixel - 1dir/1baixo")
+    print "centered pixel - 1dir/1baixo"
     val p = ['%', x=0.5, y=0.50, anchor=:C]
     pico.output.clear()
     pico.output.draw.pixel(p)
@@ -17,7 +17,7 @@ do {
 }
 
 do {
-    print("centered pixel - 1dir/1baixo")
+    print "centered pixel - 1dir/1baixo"
     val p = ['%', x=0.5, y=0.5, anchor=:NW]
     pico.output.clear()
     pico.output.draw.pixel(p)
@@ -25,7 +25,7 @@ do {
 }
 
 do {
-    print("centered pixel - 1esq/1cima")
+    print "centered pixel - 1esq/1cima"
     val p = ['%', x=0.5, y=0.5, anchor=:SE]
     pico.output.clear()
     pico.output.draw.pixel(p)
@@ -34,7 +34,7 @@ do {
 
 ;; RECTS
 do {
-    print("centered rect - exact")
+    print "centered rect - exact"
     val r = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=:C]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -42,7 +42,7 @@ do {
 }
 
 do {
-    print("topleft centered - 1lin/1col")
+    print "topleft centered - 1lin/1col"
     val r = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=:NW]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -50,7 +50,7 @@ do {
 }
 
 do {
-    print("bottomright centered - 1lin/1col")
+    print "bottomright centered - 1lin/1col"
     val r = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=:SE]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -58,7 +58,7 @@ do {
 }
 
 do {
-    print("rightmiddle centered - 1col")
+    print "rightmiddle centered - 1col"
     val r = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=:E]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -66,7 +66,7 @@ do {
 }
 
 do {
-    print("anchor 25%25% 20%20% - 1lin/1col")
+    print "anchor 25%25% 20%20% - 1lin/1col"
     val r = ['%', x=0.2, y=0.2, w=0.4, h=0.4, anchor=[x=0.2,y=0.2]]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -75,7 +75,7 @@ do {
 
 ;; RECTS out of [0,100]
 do {
-    print("anchor -25%-25% centered - touching border")
+    print "anchor -25%-25% centered - touching border"
     val r = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=[x=-0.25,y=-0.25]]
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -83,7 +83,7 @@ do {
 }
 
 do {
-    print("anchor 125%125% centered - touching border")
+    print "anchor 125%125% centered - touching border"
     val r = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=[x=1.25,y=1.25]]
     pico.output.clear()
     pico.output.draw.rect(r)

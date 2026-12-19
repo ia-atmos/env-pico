@@ -10,7 +10,7 @@ pico.set.scene [ dim=phy ]
 pico.set.layer(pico.layer.world)
 pico.set.scene [ dim=log ]
 
-print("pico.vs.pos.rect (cur vs cur, 2-arg)")
+print "pico.vs.pos.rect (cur vs cur, 2-arg)"
 do {
     print("", 1)
     val r = ['!', x=25, y=25, w=50, h=50, anchor=:NW]
@@ -23,7 +23,7 @@ do {
     assert(!   pico.vs.pos.rect(p_2, r_2))
 }
 
-print("pico.vs.rect.rect (cur vs cur, 2-arg)")
+print "pico.vs.rect.rect (cur vs cur, 2-arg)"
 do {
     print("", 1)
     val r1 = ['!', x=20, y=20, w=40, h=40, anchor=:NW]
@@ -36,7 +36,7 @@ do {
     assert(!   pico.vs.rect.rect(r1_2, r2_2))
 }
 
-print("pico.vs.pos.pos (cur vs cur, 2-arg)")
+print "pico.vs.pos.pos (cur vs cur, 2-arg)"
 do {
     print("", 1)
     val p1 = ['!', x=50, y=50, anchor=:NW]
@@ -49,7 +49,7 @@ do {
     assert(!   pico.vs.pos.pos(p1_2, p2_2))
 }
 
-print("child layer projection (4-arg)")
+print "child layer projection (4-arg)"
 pin sub_vs = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
 
@@ -69,7 +69,7 @@ do {
     assert(pico.vs.pos.pos(sub_vs, p1_3, nil, p2_3))
 }
 
-print("rect_rect bounds (2-string)")
+print "rect_rect bounds (2-string)"
 pin sub_a = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 pin sub_b = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
@@ -78,7 +78,7 @@ do {
     assert(pico.vs.rect.rect(sub_a, sub_b))
 }
 
-print("flexible dispatch -- pos_pos")
+print "flexible dispatch -- pos_pos"
 do {
     val p1 = ['!', x=10, y=10, anchor=:NW]
     val p2 = ['!', x=10, y=10, anchor=:NW]
@@ -96,7 +96,7 @@ do {
     assert(!   pico.vs.pos.pos(sub_vs, s1, q))
 }
 
-print("flexible dispatch -- pos_rect (defaults)")
+print "flexible dispatch -- pos_rect (defaults)"
 do {
     val p_in  = ['!', x=50,  y=50,  anchor=:NW]        ;; inside cur 100x100
     val p_out = ['!', x=200, y=200, anchor=:NW]        ;; outside cur
@@ -108,7 +108,7 @@ do {
     assert(!   pico.vs.pos.rect(nil, p_out, nil, nil))
 }
 
-print("flexible dispatch -- rect_pos")
+print "flexible dispatch -- rect_pos"
 do {
     val p_in  = ['!', x=50,  y=50,  anchor=:NW]
     val p_out = ['!', x=200, y=200, anchor=:NW]
@@ -126,7 +126,7 @@ do {
     assert(!   pico.vs.rect.pos(sub_vs, nil, nil, p_out))
 }
 
-print("flexible dispatch -- rect_rect (defaults)")
+print "flexible dispatch -- rect_rect (defaults)"
 do {
     ;; rect_rect() and rect_rect(nil,nil,nil,nil) are always
     ;; true: both sides default to cur bounds and overlap
@@ -146,7 +146,7 @@ do {
 ;;     assert(not pcall(pico.vs.rect.pos))                   ;; missing p2
 ;; end
 
-print("% mode out of [0,1] -> outside cur bounds")
+print "% mode out of [0,1] -> outside cur bounds"
 do {
     val p_over  = ['%', x= 1.5, y= 1.5, anchor=:NW]    ;; over 1.0
     val p_under = ['%', x=-0.1, y=-0.1, anchor=:NW]    ;; under 0.0
@@ -168,7 +168,7 @@ do {
     assert(!   pico.vs.rect.pos(r, p_under))
 }
 
-print("deep descendant (grandchild)")
+print "deep descendant (grandchild)"
 pin sub_sub_vs = pico.layer.empty [ up=sub_vs, clear=true, dim=['!', w=25, h=25] ]
 do {
     ;; sub_sub:10,10 -> sub_vs:20,20 -> world:40,40 (scale 4x)
@@ -179,7 +179,7 @@ do {
     assert(!   pico.vs.pos.pos(sub_sub_vs, p1, nil, q))
 }
 
-print("inverse ancestor (bidirectional)")
+print "inverse ancestor (bidirectional)"
 do {
     ;; cur=sub_vs, L1=world (ancestor of cur). sub_vs is 50x50 in world 100x100.
     pico.set.layer(sub_vs)
@@ -193,7 +193,7 @@ do {
     pico.set.layer(pico.layer.world)
 }
 
-print("deep descendant bounds default (r==NULL) -- should match explicit r")
+print "deep descendant bounds default (r==NULL) -- should match explicit r"
 do {
     ;; cur=world (100x100). sub_vs (50x50) fills world; sub_sub_vs (25x25)
     ;; fills sub_vs. So sub_sub_vs's bounds project to cover all of world.
@@ -217,7 +217,7 @@ do {
     assert(!   pico.vs.rect.pos(sub_sub_vs, nil, nil, p_out))
 }
 
-print("deep descendant w/ NON-full scene.dst (default-r vs explicit-r)")
+print "deep descendant w/ NON-full scene.dst (default-r vs explicit-r)"
 ;; sub_vs (50x50) fills world (100x100), scale 2x.
 ;; sub_sub_tight covers only top-left 10x10 of sub_vs ->
 ;; top-left 20x20 of world after projection.
@@ -246,7 +246,7 @@ do {
     assert(!   pico.vs.rect.pos(sub_sub_tight, nil, nil, p_out))
 }
 
-print("detached layer w/ target (reference = current layer)")
+print "detached layer w/ target (reference = current layer)"
 pin det_vs = pico.layer.empty [ dim=['!', w=50, h=50] ]
 pin att_vs = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
@@ -279,7 +279,7 @@ do {
            pico.vs.pos.rect(nil, p_out, att_vs, nil))
 }
 
-print("detached target: lazy aspect-fill and '%' mode")
+print "detached target: lazy aspect-fill and '%' mode"
 pin det_asp = pico.layer.empty [ dim=['!', w=50, h=50] ]
 pin det_pct = pico.layer.empty [ dim=['!', w=50, h=50] ]
 do {
@@ -304,7 +304,7 @@ do {
     assert(!   pico.vs.pos.rect(nil, q_out, det_pct, nil))
 }
 
-print("attached target re-resolves on parent resize (lazy)")
+print "attached target re-resolves on parent resize (lazy)"
 pin att_lazy = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
     ;; world 100x100: (0,0,50,50); p (75,75) outside

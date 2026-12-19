@@ -36,7 +36,7 @@ func same (t, mode, x, y, w, h) {
 
 val R = ['%', x=0.25, y=0.5, w=0.25, h=0.25, anchor=:NW]
 
-print("grid: every sub-layer has the target")
+print "grid: every sub-layer has the target"
 pin grid = pico.layer.images [
     path="../c/res/open.png", sheet=['#', w=2, h=2], target=R,
 ]
@@ -45,7 +45,7 @@ loop i in 4 {
     assert(same(target(grid@i), '%', 0.25, 0.5, 0.25, 0.25), "grid target")
 }
 
-print("explicit: every sub-layer has the target")
+print "explicit: every sub-layer has the target"
 pin expl = pico.layer.images [
     path="../c/res/open.png",
     sheet=['!', a=['%', x=0, y=0, w=0.5, h=0.5, anchor=:NW],
@@ -55,7 +55,7 @@ pin expl = pico.layer.images [
 assert(same(target(expl.a), '%', 0.25, 0.5, 0.25, 0.25), "expl.a target")
 assert(same(target(expl.b), '%', 0.25, 0.5, 0.25, 0.25), "expl.b target")
 
-print("no target: the default, as in pico.layer.sub")
+print "no target: the default, as in pico.layer.sub"
 pin plain = pico.layer.images [ path="../c/res/open.png", sheet=['#', w=2, h=2] ]
 pin sub = pico.layer.sub [
     sup  = pico.layer.image [ path="../c/res/open.png" ],
@@ -69,7 +69,7 @@ do {
         && pico.equal(t1.w,t2.w) && pico.equal(t1.h,t2.h), "plain vs sub")
 }
 
-print("draw with no rect uses the target")
+print "draw with no rect uses the target"
 do {
     val a = shot("01", \{ pico.output.draw.layer(grid@3) })
     val b = shot("02", \{ pico.output.draw.layer(plain@3, R) })
@@ -78,7 +78,7 @@ do {
     assert(!is.deep(a, c), "target vs default")
 }
 
-print("attached: the same as pico.layer.sub with the target")
+print "attached: the same as pico.layer.sub with the target"
 do {
     val world = pico.layer.world
     var a
@@ -103,7 +103,7 @@ do {
     assert(!is.deep(a, c), "attached vs nothing")
 }
 
-print("invalid target")
+print "invalid target"
 do {
     val ok, err = catch true {
         pico.layer.images [
@@ -115,5 +115,5 @@ do {
     print("error", err)
 }
 
-print("ok")
+print "ok"
 pico.close()

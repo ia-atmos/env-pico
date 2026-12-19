@@ -2,7 +2,7 @@ import math
 pico.open()
 pico.set.scene [ dim=['!', w=100, h=100] ]
 
-print("pico.in.rect smoke")
+print "pico.in.rect smoke"
 do {
     val out   = ['!', x=20, y=20, w=60, h=60, anchor=:NW]
     val child = ['%', x=0.5, y=0.5, w=0.5, h=0.5, anchor=:C]
@@ -14,7 +14,7 @@ do {
     assert(math.floor(abs.w+0.5)==30 && math.floor(abs.h+0.5)==30)
 }
 
-print("pico.in.pos smoke")
+print "pico.in.pos smoke"
 do {
     do {
         val out   = ['!', x=20, y=20, w=60, h=60]
@@ -34,7 +34,7 @@ do {
     }
 }
 
-print("pico.in.dim smoke")
+print "pico.in.dim smoke"
 do {
     val out   = ['!', x=20, y=20, w=60, h=60, anchor=:NW]
     val child = ['%', w=0.5, h=0.5]
@@ -44,5 +44,5 @@ do {
     assert(math.floor(abs.w+0.5)==30 && math.floor(abs.h+0.5)==30)
 }
 
-print("\n=== ALL TESTS PASSED ===")
+print "\n=== ALL TESTS PASSED ==="
 pico.close()

@@ -14,7 +14,7 @@ func fails (msg, f) {
     print("error", err)
 }
 
-print("timeouts: no event")
+print "timeouts: no event"
 do {
     val e1, dt1 = pico.input.event(0)
     assert(e1==nil && type(dt1) ?? :number)
@@ -28,7 +28,7 @@ do {
     assert(e5 == nil)
 }
 
-print("events")
+print "events"
 do {
     pico.quit()
     val e1 = pico.input.event()
@@ -62,7 +62,7 @@ do {
     assert(e10 == nil)
 }
 
-print("errors")
+print "errors"
 do {
     ;; a pending event must stay: an error does not wait or consume
     pico.quit()
@@ -83,5 +83,5 @@ do {
     assert(tag(e) == :quit)
 }
 
-print("ok")
+print "ok"
 pico.close()

@@ -94,7 +94,7 @@ pico.check("guide-03-03-02")
 
 ;; §3.3.c: pixmap (PI = 10x10 blue circle with silver pi inside)
 pico.set.app [ title="guide-03-03-03" ]
-val _ = :black
+val _ = :black          ;; idiom-ok no-unused-val: the black pixel of the matrix below
 val o = :blue
 val x = :silver
 val PI = [

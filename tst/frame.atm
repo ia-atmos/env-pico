@@ -12,7 +12,7 @@ var us     = 0      ;; sum of `us` of :frame
 var last   = 0      ;; last `n`
 
 par :any {
-    loop f on :frame {
+    loop f on :frame {       ;; idiom-ok step-on-clock: tests the event :frame
         set frames = frames + 1
         assert(f.n == last + 1, "frames count from 1, one by one")
         assert(frames == draws + 1, ":frame comes before :draw")

@@ -7,7 +7,7 @@ pin img = pico.layer.image [ path="../c/res/open.png" ]
 
 ;; ROTATION - center anchor
 do {
-    print("rotate 0 degrees (no rotate)")
+    print "rotate 0 degrees (no rotate)"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ rotate=[angle=0, anchor=:C] ]
@@ -17,7 +17,7 @@ do {
     pico.check("rot-flip-01")
 }
 do {
-    print("rotate 45 degrees")
+    print "rotate 45 degrees"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ rotate=[angle=45, anchor=:C] ]
@@ -27,7 +27,7 @@ do {
     pico.check("rot-flip-02")
 }
 do {
-    print("rotate 90 degrees")
+    print "rotate 90 degrees"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ rotate=[angle=90, anchor=:C] ]
@@ -37,7 +37,7 @@ do {
     pico.check("rot-flip-03")
 }
 do {
-    print("rotate 180 degrees")
+    print "rotate 180 degrees"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ rotate=[angle=180, anchor=:C] ]
@@ -49,7 +49,7 @@ do {
 
 ;; ROTATION - corner anchor (NW)
 do {
-    print("rotate 45 degrees, anchor NW")
+    print "rotate 45 degrees, anchor NW"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ rotate=[angle=45, anchor=:NW] ]
@@ -68,7 +68,7 @@ do {
 
 ;; FLIP - horizontal
 do {
-    print("flip horizontal")
+    print "flip horizontal"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ flip=:horizontal ]
@@ -78,7 +78,7 @@ do {
     pico.check("rot-flip-06")
 }
 do {
-    print("flip vertical")
+    print "flip vertical"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ flip=:vertical ]
@@ -88,7 +88,7 @@ do {
     pico.check("rot-flip-07")
 }
 do {
-    print("flip both")
+    print "flip both"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ flip=:both ]
@@ -100,7 +100,7 @@ do {
 
 ;; COMBINED - rotate + flip
 do {
-    print("rotate 45 + flip horizontal")
+    print "rotate 45 + flip horizontal"
     pico.output.clear()
     val old = pico.set.layer(img)
     pico.set.effect [ rotate=[angle=45, anchor=:C], flip=:horizontal ]
@@ -112,7 +112,7 @@ do {
 
 ;; ANIMATED ROTATION - center anchor (default)
 do {
-    print("animated rotate - center anchor")
+    print "animated rotate - center anchor"
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     loop i in 72 {      ;; angle = 0, 5, ..., 355
         val angle = i * 5
@@ -130,7 +130,7 @@ do {
 
 ;; ANIMATED ROTATION - anchor outside (1.1, 1.1)
 do {
-    print("animated rotate - anchor outside (1.1, 1.1)")
+    print "animated rotate - anchor outside (1.1, 1.1)"
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     loop i in 72 {      ;; angle = 0, 5, ..., 355
         val angle = i * 5
@@ -148,7 +148,7 @@ do {
 
 ;; ANIMATED ROTATION - anchor negative (-0.1, -0.1)
 do {
-    print("animated rotate - anchor negative (-0.1, -0.1)")
+    print "animated rotate - anchor negative (-0.1, -0.1)"
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     loop i in 72 {      ;; angle = 0, 5, ..., 355
         val angle = i * 5

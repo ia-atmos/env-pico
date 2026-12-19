@@ -85,4 +85,4 @@ assert(is.deep(oth, bytes(pico.output.screenshot(other, OUT ++ "loop-clear-07.pn
 marks(other, 3)
 assert(!is.deep(oth, bytes(pico.output.screenshot(other, OUT ++ "loop-clear-08.png"))))
 pico.set.layer(world)
-print("ok")
+print "ok"

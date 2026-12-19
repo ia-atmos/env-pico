@@ -17,7 +17,7 @@ func wdim () {
 var frame = 0
 val got = []
 par :any {
-    loop on :frame {
+    loop on :frame {         ;; idiom-ok step-on-clock: counts the frames of the environment
         set frame = frame + 1
     }
 } with {

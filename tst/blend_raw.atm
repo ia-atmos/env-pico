@@ -8,7 +8,7 @@ pico.set.scene [ dim=['!', w=64, h=36] ]
 ;; Lua: `for a = 255, 1, -5` (51 iterations: 255, 250, ..., 5)
 
 do {
-    print("pixel dimming")
+    print "pixel dimming"
     val p = ['!', x=32, y=18, anchor=:NW]
     loop i in 51 {
         val a = 255 - i*5
@@ -23,7 +23,7 @@ do {
 }
 
 do {
-    print("text dimming")
+    print "text dimming"
     val d = ['!', w=0, h=10]
     pico.get.text("SOME TEXT", d)
     val r = ['!', x=32-d.w//2, y=18-5, w=nil, h=10, anchor=:NW]
@@ -40,7 +40,7 @@ do {
 }
 
 do {
-    print("rect dimming")
+    print "rect dimming"
     val r = ['!', x=32-30, y=18-6, w=60, h=12, anchor=:NW]
     loop i in 51 {
         val a = 255 - i*5
@@ -55,7 +55,7 @@ do {
 }
 
 do {
-    print("oval dimming")
+    print "oval dimming"
     val r = ['!', x=32-30, y=18-6, w=60, h=12, anchor=:NW]
     loop i in 51 {
         val a = 255 - i*5
@@ -70,7 +70,7 @@ do {
 }
 
 do {
-    print("tri dimming")
+    print "tri dimming"
     val p1 = ['!', x=2,  y=12, anchor=:NW]
     val p2 = ['!', x=2,  y=24, anchor=:NW]
     val p3 = ['!', x=62, y=24, anchor=:NW]
@@ -87,7 +87,7 @@ do {
 }
 
 do {
-    print("line dimming")
+    print "line dimming"
     val p1 = ['!', x=12, y=12, anchor=:NW]
     val p2 = ['!', x=52, y=24, anchor=:NW]
     loop i in 51 {
@@ -103,7 +103,7 @@ do {
 }
 
 do {
-    print("poly dimming")
+    print "poly dimming"
     val poly = [
         ['!', x=5,  y=5, anchor=:NW],
         ['!', x=59, y=10, anchor=:NW],

@@ -46,4 +46,4 @@ assert(ks@9.raw == `:number SDLK_KP_1`)
 ;; no key: neither field
 val kb = pico.get.keyboard()
 assert(kb.char == nil && kb.key == nil && kb.keypad == nil && kb.raw == 0)
-print("ok")
+print "ok"

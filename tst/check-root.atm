@@ -40,5 +40,5 @@ do {
     os.remove(root ++ "/c/tst/out/check-root-none.png")
 }
 
-print("ok")
+print "ok"
 pico.close()

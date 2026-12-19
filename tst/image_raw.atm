@@ -27,7 +27,7 @@ do {
 }
 
 do {
-    print("show top-left from center")
+    print "show top-left from center"
     val r = ['!', x=50, y=50, w=0, h=0, anchor=:NW]
     pico.output.clear()
     pico.output.draw.image(IMG, r)
@@ -36,7 +36,7 @@ do {
 }
 
 do {
-    print("show small centered")
+    print "show small centered"
     val r = ['!', x=50-5, y=50-5, w=10, h=10, anchor=:NW]
     pico.output.clear()
     pico.output.draw.image(IMG, r)
@@ -44,7 +44,7 @@ do {
 }
 
 do {
-    print("show small/medium distorted")
+    print "show small/medium distorted"
     val r = ['!', x=50-5, y=50-10, w=10, h=20, anchor=:NW]
     pico.output.clear()
     pico.output.draw.image(IMG, r)
@@ -52,7 +52,7 @@ do {
 }
 
 do {
-    print("show medium normal")
+    print "show medium normal"
     pico.output.clear()
     val r = ['!', x=50-10, y=50-10, w=20, h=0, anchor=:NW]
     pico.output.draw.image(IMG, r)
@@ -60,7 +60,7 @@ do {
 }
 
 do {
-    print("show small normal")
+    print "show small normal"
     pico.output.clear()
     val r = ['!', x=50-5, y=50-5, w=0, h=10, anchor=:NW]
     pico.output.draw.image(IMG, r)
@@ -68,7 +68,7 @@ do {
 }
 
 do {
-    print("show big centered")
+    print "show big centered"
     pico.output.clear()
     val r = ['!', x=50-24, y=50-24, w=0, h=0, anchor=:NW]
     pico.output.draw.image(IMG, r)
@@ -77,7 +77,7 @@ do {
 
 ;; CROP
 do {
-    print("show big croped")
+    print "show big croped"
     pico.output.clear()
     pin crop = pico.layer.image [ path=IMG ]
     pico.set.layer(crop)
@@ -89,7 +89,7 @@ do {
     pico.output.draw.layer(crop, r1)
     pico.check("image_raw-07")
 
-    print("show medium normal")
+    print "show medium normal"
     pico.output.clear()
     val r2 = ['!', x=50-10, y=50-10, w=20, h=0, anchor=:NW]
     pico.output.draw.image(IMG, r2)
