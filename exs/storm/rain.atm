@@ -46,7 +46,7 @@ task Drop (cloud_phy) {
         ],
         clr = [ r=0x98, g=0xC1, b=0xE4 ],
     ]
-    set pub = [ phy=phy, has_collided=false ]
+    set pub = [ phy=phy ]
 
     spawn physics.Physics(phy)
 
@@ -56,13 +56,11 @@ task Drop (cloud_phy) {
             if phy.y.pst > (1 - (DROPS_LEN / 2)) {
                 set phy.y.pst = 1 - (DROPS_LEN / 2)
                 set phy.y.vel = -(phy.y.vel * 2 / 3)
-                set pub.has_collided = true
+                emit :drop.hit
             }
 
             ;; out of bounds
-            if (phy.x.pst > 1) || (phy.x.pst < 0) || (phy.y.pst < 0) {
-                break
-            }
+            until (phy.x.pst > 1) || (phy.x.pst < 0) || (phy.y.pst < 0)
 
             ;; stretch along the faster axis, around the centre,
             ;; up to DROPS_LEN_MAX
@@ -74,10 +72,10 @@ task Drop (cloud_phy) {
             set phy.y.len = if ax > ay => DROPS_LEN => len
         }
     } with {
-        ;; decay: wait for ground hit, then fade out
-        watching true -> filter \{ pub.has_collided } {
-            await false
-        }
+        ;; falls until it hits the ground or the car, then decays
+        ::fall::
+        await :drop.hit
+        ::decay::
         await (DROPS_DECAY_MS * 1ms)
     }
 }

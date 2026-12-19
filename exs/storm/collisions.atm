@@ -160,10 +160,10 @@ task Collisions (G) {
                                         if pico.vs.rect.rect(
                                                physics.rect(p1),
                                                physics.rect(d2.phy)) {
-                                            if d1.has_collided {
+                                            if d1 ?? ::decay:: {
                                                 set p1.x.vel = 0.1
                                             }
-                                            if d2.has_collided {
+                                            if d2 ?? ::decay:: {
                                                 set d2.phy.x.vel = -0.1
                                             }
                                         }
@@ -185,7 +185,7 @@ task Collisions (G) {
                                 top - (p1.y.len / 2)
                             set p1.y.vel = -(p1.y.vel / 3)
                             set p1.x.vel = car.x.vel / 2
-                            set d1.has_collided = true
+                            emit @d1 :drop.hit
 
                             ;; d1 moved: also in the new cell
                             set ys@i = p1.y.pst
