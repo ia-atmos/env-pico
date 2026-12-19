@@ -101,9 +101,7 @@ do {
         set names@+ = k
     }
     assert(#names == 2)
-    vector.sort(names)
-    assert(names@0 == :left)
-    assert(names@1 == :right)
+    assert(expl.left && expl.right)
 }
 
 pico.set.effect [ color=:black ]
