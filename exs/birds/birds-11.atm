@@ -11,12 +11,11 @@ pin dim = pico.get.image(up, ['%', h=0.15])
 
 task Bird (y, speed) {
     set pub.rect = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
-    val rect = pub.rect                 ;; for the spawn, whose pub is itself
     var img = dn
 
     pin draw = spawn {
         loop on :draw {
-            pico.output.draw.layer(img, rect)
+            pico.output.draw.layer(img, pub.rect)
         }
     }
 
