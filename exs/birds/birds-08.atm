@@ -10,14 +10,20 @@ pin dn = pico.layer.image [ path="res/bird-dn.png" ]
 pin dim = pico.get.image(up, ['%', h=0.15])
 
 pin birds = tasks(5)
-pin deads = tasks()
 
 task Bird (y, speed) {
     set pub.rect = [ '%', x=0, y=y, w=dim.w, h=dim.h ]
+    val rect = pub.rect                 ;; for the spawn, whose pub is itself
     var img = dn
-    par :any {
+    spawn {
+        loop on :draw {
+            pico.output.draw.layer(img, rect)
+        }
+    }
+    ::alive::
+    par {
         await :collided
-        spawn @deads Dead(pub.rect)
+        goto ::dead::                   ;; falls
     } with {
         loop us on :clock {
             set pub.rect.x += speed*us/1000000
@@ -26,24 +32,15 @@ task Bird (y, speed) {
             set img = if math.cos(ang) >= 0 => up => dn
             until (pub.rect.x > 1)
         }
-    } with {
-        loop on :draw {
-            pico.output.draw.layer(img, pub.rect)
-        }
+        goto ::done::                   ;; leaves the screen
     }
-}
-
-task Dead (rect) {
-    par :any {
-        loop us on :clock {
-            set rect.y += us/1000000
-            until (rect.y > 0.9)
-        }
-    } with {
-        loop on :draw {
-            pico.output.draw.layer(dn, rect)
-        }
+    ::dead::
+    set img = dn
+    loop us on :clock {
+        set pub.rect.y += us/1000000
+        until (pub.rect.y > 0.9)
     }
+    ;; ::done::
 }
 
 par {
@@ -58,7 +55,8 @@ par {
     loop on :clock {
         loop b1 in birds {
             loop b2 in birds {
-                if (b1!=b2) && pico.vs.rect.rect(b1.rect,b2.rect) {
+                if (b1!=b2) && (b1 ?? ::alive::) && (b2 ?? ::alive::)
+                   && pico.vs.rect.rect(b1.rect,b2.rect) {
                     emit @b1 :collided
                     emit @b2 :collided
                     break
