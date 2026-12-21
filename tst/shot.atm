@@ -211,7 +211,7 @@ do {
         crop=['%', x=0, y=0, w=0.5, h=1.0, anchor=:NW], target=r ]
     pico.set.layer(snap)
     val s = pico.get.scene()
-    assert(s.target@0 == '%')
+    assert(s.target[0] == '%')
     assert(s.target.x==1 && s.target.y==1)
     assert(s.target.w==0.5 && s.target.h==0.5)
     pico.set.layer(world)

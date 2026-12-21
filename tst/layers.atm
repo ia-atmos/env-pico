@@ -99,7 +99,7 @@ do {
     pico.set.layer(l)
     val s = pico.get.scene()
     assert(s.dim.w==50 && s.dim.h==50)
-    assert(s.target@0 == '%')
+    assert(s.target[0] == '%')
     assert(s.target.x==0.25 && s.target.y==0.75)
     assert(s.target.w==0.5  && s.target.h==0.5)
     pico.set.layer(pico.layer.world)
@@ -114,7 +114,7 @@ do {
     pin l = pico.layer.pixmap <- [ up=pico.layer.world, pixels=px, target=r ]
     pico.set.layer(l)
     val s = pico.get.scene()
-    assert(s.target@0 == '%')
+    assert(s.target[0] == '%')
     assert(s.target.x==0.5  && s.target.y==0.5)
     assert(s.target.w==0.25 && s.target.h==0.25)
     pico.set.layer(pico.layer.world)

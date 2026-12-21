@@ -15,8 +15,8 @@ var all = pico.get.scene()
 val world = all.dim
 assert(window.w == 500 && window.h == 500)
 assert(world.w == 100 && world.h == 100)
-set window@0 = '!'
-set world@0 = '!'
+set window[0] = '!'
+set world[0] = '!'
 
 ;; SIZE (using set.dim for both window and world)
 pico.set.dim(window)

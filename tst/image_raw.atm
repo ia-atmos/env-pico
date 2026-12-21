@@ -7,7 +7,7 @@ pico.set.effect <- [ color=:white ]
 ;; pico.get.image
 do {
     val dim = pico.get.image(IMG)
-    assert(dim@0=='!' && dim.w==48 && dim.h==48)
+    assert(dim[0]=='!' && dim.w==48 && dim.h==48)
 }
 do {
     val dim = pico.get.image(IMG, ['!', h=24])
@@ -23,7 +23,7 @@ do {
 }
 do {
     val dim = pico.get.image(IMG, '%')
-    assert(dim@0=='%' && pico.equal(dim.w,0.48) && pico.equal(dim.h,0.48))
+    assert(dim[0]=='%' && pico.equal(dim.w,0.48) && pico.equal(dim.h,0.48))
 }
 
 do {

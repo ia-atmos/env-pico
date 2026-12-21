@@ -189,16 +189,16 @@ print "pico.cv.* mode-string as to (returns fresh table)"
 do {
     print("", "pos with '!'")
     var out = pico.cv.pos(window, '!', nil, ['!', x=50, y=50])
-    assert(out && out.x==248 && out.y==248 && out@0=='!')
+    assert(out && out.x==248 && out.y==248 && out[0]=='!')
     set out = pico.cv.pos(window, '!', ['!', x=50, y=50])
-    assert(out && out.x==248 && out.y==248 && out@0=='!')
+    assert(out && out.x==248 && out.y==248 && out[0]=='!')
 
     set out = pico.cv.pos(window, ['!', anchor=:NW], ['!', x=50, y=50, anchor=:NW])
-    assert(out && out.x==250 && out.y==250 && out@0=='!')
+    assert(out && out.x==250 && out.y==250 && out[0]=='!')
 
     print("", "rect with '%'")
     set out = pico.cv.rect('%', window, ['!', x=250, y=250, w=50, h=50, anchor=:NW])
-    assert(out && out@0=='%')
+    assert(out && out[0]=='%')
 
     ;; '#' output uses the *target* layer's tile:
     ;; world 10x20 -> window px 50x100 -> window tiles 5x10
@@ -207,7 +207,7 @@ do {
     pico.set.scene <- [ tile=['!', w=10, h=10] ]
     pico.set.layer(world)
     set out = pico.cv.dim(window, '#', ['!', w=10, h=20])
-    assert(out && out@0=='#' && out.w==5 && out.h==10)
+    assert(out && out[0]=='#' && out.w==5 && out.h==10)
 
     print("", "invalid mode-string 'z' errors")
     val ok = catch true {

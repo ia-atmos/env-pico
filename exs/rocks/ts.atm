@@ -75,7 +75,7 @@ task Meteor (from) {
             }
         } with {
             loop on :draw {
-                pico.output.draw.layer(meteors@frame, pub.rect)
+                pico.output.draw.layer(meteors[frame], pub.rect)
             }
         }
     }
@@ -93,7 +93,7 @@ task Meteor (from) {
 val task Shot (from) {
     tag(pub, from.me)
     pico.output.sound "snds/shot.wav"
-    val vx = 0.33 * ships@(from.me).x.shot
+    val vx = 0.33 * ships[from.me].x.shot
     set pub.rect = [ '%', x=from.pos.x, y=from.pos.y, w=0.02, h=0.01 ]
 
     spawn {
@@ -112,7 +112,7 @@ val task Shot (from) {
 
 task Ship (shots) {
     val me = tag(pub)
-    val V = ships@me
+    val V = ships[me]
 
     set pub.rect = [ '%', x=V.x.me, y=0.5, w=0.075, h=0.1 ]
     pin vel = [x=0,y=0]
@@ -121,8 +121,8 @@ task Ship (shots) {
 
     val task Key (k, dx, dy) {
         loop {
-            await :key.dn &[key=V.ctl.move@k]
-            set frame = V.ctl.frame@k
+            await :key.dn &[key=V.ctl.move[k]]
+            set frame = V.ctl.frame[k]
             set acc.x += dx
             set acc.y += dy
             defer {
@@ -130,7 +130,7 @@ task Ship (shots) {
                 set acc.x -= dx
                 set acc.y -= dy
             }
-            await :key.up &[key=V.ctl.move@k]
+            await :key.up &[key=V.ctl.move[k]]
         }
     }
     spawn {
@@ -166,7 +166,7 @@ task Ship (shots) {
             }
         } with {
             loop on :draw {
-                pico.output.draw.layer(V.frames@frame, pub.rect)
+                pico.output.draw.layer(V.frames[frame], pub.rect)
             }
         }
     }

@@ -85,9 +85,9 @@ do {
     var v = pico.get.scene()
     assert(v.dim.w==64 && v.dim.h==48)
     assert(v.tile.w==0 && v.tile.h==0)
-    assert(v.target@0=='%' && v.target.x==0.5 && v.target.y==0.5 && v.target.w==1 && v.target.h==1)
-    assert(v.source@0=='%' && v.source.x==0.5 && v.source.y==0.5 && v.source.w==1 && v.source.h==1)
-    assert(v.clip@0=='%' && v.clip.x==0.5 && v.clip.y==0.5 && v.clip.w==1 && v.clip.h==1)
+    assert(v.target[0]=='%' && v.target.x==0.5 && v.target.y==0.5 && v.target.w==1 && v.target.h==1)
+    assert(v.source[0]=='%' && v.source.x==0.5 && v.source.y==0.5 && v.source.w==1 && v.source.h==1)
+    assert(v.clip[0]=='%' && v.clip.x==0.5 && v.clip.y==0.5 && v.clip.w==1 && v.clip.h==1)
 
     pico.set.scene <- [ target=['%', x=0.5, y=0.5, w=0.5, h=0.5, anchor=:C] ]
     set v = pico.get.scene()
@@ -130,9 +130,9 @@ do {
     pico.set.scene(v1)
     val v2 = pico.get.scene()
     assert(v2.dim.w==v1.dim.w && v2.dim.h==v1.dim.h)
-    assert(v2.target@0 == v1.target@0)
-    assert(v2.source@0 == v1.source@0)
-    assert(v2.clip@0   == v1.clip@0)
+    assert(v2.target[0] == v1.target[0])
+    assert(v2.source[0] == v1.source[0])
+    assert(v2.clip[0]   == v1.clip[0])
 }
 
 print "OK"

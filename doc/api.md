@@ -349,7 +349,7 @@ In alphabetical order:
         - `pico.get.pixmap (layer: Layer, rect: Rect) -> Pixmap`
         - `Pixmap` is `[w=, h=, data=bytes]`: RGBA, 8 bits per channel,
           rows from top to bottom, no padding (`#data == w*h*4`;
-          `data@i` is a byte). `pico.layer.pixmap` takes it back.
+          `data[i]` is a byte). `pico.layer.pixmap` takes it back.
         - `rect` is a region of the source, in its modes (`'%'` of the
           image or of the layer); absent: the whole source.
         - A path is decoded from the file (PNG, JPG, GIF, BMP, ...).
