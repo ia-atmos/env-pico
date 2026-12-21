@@ -23,7 +23,7 @@ task Bird (y, speed) {
 
     par {
         await :collided
-        goto ::dead::                   ;; falls
+        goto ::fall::
     } with {
         loop us on :clock {
             set pub.rect.x += speed*us/1000000
@@ -32,10 +32,10 @@ task Bird (y, speed) {
             set img = if math.cos(ang) >= 0 => up => dn
             until (pub.rect.x > 1)
         }
-        goto ::done::                   ;; leaves the screen
+        goto ::done::
     }
 
-    ::dead::
+    ::fall::
 
     set img = dn
     loop us on :clock {
