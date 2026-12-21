@@ -134,14 +134,14 @@ As any dynamic value of Atmos, a resource is fresh when it is created, and
 belongs to the block that pins it:
 
 ```
-pin l = pico.layer.empty [ dim=['!', w=32, h=32] ]
+pin l = pico.layer.empty <- [ dim=['!', w=32, h=32] ]
 pin f = pico.font.load("x.ttf")
 pin s = pico.sound.load("x.wav")
 ```
 
 - `pin` is the explicit owner, recommended for resources; a resource may also
   be stored in a pinned table, which then owns it
-  (`pin ls = [] ; set ls.bg = pico.layer.image [...]`).
+  (`pin ls = [] ; set ls.bg = pico.layer.image <- [...]`).
   A `val` or `var` may also hold an unpinned resource: it is released with the
   name, at the latest at the end of its block.
 - A resource is released at the end of the block that owns it.
@@ -155,22 +155,22 @@ pin s = pico.sound.load("x.wav")
 - A pinned resource goes into a table argument with no further declaration:
 
     ```
-    pin l = pico.layer.empty [...]
-    pin x = pico.layer.empty [ up=l, dim=... ]
+    pin l = pico.layer.empty <- [...]
+    pin x = pico.layer.empty <- [ up=l, dim=... ]
     ```
 
 - A layer holds its parent (`up`) and the source of a sub-layer (`sup`): it
   belongs to their blocks, and to store it where it would outlive them (in a
   table or variable of an outer block) raises
   `invalid escape : native pinned at ...`.
-  The same holds for the table of `pico.layer.images [ up=... ]`.
+  The same holds for the table of `pico.layer.images <- [ up=... ]`.
 - What a layer depends on outlives it:
     its parent (`up`) and
     the source of a sub-layer (`sup`).
   If such a value is dropped first, its release is postponed until the layer
   that depends on it goes.
 - The current layer and the font of a pencil are state of pico, and not of a
-  block: `pico.set.layer(l)` and `pico.set.pencil [ text=[font=f] ]` accept a value of
+  block: `pico.set.layer(l)` and `pico.set.pencil <- [ text=[font=f] ]` accept a value of
   any block, and do not make it last longer than its block.
   When the current layer is released, the world is the current layer again
   (`pico.get.layer() == pico.layer.world`), also inside a `:draw` handler.
@@ -196,7 +196,7 @@ pin s = pico.sound.load("x.wav")
   `val`, and cannot pin them.
 - The resources that operations load from a path or content
   (`pico.output.draw.image`, `pico.output.draw.text`, `pico.output.draw.video`,
-  `pico.output.sound(path)`, and `pico.set.pencil [ text=[font=path] ]`) are loaded
+  `pico.output.sound(path)`, and `pico.set.pencil <- [ text=[font=path] ]`) are loaded
   once and kept until `pico.close()`.
 
 ## Operations
@@ -227,7 +227,7 @@ In alphabetical order:
         - It is bound with `context`, to a task, a block, or a pool:
 
         ```
-        pin hud = pico.layer.empty [ up=pico.layer.world, ... ]
+        pin hud = pico.layer.empty <- [ up=pico.layer.world, ... ]
         context pico.ctx.layer(hud), spawn {
             loop on :draw {
                 pico.output.draw.rect(...)          ;; into `hud`
@@ -274,7 +274,7 @@ In alphabetical order:
 - **pico.font**
     - **pico.font.load**: Loads a font from a TTF file.
         - `pico.font.load (path: string) -> Font`
-        - The font is selected with `pico.set.pencil [ text=[font=f] ]`.
+        - The font is selected with `pico.set.pencil <- [ text=[font=f] ]`.
         - The font is released with the block that owns it (see
           [Lifetimes](#lifetimes)).
 - **pico.get**: Getters for various properties and settings.
@@ -293,7 +293,7 @@ In alphabetical order:
         - `pico.get.image (path: string, dim: Dim) -> Dim`
         - `pico.get.image (path: string, dim: nil) -> Dim`
         - In each form, a layer may stand for the path: its dim is the
-          size of its image (`pin up = pico.layer.image [path="up.png"]`,
+          size of its image (`pin up = pico.layer.image <- [path="up.png"]`,
           then `pico.get.image(up, '%')`; C: `pico_get_image_layer`).
         - `mode`: `'!'` pixels, `'%'` percentage, `'#'` tiles
         - Char-mode and nil/no-arg forms build a fresh
@@ -447,7 +447,7 @@ In alphabetical order:
       `pico.close` (see [Lifetimes](#lifetimes)).
     - **pico.layer.empty**: Creates an empty layer.
         ```
-        pico.layer.empty [
+        pico.layer.empty <- [
             up:     Layer,      -- parent layer (default: detached)
             clear:  boolean,    -- cascade-clear flag, requires up (default: false)
             dim:    Dim,        -- texture size (default: target w/h)
@@ -457,7 +457,7 @@ In alphabetical order:
         ```
     - **pico.layer.image**: Creates a layer from an image file.
         ```
-        pico.layer.image [
+        pico.layer.image <- [
             up:     Layer,      -- parent layer (default: detached)
             path:   string,     -- image file
             target: Rect,       -- scene.target placement (default: fill parent)
@@ -466,7 +466,7 @@ In alphabetical order:
     - **pico.layer.images**: Creates sub-layer images from a reference
         "sprite sheet" image.
         ```
-        pico.layer.images [
+        pico.layer.images <- [
             up:     Layer,      -- parent of the generated sub-layers
             path:   string,     -- sprite sheet image file
             sheet:  table,      -- grid or explicit spec (below)
@@ -491,7 +491,7 @@ In alphabetical order:
           of its sub-layers does.
     - **pico.layer.pixmap**: Creates a layer from a pixmap.
         ```
-        pico.layer.pixmap [
+        pico.layer.pixmap <- [
             up:     Layer,      -- parent layer (default: detached)
             pixels: [[Color]] | Pixmap,  -- rows of colors, or bytes
             target: Rect,       -- scene.target placement (default: fill parent)
@@ -501,12 +501,12 @@ In alphabetical order:
         - `pixels` is a matrix of colors (rows from top to bottom), or a
           `Pixmap` as `pico.get.pixmap` gives: `[w=, h=, data=bytes]`
           with `#data == w*h*4`, RGBA. A `Pixmap` is copied as it is, so
-          `pico.layer.pixmap [pixels=pico.get.pixmap(l)]` gives the same
+          `pico.layer.pixmap <- [pixels=pico.get.pixmap(l)]` gives the same
           pixels.
     - **pico.layer.screenshot**: Creates a layer from a screenshot of a
       layer.
         ```
-        pico.layer.screenshot [
+        pico.layer.screenshot <- [
             up:     Layer,      -- parent layer (default: detached)
             sup:    Layer,      -- source layer to capture from (default: current)
             crop:   Rect,       -- area in sup's frame (default: full)
@@ -516,7 +516,7 @@ In alphabetical order:
         - The fields `sup` and `crop` may also be named `src` and `rect`.
     - **pico.layer.sub**: Creates a sub-layer from a source layer.
         ```
-        pico.layer.sub [
+        pico.layer.sub <- [
             up:     Layer,      -- parent layer (default: detached)
             sup:    Layer,      -- source layer to crop from
             crop:   Rect,       -- area in sup's frame (live view)
@@ -529,7 +529,7 @@ In alphabetical order:
           `pico.set.scene`, `pico.set.dim`).
     - **pico.layer.text**: Creates a layer from text.
         ```
-        pico.layer.text [
+        pico.layer.text <- [
             up:     Layer,      -- parent layer (default: detached)
             dim:    Dim,        -- h: font height (resolves against `up`)
             text:   string,     -- text to render
@@ -541,7 +541,7 @@ In alphabetical order:
         - `text` may also be a number, and cannot be empty
     - **pico.layer.video**: Creates a layer from a video file.
         ```
-        pico.layer.video [
+        pico.layer.video <- [
             up:     Layer,      -- parent layer (default: detached)
             path:   string,     -- video file (Y4M format)
             target: Rect,       -- scene.target placement (default: fill parent)
@@ -551,7 +551,7 @@ In alphabetical order:
       [Lifetimes](#lifetimes)): there is no `pico.layer.free`.
 - **pico.open**: Initializes pico and opens its window.
     ```
-    pico.open [
+    pico.open <- [
         title:  string,     -- window title (default: built-in title)
         fs:     boolean,    -- fullscreen mode (default: false)
         show:   boolean,    -- window visibility (default: true)
@@ -560,20 +560,20 @@ In alphabetical order:
     ```
     - `pico.open ()` uses all defaults.
     - `dim` is the size of the window, and the world is created with the
-      same size: `pico.open [dim=['!', w=640, h=480]]` does what
+      same size: `pico.open <- [dim=['!', w=640, h=480]]` does what
       `pico.set.dim` does after a plain `pico.open ()`. With no `dim`, the
       window is 500x500 and the world 100x100. For a world of another size,
-      `pico.set.scene [dim=...]` after it (the world is the current layer).
+      `pico.set.scene <- [dim=...]` after it (the world is the current layer).
     - In `'%'`, `dim` is a fraction of the primary display (`screen` of
       `pico.get.app`), and a missing `w` or `h` follows the proportion of
-      the display: `pico.open [dim=['%', w=0.75, h=0.75]]` is three
+      the display: `pico.open <- [dim=['%', w=0.75, h=0.75]]` is three
       quarters of the display; `['%', w=1, h=1]` is all of it, out of
       fullscreen. Tiles (`'#'`) are an error: they are of the world.
     - The field `fs` may also be named `fullscreen` (`fs` prevails if both
       are given).
     - It is an error to open pico twice with no `pico.close` in between.
     - The fields create the window hidden or in fullscreen from the start:
-      `pico.open [show=false]`.
+      `pico.open <- [show=false]`.
       Afterwards, `pico.set.app` changes the window that is open.
     - The current layer is the world.
 - **pico.output**
@@ -667,7 +667,7 @@ In alphabetical order:
           `pico.set.scene`).
     - **pico.set.effect**: Sets effect configuration.
         ```
-        pico.set.effect [
+        pico.set.effect <- [
             alpha:  integer,    -- layer opacity 0-255
             color:  Color,      -- background (clear) color
             flip:   Flip,       -- mirror the layer
@@ -700,7 +700,7 @@ In alphabetical order:
             - `pico.set.mouse(pico.layer.window, pos)` — given layer's frame
     - **pico.set.pencil**: Sets pencil configuration.
         ```
-        pico.set.pencil [
+        pico.set.pencil <- [
             color: Color,                   -- every drawing
             shape: [                        -- rect, oval, tri, poly
                 style:  :fill|:stroke,      -- (default: :fill)
@@ -714,7 +714,7 @@ In alphabetical order:
         ]
         ```
         - Fields not given keep their values, also inside `shape` and
-          `text`: `pico.set.pencil [ text=[bold=true] ]` changes `bold` only.
+          `text`: `pico.set.pencil <- [ text=[bold=true] ]` changes `bold` only.
         - The fields of before (`style=`, `font=`, `smooth=`, ... at the top
           level) are errors that name the part where they went.
         - `smooth=true` draws text with smooth (anti-aliased) edges. By
@@ -730,7 +730,7 @@ In alphabetical order:
           `false`, is an error.
     - **pico.set.scene**: Sets scene configuration.
         ```
-        pico.set.scene [
+        pico.set.scene <- [
             dim:    Dim,        -- texture size (recreates and clears)
             source: Rect,       -- visible crop of the layer
             clip:   Rect,       -- drawing clip region
@@ -768,7 +768,7 @@ In alphabetical order:
         - Returns `false` if the frame is past the end of the video.
     - **pico.set.app**: Sets the state of the application.
         ```
-        pico.set.app [
+        pico.set.app <- [
             fullscreen: boolean,    -- fullscreen mode
             show:       boolean,    -- window visibility
             title:      string,     -- window title
@@ -836,7 +836,7 @@ program runs inside the loop of pico:
 pico.open()
 par {
     loop on :draw {
-        pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
+        pico.output.draw.rect <- [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
     }
 } with {
     val e = await :key.dn
@@ -908,7 +908,7 @@ The field `pico.test` is `true` in this mode, and `nil` otherwise:
 
 ```
 pico.open()
-pico.output.draw.rect ['!', x=50, y=50, w=10, h=10]
+pico.output.draw.rect <- ['!', x=50, y=50, w=10, h=10]
 test {
     pico.check("rect-01")       ;; only with --test
 }

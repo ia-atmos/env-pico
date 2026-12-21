@@ -33,7 +33,7 @@ Save the next program as `hello.atm` in this directory (`doc/`):
 
 ```
 pico.open()
-pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
+pico.output.draw.rect <- [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
 pico.input.loop()           ;; keeps the window until it is closed
 ```
 
@@ -94,7 +94,7 @@ coordinate labels to aid development with visual inspection.
 You may click the image to zoom in.
 
 The call also accepts a table with the initial window title, fullscreen
-state, and visibility, as in `pico.open [ title="Hello" ]`.
+state, and visibility, as in `pico.open <- [ title="Hello" ]`.
 Afterwards, we change them with `pico.set.app`.
 
 ### 2.2. Configure
@@ -105,9 +105,9 @@ appropriate layer:
 <table>
 <tr><td><pre>
 pico.set.layer(pico.layer.window)
-pico.set.scene [ dim=[ '!', w=200, h=200 ] ]
+pico.set.scene <- [ dim=[ '!', w=200, h=200 ] ]
 pico.set.layer(pico.layer.world)
-pico.set.scene [ dim=[ '!', w=200, h=200 ] ]
+pico.set.scene <- [ dim=[ '!', w=200, h=200 ] ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-02-02-01.png" width="200">
@@ -129,7 +129,7 @@ time:
 
 <table>
 <tr><td><pre>
-pico.set.dim [ '!', w=200, h=200 ]
+pico.set.dim <- [ '!', w=200, h=200 ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-02-02-01.png" width="200">
@@ -178,7 +178,7 @@ To draw a single pixel, we call `pico.output.draw.pixel`:
 
 <table>
 <tr><td><pre>
-pico.output.draw.pixel [ '!', x=50, y=50 ]
+pico.output.draw.pixel <- [ '!', x=50, y=50 ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-03-01-01.png" width="200">
@@ -193,7 +193,7 @@ To draw a rectangle, we call `pico.output.draw.rect`:
 
 <table>
 <tr><td><pre>
-pico.output.draw.rect [ '!', x=20, y=20, w=30, h=30 ]
+pico.output.draw.rect <- [ '!', x=20, y=20, w=30, h=30 ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-03-01-02.png" width="200">
@@ -237,10 +237,10 @@ passing the `color` attribute:
 
 <table>
 <tr><td><pre>
-pico.set.effect [ color=:yellow ]  ;; background
-pico.set.pencil [ color=:red    ]  ;; shapes
+pico.set.effect <- [ color=:yellow ]  ;; background
+pico.set.pencil <- [ color=:red    ]  ;; shapes
 pico.output.clear()
-pico.output.draw.rect [ '!', x=50, y=50, w=50, h=50 ]
+pico.output.draw.rect <- [ '!', x=50, y=50, w=50, h=50 ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-03-02-02.png" width="200">
@@ -258,14 +258,14 @@ Colors can also be specified as numbers or tables:
 
 <table>
 <tr><td><pre>
-pico.set.pencil [       ;; 0xRRGGBB[AA]
+pico.set.pencil <- [       ;; 0xRRGGBB[AA]
     color = 0xCCCCCC
 ]
-pico.output.draw.pixel [ '!', x=26, y=26 ]
-pico.set.pencil [       ;; percent mode '%' (0.0-1.0)
+pico.output.draw.pixel <- [ '!', x=26, y=26 ]
+pico.set.pencil <- [       ;; percent mode '%' (0.0-1.0)
     color=[ '%', r=0, g=0.5, b=0, a=0.5 ]
 ]
-pico.output.draw.pixel [ '!', x=73, y=73 ]
+pico.output.draw.pixel <- [ '!', x=73, y=73 ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-03-02-03.png" width="200">
@@ -291,7 +291,7 @@ To write a text, we call `pico.output.draw.text`:
 <table>
 <tr><td><pre>
 pico.output.draw.text("Hello", ['!', x=50, y=33, h=30])
-pico.set.pencil [ text=[font="../c/res/DejaVuSans.ttf"] ]
+pico.set.pencil <- [ text=[font="../c/res/DejaVuSans.ttf"] ]
 pico.output.draw.text("Hello", ['!', x=50, y=66, h=30])
 </pre>
 </td><td>
@@ -306,7 +306,7 @@ Then, we switch to a new font and draw `Hello` again at the bottom.
 
 The pencil has a part `text` for text (`font`, `smooth`, `bold`, `italic`)
 and a part `shape` for shapes (`style`), while its `color` applies to
-everything: `pico.set.pencil [ color=:red, text=[bold=true] ]`.
+everything: `pico.set.pencil <- [ color=:red, text=[bold=true] ]`.
 
 Note that pico preserves the correct text aspect ratio when we omit the
 width `w`.
@@ -316,8 +316,8 @@ The field `font` also accepts a font loaded with `pico.font.load(path)`, or
 
 ```
 pin font = pico.font.load("../c/res/DejaVuSans.ttf")
-pico.set.pencil [ text=[font=font] ]       ;; same effect as the path
-pico.set.pencil [ text=[font=true] ]       ;; back to the built-in font
+pico.set.pencil <- [ text=[font=font] ]       ;; same effect as the path
+pico.set.pencil <- [ text=[font=true] ]       ;; back to the built-in font
 ```
 
 To draw an [image](../c/res/open.png), we call `pico.output.draw.image`:
@@ -357,7 +357,7 @@ val PI = [
     [_,o,o,o,o,o,o,o,o,_],
     [_,_,_,o,o,o,o,_,_,_],
 ]
-pin pi = pico.layer.pixmap [ pixels=PI ]
+pin pi = pico.layer.pixmap <- [ pixels=PI ]
 pico.output.draw.layer(pi, ['!', x=50, y=50, w=80])
 </pre>
 </td><td>
@@ -422,14 +422,14 @@ different anchors:
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-pico.set.pencil [ color=:white ]
-pico.output.draw.pixel [ '%', x=0.5, y=0.5 ]
-pico.set.pencil [ color=pico.color.alpha(:red,   0x80) ]
-pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:NW ]
-pico.set.pencil [ color=pico.color.alpha(:green, 0x80) ]
-pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:C ]
-pico.set.pencil [ color=pico.color.alpha(:blue,  0x80) ]
-pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:SE ]
+pico.set.pencil <- [ color=:white ]
+pico.output.draw.pixel <- [ '%', x=0.5, y=0.5 ]
+pico.set.pencil <- [ color=pico.color.alpha(:red,   0x80) ]
+pico.output.draw.rect <- [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:NW ]
+pico.set.pencil <- [ color=pico.color.alpha(:green, 0x80) ]
+pico.output.draw.rect <- [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:C ]
+pico.set.pencil <- [ color=pico.color.alpha(:blue,  0x80) ]
+pico.output.draw.rect <- [ '%', x=0.5, y=0.5, w=0.3, h=0.3, anchor=:SE ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-04-00-01.png" width="200">
@@ -453,12 +453,12 @@ dimensions:
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-pico.set.scene [
+pico.set.scene <- [
     tile = [ '!', w=20, h=20 ], ;; tile size (20x20 px)
     dim  = [ '#', w=5, h=5 ],   ;; world size (5x5 tiles)
 ]
-pico.output.draw.rect [ '#', x=3, y=3, w=1, h=1 ]
-pico.output.draw.rect [ '#', x=5, y=1, w=2, h=1, anchor=:NE ]
+pico.output.draw.rect <- [ '#', x=3, y=3, w=1, h=1 ]
+pico.output.draw.rect <- [ '#', x=5, y=1, w=2, h=1, anchor=:NE ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-04-01-01.png" width="200">
@@ -493,7 +493,7 @@ window:
 pico.close() ; pico.open()
 pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
-pico.set.scene [
+pico.set.scene <- [
     target = ['%', x=0.8, y=0.8, w=0.3, h=0.2],
 ]
 </pre>
@@ -510,7 +510,7 @@ The `source` property selects which region of the world is visible:
 
 <table>
 <tr><td><pre>
-pico.set.scene [
+pico.set.scene <- [
     source = ['%', x=0.5, y=0.5, w=0.4, h=0.4],
 ]
 </pre>
@@ -529,7 +529,7 @@ sub-region of the world:
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-pico.set.scene [
+pico.set.scene <- [
     clip = ['%', x=0.5, y=0.5, w=0.25, h=0.25],
 ]
 pico.output.draw.image("../c/res/open.png",
@@ -556,7 +556,7 @@ the world background when we zoom out):
 <tr><td><pre>
 pico.close() ; pico.open()
 pico.set.layer(pico.layer.window) ;; (typically grey to distinguish from world)
-pico.set.effect [ color=:black ]
+pico.set.effect <- [ color=:black ]
 pico.set.layer(pico.layer.world)
 pico.output.draw.image("../c/res/open.png",
     ['%', x=0.5, y=0.5, w=0.5, h=0.5])
@@ -570,7 +570,7 @@ Next, we crop the view in half (`w=h=0.5`) to get a `2x` zoom in:
 
 <table>
 <tr><td><pre>
-pico.set.scene [
+pico.set.scene <- [
     source = ['%', x=0.5, y=0.5, w=0.5, h=0.5],
 ]
 </pre>
@@ -583,7 +583,7 @@ Likewise, when we double the source (`w=h=2`), we get a `1/2` zoom out:
 
 <table>
 <tr><td><pre>
-pico.set.scene [
+pico.set.scene <- [
     source = ['%', x=0.5, y=0.5, w=2, h=2],
 ]
 </pre>
@@ -597,7 +597,7 @@ the source `x` and `y` fields:
 
 <table>
 <tr><td><pre>
-pico.set.scene [
+pico.set.scene <- [
     source = ['%', x=0.8, y=0.2, w=2, h=2],
 ]
 </pre>
@@ -624,11 +624,11 @@ A call to `pico.input.delay(ms)` pauses execution for the specified time:
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-pico.output.draw.pixel [ '%', x=0.25, y=0.5 ]
+pico.output.draw.pixel <- [ '%', x=0.25, y=0.5 ]
 pico.input.delay(1000)
-pico.output.draw.pixel [ '%', x=0.50, y=0.5 ]
+pico.output.draw.pixel <- [ '%', x=0.50, y=0.5 ]
 pico.input.delay(1000)
-pico.output.draw.pixel [ '%', x=0.75, y=0.5 ]
+pico.output.draw.pixel <- [ '%', x=0.75, y=0.5 ]
 </pre>
 </td><td>
 <img src="../c/tst/asr/guide-06-01-01.png" width="200">
@@ -647,7 +647,7 @@ Here, we draw a circle pixel by pixel:
 pico.output.clear()
 loop i in (1, 401) {
     val rad = i * math.pi / 180
-    pico.output.draw.pixel [ '%',
+    pico.output.draw.pixel <- [ '%',
         x = 0.5 + 0.3*math.cos(rad),
         y = 0.5 + 0.3*math.sin(rad),
     ]
@@ -758,14 +758,14 @@ redirect further drawing operations to it:
 
 ```
 pico.close() ; pico.open()
-pin flag = pico.layer.empty [ dim=['!', w=300, h=200] ]
+pin flag = pico.layer.empty <- [ dim=['!', w=300, h=200] ]
 pico.set.layer(flag)
-pico.set.pencil [ color=[ r=0x00, g=0x2B, b=0x7F ] ]
-pico.output.draw.rect [ '%', x=0.00, y=0.0, w=0.33, h=1.0, anchor=:NW ]
-pico.set.pencil [ color=[ r=0xFC, g=0xD1, b=0x16 ] ]
-pico.output.draw.rect [ '%', x=0.33, y=0.0, w=0.34, h=1.0, anchor=:NW ]
-pico.set.pencil [ color=[ r=0xCE, g=0x11, b=0x26 ] ]
-pico.output.draw.rect [ '%', x=0.67, y=0.0, w=0.33, h=1.0, anchor=:NW ]
+pico.set.pencil <- [ color=[ r=0x00, g=0x2B, b=0x7F ] ]
+pico.output.draw.rect <- [ '%', x=0.00, y=0.0, w=0.33, h=1.0, anchor=:NW ]
+pico.set.pencil <- [ color=[ r=0xFC, g=0xD1, b=0x16 ] ]
+pico.output.draw.rect <- [ '%', x=0.33, y=0.0, w=0.34, h=1.0, anchor=:NW ]
+pico.set.pencil <- [ color=[ r=0xCE, g=0x11, b=0x26 ] ]
+pico.output.draw.rect <- [ '%', x=0.67, y=0.0, w=0.33, h=1.0, anchor=:NW ]
 ```
 
 At this point, nothing appears on the screen yet, since we did not update the
@@ -815,7 +815,7 @@ We can also flip and rotate layers when compositing them, by setting their
 <table>
 <tr><td><pre>
 pico.set.layer(flag)
-pico.set.effect [
+pico.set.effect <- [
     flip   = :horizontal,
     rotate = [angle=30, anchor=:C],
 ]
@@ -838,7 +838,7 @@ We can also set the transparency of a layer by lowering its `alpha` field:
 <table>
 <tr><td><pre>
 pico.set.layer(flag)
-pico.set.effect [
+pico.set.effect <- [
     rotate = [angle=0],
     flip   = :none,
     alpha  = 0x80,
@@ -871,9 +871,9 @@ In the next example, we want to isolate each stripe of the flag as a sub layer:
 
 <table>
 <tr><td><pre>
-pin blue   = pico.layer.sub [ sup=flag, crop=['%', x=0.25, y=0.5, w=0.1, h=0.15] ]
-pin yellow = pico.layer.sub [ sup=flag, crop=['%', x=0.50, y=0.5, w=0.1, h=0.15] ]
-pin red    = pico.layer.sub [ sup=flag, crop=['%', x=0.75, y=0.5, w=0.1, h=0.15] ]
+pin blue   = pico.layer.sub <- [ sup=flag, crop=['%', x=0.25, y=0.5, w=0.1, h=0.15] ]
+pin yellow = pico.layer.sub <- [ sup=flag, crop=['%', x=0.50, y=0.5, w=0.1, h=0.15] ]
+pin red    = pico.layer.sub <- [ sup=flag, crop=['%', x=0.75, y=0.5, w=0.1, h=0.15] ]
 pico.output.clear()
 pico.output.draw.layer(blue,   ['%', x=0.30, y=0.30, w=0.25])
 pico.output.draw.layer(yellow, ['%', x=0.70, y=0.45, w=0.25])
@@ -903,9 +903,9 @@ When creating a new layer, we can pass an `up` layer to become its parent:
 
 ```
 ;; (this is just a sketch - do not execute)
-pin me = pico.layer.empty [ up=up, ... ]    ;; `up` is parent of `me`
+pin me = pico.layer.empty <- [ up=up, ... ]    ;; `up` is parent of `me`
 pico.set.layer(me)                          ;; setup `me`
-pico.set.scene [                            ;; position `me` within `up`
+pico.set.scene <- [                            ;; position `me` within `up`
     target = ['%', x=0.5, y=0.5, w=0.5, h=0.5]
 ]
 ```
@@ -929,22 +929,22 @@ The next code listing implements this layout:
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-pin pic = pico.layer.image [        ;; image at top-left
+pin pic = pico.layer.image <- [        ;; image at top-left
     up=pico.layer.world, path="../c/res/open.png",
     target=['%', x=0.3, y=0.3, w=0.4],
 ]
                                     ;; panel at bottom-right
-pin panel = pico.layer.empty [
+pin panel = pico.layer.empty <- [
     up=pico.layer.world, clear=true, dim=['!', w=100, h=50],
 ]
 pico.set.layer(panel)
-pico.set.effect [ color=:silver ]
-pico.set.scene [ target = ['%', x=0.7, y=0.7, w=0.4] ]
-pin H = pico.layer.text [
+pico.set.effect <- [ color=:silver ]
+pico.set.scene <- [ target = ['%', x=0.7, y=0.7, w=0.4] ]
+pin H = pico.layer.text <- [
     up=panel, dim=['!', h=20], text="Hello",
     target=['%', x=0.5, y=0.3, h=0.6],
 ]
-pin W = pico.layer.text [
+pin W = pico.layer.text <- [
     up=panel, dim=['!', h=20], text="World!",
     target=['%', x=0.5, y=0.7, h=0.4],
 ]
@@ -962,7 +962,7 @@ update the screen all at once.
 Note that we pin all four layers (`pic`, `panel`, `H`, `W`), even though we
 only use `panel` afterwards.
 A layer that nothing holds disappears from the screen: if we called
-`pico.layer.image [...]` without the `pin pic =`, the image would be released
+`pico.layer.image <- [...]` without the `pin pic =`, the image would be released
 immediately, and would not show up.
 
 Note also that we pass `panel`, a pinned value, directly in the arguments of
@@ -985,7 +985,7 @@ of two ways:
 
 1. With a `pin` declaration, which attaches it to the enclosing block.
 2. When it is stored in a table that is already pinned, which then owns it
-   (`set layers.bg = pico.layer.image [...]`).
+   (`set layers.bg = pico.layer.image <- [...]`).
 
 A `val` or `var` may also hold an unpinned resource, which is released with the
 name, at the latest at the end of its block; `pin` is recommended, since it
@@ -1001,8 +1001,8 @@ operation, with no further declaration:
 
 ```
 do {
-    pin l = pico.layer.empty [ dim=['!', w=32, h=32] ]
-    pin s = pico.layer.sub [ sup=l, crop=['%', x=0.5, y=0.5, w=0.5, h=0.5] ]
+    pin l = pico.layer.empty <- [ dim=['!', w=32, h=32] ]
+    pin s = pico.layer.sub <- [ sup=l, crop=['%', x=0.5, y=0.5, w=0.5, h=0.5] ]
 }   ;; `s` and then `l` are released here
 ```
 
@@ -1023,10 +1023,10 @@ built-in font:
 
 ```
 do {
-    pin l = pico.layer.empty [ dim=['!', w=32, h=32] ]
+    pin l = pico.layer.empty <- [ dim=['!', w=32, h=32] ]
     pin f = pico.font.load("x.ttf")
     pico.set.layer(l)
-    pico.set.pencil [ text=[font=f] ]
+    pico.set.pencil <- [ text=[font=f] ]
 }   ;; `f` and `l` are released: the world is the current layer again
 print(pico.get.layer() == pico.layer.world)     ;; true
 ```
@@ -1076,7 +1076,7 @@ releases them when the scene terminates:
 
 ```
 loop i in (1, 6) {
-    pin txt = pico.layer.text [ dim=['!', h=70], text=i ]
+    pin txt = pico.layer.text <- [ dim=['!', h=70], text=i ]
     pico.output.clear()
     pico.output.draw.layer(txt, ['%', x=0.5, y=0.5, h=0.7])
     pico.input.delay(500)
@@ -1106,9 +1106,9 @@ To enable the expert mode, we call `pico.set.expert`:
 <tr><td><pre>
 pico.close() ; pico.open()
 pico.set.expert(true)
-pico.output.draw.rect [ '%', x=0.33, y=0.33, w=0.4, h=0.4 ]
+pico.output.draw.rect <- [ '%', x=0.33, y=0.33, w=0.4, h=0.4 ]
 pico.input.delay(1000)  ;; artificial delay
-pico.output.draw.rect [ '%', x=0.66, y=0.66, w=0.4, h=0.4 ]
+pico.output.draw.rect <- [ '%', x=0.66, y=0.66, w=0.4, h=0.4 ]
 pico.input.delay(1000)  ;; artificial delay
 </pre>
 </td><td>
@@ -1210,9 +1210,9 @@ var m = ['!', x=5, y=5]             ;; mouse pixel
 loop {                              ;; main loop
     ;; redraw scene
     pico.output.clear()
-    pico.set.pencil [ color=:red ]
+    pico.set.pencil <- [ color=:red ]
     pico.output.draw.pixel(m)
-    pico.set.pencil [ color=:blue ]
+    pico.set.pencil <- [ color=:blue ]
     pico.output.draw.pixel(k)
     pico.output.present()
 
@@ -1303,10 +1303,10 @@ var t = 0
 loop {                                      ;; main loop
     ;; redraw the scene
     pico.output.clear()
-    pico.output.draw.rect [
+    pico.output.draw.rect <- [
         '%', x=0.3, y=0.3, w=0.4, h=0.4     ;; rect path (top-left)
     ]
-    pico.output.draw.rect [
+    pico.output.draw.rect <- [
         '%', x=0.6, y=0.6, w=0.4, h=0.4     ;; rect path (bottom-right)
     ]
     pico.output.draw.layer(
@@ -1343,7 +1343,7 @@ In the omitted initialization, we use [#sub-layers](#73-sub-layers) to crop the
 `4x4` sprite sheet above:
 
 ```
-pin frames = pico.layer.images [
+pin frames = pico.layer.images <- [
     path="img/walk.png", sheet=['#', w=4, h=4],
 ]
 
@@ -1399,7 +1399,7 @@ var x = 0
 
 par :any {
     loop on :draw {                     ;; redraws every frame
-        pico.output.draw.rect [ '!', x=x, y=50, w=10, h=10 ]
+        pico.output.draw.rect <- [ '!', x=x, y=50, w=10, h=10 ]
     }
 } with {
     loop on 100ms {                     ;; moves 10 times per second
@@ -1435,9 +1435,9 @@ As an example, this is how the main loop of the two pixels of
 
 par {
     loop on :draw {
-        pico.set.pencil [ color=:red ]
+        pico.set.pencil <- [ color=:red ]
         pico.output.draw.pixel(m)
-        pico.set.pencil [ color=:blue ]
+        pico.set.pencil <- [ color=:blue ]
         pico.output.draw.pixel(k)
     }
 } with {
@@ -1569,8 +1569,8 @@ To save a screenshot of the current window, we call
 <table>
 <tr><td><pre>
 pico.close() ; pico.open()
-pico.set.pencil [ color=:red ]
-pico.output.draw.rect [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
+pico.set.pencil <- [ color=:red ]
+pico.output.draw.rect <- [ '%', x=0.5, y=0.5, w=0.5, h=0.5 ]
 pico.output.screenshot(pico.layer.window, "my-screenshot.png")
 </pre>
 </td><td>
@@ -1598,7 +1598,7 @@ We can also create a new layer from a screenshot with `pico.layer.screenshot`:
 
 <table>
 <tr><td><pre>
-pin snap = pico.layer.screenshot [ sup=pico.layer.window ]
+pin snap = pico.layer.screenshot <- [ sup=pico.layer.window ]
 pico.output.draw.layer(snap, ['%', x=0.5, y=0.5, w=0.3])
 </pre>
 </td><td>
@@ -1629,13 +1629,13 @@ pico.output.sound(snd)
 To enter fullscreen mode:
 
 ```
-pico.set.app [ fullscreen=true ]
+pico.set.app <- [ fullscreen=true ]
 ```
 
 To leave fullscreen mode:
 
 ```
-pico.set.app [ fullscreen=false ]
+pico.set.app <- [ fullscreen=false ]
 ```
 
 The current fullscreen state can be queried with `pico.get.app()`:
@@ -1657,8 +1657,8 @@ The world keeps its logical size and is stretched as usual, so we may
 give it the proportions of the screen to avoid distortion:
 
 ```
-pico.set.app [ fullscreen=true ]
-pico.set.scene [ dim=['!', w=160, h=90] ]   ;; world: same proportions
+pico.set.app <- [ fullscreen=true ]
+pico.set.scene <- [ dim=['!', w=160, h=90] ]   ;; world: same proportions
 ```
 
 The window cannot be resized (`dim` on the window layer) while in
@@ -1667,7 +1667,7 @@ fullscreen.
 Instead of changing the world, we may keep its proportion with `fit`:
 
 ```
-pico.set.scene [ fit=:bars ]        ;; the current layer is the world
+pico.set.scene <- [ fit=:bars ]        ;; the current layer is the world
 ```
 
 With `:bars`, the world is scaled until it fits whole in the window,

@@ -42,7 +42,7 @@ A program is only its own code, with nothing to load the binding: with no
 pico.open()
 spawn {
     loop on :draw {
-        pico.output.draw.rect ['%', x=0.5, y=0.5, w=0.5, h=0.5]
+        pico.output.draw.rect <- ['%', x=0.5, y=0.5, w=0.5, h=0.5]
     }
 }
 await :key.dn
