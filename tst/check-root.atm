@@ -9,7 +9,7 @@ import io, os, vector
 
 val root = os.getenv("PICO_ROOT")
 assert(root, "PICO_ROOT is not set")
-assert(root@0 == '/', "PICO_ROOT is not absolute")
+assert(root[0] == '/', "PICO_ROOT is not absolute")
 
 func exists (path) {
     pin f = io.open(path, "rb")

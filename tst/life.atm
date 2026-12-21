@@ -229,7 +229,7 @@ do {
         imgs = pico.layer.images <- [ path="../c/res/open.png", sheet=['#', w=2, h=2] ],
     ]
     assert(#t.imgs == 4)
-    val one = t.imgs@3
+    val one = t.imgs[3]
     set t.imgs = nil
     pico.output.clear()
     pico.output.draw.layer(one, HALF)
@@ -249,7 +249,7 @@ do {
         pin parent = pico.layer.empty <- [ dim=['!',w=20,h=20] ]
         pin subs = pico.layer.images <- [ up=parent, path="../c/res/open.png", sheet=['#', w=2, h=2] ]
         assert(#subs == 4)
-        fails("invalid escape : native pinned at", \{ set t.sub = subs@0 })
+        fails("invalid escape : native pinned at", \{ set t.sub = subs[0] })
     }
 }
 

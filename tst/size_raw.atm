@@ -6,8 +6,8 @@ val phy = pico.get.scene().dim
 pico.set.layer(pico.layer.world)
 val all = pico.get.scene()
 val log = all.dim
-set phy@0 = '!'
-set log@0 = '!'
+set phy[0] = '!'
+set log[0] = '!'
 
 val r = ['!', x=50-25, y=50-25, w=50, h=50, anchor=:NW]
 

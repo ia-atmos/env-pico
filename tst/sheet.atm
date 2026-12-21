@@ -71,14 +71,14 @@ pin grid = pico.layer.images <- [
     sheet=['#', w=2, h=1],
 ]
 assert(#grid == 2)
-assert(type(grid@0) ?? :native)
-assert(type(grid@1) ?? :native)
+assert(type(grid[0]) ?? :native)
+assert(type(grid[1]) ?? :native)
 
 pico.set.effect <- [ color=:black ]
 pico.output.clear()
-pico.output.draw.layer(grid@0,
+pico.output.draw.layer(grid[0],
     ['%', x=0.75, y=0.5, w=0.5, h=1, anchor=:C])
-pico.output.draw.layer(grid@1,
+pico.output.draw.layer(grid[1],
     ['%', x=0.25, y=0.5, w=0.5, h=1, anchor=:C])
 pico.check("sheet-03")
 
@@ -98,7 +98,7 @@ pin expl = pico.layer.images <- [
 do {
     val names = []
     loop k,_ in expl {
-        set names@+ = k
+        set names[+] = k
     }
     assert(#names == 2)
     assert(expl.left && expl.right)

@@ -1348,15 +1348,15 @@ pin frames = pico.layer.images <- [
 ]
 
 val dirs = [
-    down  = [ 0,  1,  2,  3],   ;; frames@0 -> frames@3
+    down  = [ 0,  1,  2,  3],   ;; frames[0] -> frames[3]
     up    = [ 4,  5,  6,  7],
     right = [ 8,  9, 10, 11],
     left  = [12, 13, 14, 15],
 ]
 ```
 
-This splits the sprite sheet into a vector with the layers `frames@0` to
-`frames@15`:
+This splits the sprite sheet into a vector with the layers `frames[0]` to
+`frames[15]`:
 walk down (`0-3`), up (`4-7`), right (`8-11`), left (`12-15`).
 
 Then, at each loop step, the call to `walk` decodes the current state and

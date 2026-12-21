@@ -15,7 +15,7 @@ val window = pico.layer.window
 func shape (t) {
     val ks = []
     loop k,v in t {
-        set ks@+ = to.stringf("%s:%s", k, type(v))
+        set ks[+] = to.stringf("%s:%s", k, type(v))
     }
     vector.sort(ks, \(a, b) { is.order(a, b) == :lt })
     var s = ""
@@ -30,17 +30,17 @@ pico.set.mouse(window, ['!', x=30, y=40, anchor=:NW])
 val real = pico.input.event(:mouse.motion, 500)
 assert(real, "no real event")
 print("real", tag(real), shape(real), shape(real.anchor))
-assert(real@0=='!' && real.x==30.5 && real.y==40.5)
+assert(real[0]=='!' && real.x==30.5 && real.y==40.5)
 
 ;; a scripted event: the tag, the position in the window, the left button
 func check (e, etag, px, py, left) {
-    print(tag(e), e@0, e.x, e.y, e.anchor.x, e.anchor.y, e.left, e.right, e.middle)
+    print(tag(e), e[0], e.x, e.y, e.anchor.x, e.anchor.y, e.left, e.right, e.middle)
     assert(tag(e) == etag)
     assert(e ?? :mouse)
     assert(shape(e) ?? shape(real), "shape")
     assert(shape(e.anchor) ?? shape(real.anchor), "shape of anchor")
     ;; pixels of the window, anchor :C
-    assert(e@0 == '!')
+    assert(e[0] == '!')
     assert(e.x==px+0.5 && e.y==py+0.5)
     assert(e.anchor.x==0.5 && e.anchor.y==0.5)
     assert(e.left==left && e.right==false && e.middle==false)

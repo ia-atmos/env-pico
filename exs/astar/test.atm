@@ -21,11 +21,11 @@ val p, q = par :all {
 }
 data.unfreeze(map)
 print(p)
-assert(#p == 13 && p@12 == 21)
+assert(#p == 13 && p[12] == 21)
 assert(#q == 0)
 
 ;; the map is written again, and the wall opens
-set map@22 = false
+set map[22] = false
 data.freeze(map)
 val r = thread (&map) { move astar.path(map, W, 0, 24) }
 print(r)

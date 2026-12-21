@@ -35,7 +35,7 @@ do {
     val r2 = ['%', x=0.04, y=0.444, w=0, h=0.044, anchor=:W]
     val n = #msg
     loop i in (1, n+1) {
-        val s = data.copy(msg@(0, i))     ;; a slice is not text for C: a copy is
+        val s = data.copy(msg[0, i])     ;; a slice is not text for C: a copy is
         pico.output.clear()
 
         ;; texts (white)
@@ -73,22 +73,22 @@ do {
     val ay = [100, 250, 400]
     val lens = [6, 10, #msg]
     loop c in 3 {
-        val s = data.copy(msg@(0, lens@c))
+        val s = data.copy(msg[0, lens[c]])
         pico.output.clear()
         loop a in 3 {
             ;; fixed green guide at the anchor reference y
             pico.set.pencil <- [ color=:green ]
-            pico.output.draw.line(['!', x=5, y=ay@a], ['!', x=495, y=ay@a])
+            pico.output.draw.line(['!', x=5, y=ay[a]], ['!', x=495, y=ay[a]])
 
             ;; revealed text (white)
             pico.set.pencil <- [ color=:white, shape=[style=:fill] ]
-            pico.output.draw.text(s, ['!', x=ax@a, y=ay@a, w=0, h=h, anchor=an@a])
+            pico.output.draw.text(s, ['!', x=ax[a], y=ay[a], w=0, h=h, anchor=an[a]])
 
             ;; measured box (red stroke)
             pico.set.pencil <- [ color=:red, shape=[style=:stroke] ]
             val m = ['!', w=0, h=h]
             pico.get.text(s, m)
-            pico.output.draw.rect(['!', x=ax@a, y=ay@a, w=m.w, h=h, anchor=an@a])
+            pico.output.draw.rect(['!', x=ax[a], y=ay[a], w=m.w, h=h, anchor=an[a]])
 
             pico.input.delay(50)
         }
@@ -112,7 +112,7 @@ do {
 
     ;; short prefix (no descender) in RED
     pico.set.pencil <- [ color=:red, shape=[style=:fill] ]
-    pico.output.draw.text(data.copy(msg@(0, 16)), ['%', x=0.15, y=0.60, w=0, h=0.025, anchor=:W])
+    pico.output.draw.text(data.copy(msg[0, 16]), ['%', x=0.15, y=0.60, w=0, h=0.025, anchor=:W])
     pico.check("text-sizes-08")
 
     ;; full string ('g'/'y' descenders) in CYAN, same anchor

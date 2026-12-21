@@ -17,7 +17,7 @@ do {
         ;; the first `i` pixels
         val ps = []
         loop j in i {
-            set ps@+ = pixels@j
+            set ps[+] = pixels[j]
         }
         pico.output.draw.pixels(ps)
         print(to.stringf("%d pixels", i))
