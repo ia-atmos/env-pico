@@ -90,7 +90,7 @@ task Physics (state) {
     } with {
         loop on :draw {
             if state.clr != nil {
-                pico.set.pencil [ color=state.clr ]
+                pico.set.pencil <- [ color=state.clr ]
                 pico.output.draw.rect(phy_rect(state))
             }
         }

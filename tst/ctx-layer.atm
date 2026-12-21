@@ -3,11 +3,11 @@
 ;; their layers, while another task draws into the world.
 `setenv("PICO_ATM_FRAMES", "20:20", 0);`
 
-pico.open [ title="Ctx Layer" ]
+pico.open <- [ title="Ctx Layer" ]
 val world = pico.layer.world
-pin hud = pico.layer.empty [ up=world, clear=true, dim=['!',w=100,h=10],
+pin hud = pico.layer.empty <- [ up=world, clear=true, dim=['!',w=100,h=10],
     target=['!', x=0, y=0, w=100, h=10, anchor=:NW] ]
-pin map = pico.layer.empty [ up=world, clear=true, dim=['!',w=20,h=20],
+pin map = pico.layer.empty <- [ up=world, clear=true, dim=['!',w=20,h=20],
     target=['!', x=80, y=80, w=20, h=20, anchor=:NW] ]
 
 var n = 0
@@ -23,7 +23,7 @@ val count = \(c) {                      ;; the context `c`, counting
 task Bar (i) {
     loop on :draw {
         assert(pico.get.layer() == hud)
-        pico.output.draw.rect ['!', x=(n+i*10)%100, y=2, w=3, h=3, anchor=:NW]
+        pico.output.draw.rect <- ['!', x=(n+i*10)%100, y=2, w=3, h=3, anchor=:NW]
     }
 }
 
@@ -34,7 +34,7 @@ par :any {
 } with {
     loop on :draw {
         assert(pico.get.layer() == world)
-        pico.output.draw.rect ['!', x=n%100, y=50, w=5, h=5]
+        pico.output.draw.rect <- ['!', x=n%100, y=50, w=5, h=5]
     }
 } with {
     ;; the pool is bound: every task spawned into it lives in the context
@@ -47,7 +47,7 @@ par :any {
     context ctx(map) {
         loop on :draw {
             assert(pico.get.layer() == map)
-            pico.output.draw.pixel ['!', x=n%20, y=10]
+            pico.output.draw.pixel <- ['!', x=n%20, y=10]
         }
     }
 } with {

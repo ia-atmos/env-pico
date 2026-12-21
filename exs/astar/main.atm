@@ -20,7 +20,7 @@ pico.open &[
     title = "A* in threads",
     dim   = ['!', w=W*T, h=H*T],
 ]
-pico.set.scene [ dim=['#', w=W, h=H], tile=['!', w=T, h=T] ]
+pico.set.scene <- [ dim=['#', w=W, h=H], tile=['!', w=T, h=T] ]
 
 math.randomseed()
 
@@ -135,7 +135,7 @@ loop {
         set a.at   = wd.starts@i
         set a.path = []
     }
-    pin walls = pico.layer.pixmap [ pixels=wd.pixels ]
+    pin walls = pico.layer.pixmap <- [ pixels=wd.pixels ]
 
     pin falses = monitor []
 
@@ -145,11 +145,11 @@ loop {
             pico.output.draw.layer(walls, ['%', x=0.5, y=0.5, w=1, h=1])
             loop _,f in flags {
                 val known = lock falses (f) { falses@f }
-                pico.set.pencil [ color=if known => :navy => :white ]
+                pico.set.pencil <- [ color=if known => :navy => :white ]
                 pico.output.draw.rect(tile(f, 3))
             }
             loop _,a in agents {
-                pico.set.pencil [ color=a.color ]
+                pico.set.pencil <- [ color=a.color ]
                 loop _,i in a.path {
                     pico.output.draw.rect(tile(i, 0.4))
                 }
@@ -157,9 +157,9 @@ loop {
             }
             ;; the score of each agent, in its color
             pico.set.pencil &[ color=:black ]
-            pico.output.draw.rect ['%', x=0, y=0, w=0.05+(#agents*0.06), h=0.1, anchor=:NW]
+            pico.output.draw.rect <- ['%', x=0, y=0, w=0.05+(#agents*0.06), h=0.1, anchor=:NW]
             loop i,a in agents {
-                pico.set.pencil [ color=a.color ]
+                pico.set.pencil <- [ color=a.color ]
                 pico.output.draw.text(to.string(a.score)) <- ['%', x=0.05+(i*0.06), y=0.05, h=0.06]
             }
         }
@@ -183,7 +183,7 @@ loop {
             loop {
                 watching 100ms {
                     loop on :draw {
-                        pico.set.pencil [ color=w.color ]
+                        pico.set.pencil <- [ color=w.color ]
                         pico.output.draw.rect(tile(goal, 8))
                     }
                 }

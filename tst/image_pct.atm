@@ -6,8 +6,8 @@ func round (v) {
 }
 
 pico.open()
-pico.set.app [ title="Image - Size - Crop" ]
-pico.set.effect [ color=:white ]
+pico.set.app <- [ title="Image - Size - Crop" ]
+pico.set.effect <- [ color=:white ]
 
 ;; pico.get.image
 do {
@@ -31,7 +31,7 @@ do {
     }
     do {
         ;; the same from the layer of the image
-        pin l = pico.layer.image [ path=IMG ]
+        pin l = pico.layer.image <- [ path=IMG ]
         val dim = pico.get.image(l, '%')
         assert(round(dim.w*100)==48 && round(dim.h*100)==48)
         val pct = ['%', h=0.24]

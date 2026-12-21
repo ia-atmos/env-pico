@@ -1,6 +1,6 @@
 import math
 pico.open()
-pico.set.scene [ dim=['!', w=100, h=100] ]
+pico.set.scene <- [ dim=['!', w=100, h=100] ]
 
 print "pico.in.rect smoke"
 do {

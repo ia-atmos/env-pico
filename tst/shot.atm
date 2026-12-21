@@ -34,7 +34,7 @@ do {
 
 do {
     print "entire screen - 02"
-    pico.set.pencil [ color=['!', r=200, g=0, b=0] ]
+    pico.set.pencil <- [ color=['!', r=200, g=0, b=0] ]
     pico.output.draw.rect(['!', x=30, y=30, w=10, h=10, anchor=:NW])
     pico.set.layer(window)
     val f = pico.output.screenshot(nil, OUT ++ "shot-02.png")
@@ -45,7 +45,7 @@ do {
 
 do {
     print "part of screen (raw)"
-    pico.set.pencil [ color=['!', r=0, g=200, b=0] ]
+    pico.set.pencil <- [ color=['!', r=0, g=200, b=0] ]
     pico.output.draw.rect(['!', x=40, y=5, w=10, h=10, anchor=:NW])
     pico.set.layer(window)
     val f = pico.output.screenshot(nil, ['!', x=0, y=0, w=250, h=150, anchor=:NW])
@@ -57,7 +57,7 @@ do {
 
 do {
     print "part of screen (pct)"
-    pico.set.pencil [ color=['!', r=0, g=0, b=200] ]
+    pico.set.pencil <- [ color=['!', r=0, g=0, b=200] ]
     pico.output.draw.rect(['!', x=50, y=50, w=10, h=10, anchor=:NW])
     ;; the window as an explicit layer, with no switch
     val f = pico.output.screenshot(window, ['%', x=0, y=0, w=0.5, h=0.3, anchor=:NW])
@@ -69,9 +69,9 @@ do {
 
 do {
     print "world layer"
-    pico.set.effect [ color=['!', r=0x10, g=0x10, b=0x10] ]
+    pico.set.effect <- [ color=['!', r=0x10, g=0x10, b=0x10] ]
     pico.output.clear()
-    pico.set.pencil [ color=['!', r=0xFF, g=0x00, b=0x00] ]
+    pico.set.pencil <- [ color=['!', r=0xFF, g=0x00, b=0x00] ]
     pico.output.draw.rect(['!', x=10, y=10, w=30, h=30, anchor=:NW])
     val f = pico.output.screenshot(nil, OUT ++ "shot-world.png")
     assert(f ?? OUT ++ "shot-world.png")
@@ -79,12 +79,12 @@ do {
 }
 
 print "empty layer"
-pin empty1 = pico.layer.empty [ clear=false, dim=['!', w=64, h=32] ]
+pin empty1 = pico.layer.empty <- [ clear=false, dim=['!', w=64, h=32] ]
 do {
     pico.set.layer(empty1)
-    pico.set.effect [ color=['!', r=0x00, g=0x80, b=0x00] ]
+    pico.set.effect <- [ color=['!', r=0x00, g=0x80, b=0x00] ]
     pico.output.clear()
-    pico.set.pencil [ color=['!', r=0xFF, g=0xFF, b=0x00] ]
+    pico.set.pencil <- [ color=['!', r=0xFF, g=0xFF, b=0x00] ]
     pico.output.draw.rect(['!', x=5, y=5, w=10, h=10, anchor=:NW])
     val f = pico.output.screenshot(nil, OUT ++ "shot-empty.png")
     pico.set.layer(world)
@@ -94,7 +94,7 @@ do {
 
 do {
     print "pixmap layer"
-    pin pmap1 = pico.layer.pixmap [ pixels=[
+    pin pmap1 = pico.layer.pixmap <- [ pixels=[
         [[r=255, g=  0, b=  0, a=255], [r=  0, g=255, b=  0, a=255]],
         [[r=  0, g=  0, b=255, a=255], [r=255, g=255, b=  0, a=255]],
     ] ]
@@ -105,7 +105,7 @@ do {
 
 do {
     print "sub layer"
-    pin sub1 = pico.layer.sub [ sup=empty1,
+    pin sub1 = pico.layer.sub <- [ sup=empty1,
         crop=['!', x=0, y=0, w=32, h=16, anchor=:NW] ]
     pico.set.layer(sub1)
     val f = pico.output.screenshot(nil, OUT ++ "shot-sub.png")
@@ -116,7 +116,7 @@ do {
 
 do {
     print "image layer"
-    pin img1 = pico.layer.image [ path="../c/res/open.png" ]
+    pin img1 = pico.layer.image <- [ path="../c/res/open.png" ]
     pico.set.layer(img1)
     val f = pico.output.screenshot(nil, OUT ++ "shot-image.png")
     pico.set.layer(world)
@@ -126,8 +126,8 @@ do {
 
 do {
     print "text layer"
-    pico.set.pencil [ color=['!', r=0xFF, g=0xFF, b=0xFF] ]
-    pin txt1 = pico.layer.text [ dim=['!', h=16], text="hello" ]
+    pico.set.pencil <- [ color=['!', r=0xFF, g=0xFF, b=0xFF] ]
+    pin txt1 = pico.layer.text <- [ dim=['!', h=16], text="hello" ]
     pico.set.layer(txt1)
     val f = pico.output.screenshot(nil, OUT ++ "shot-text.png")
     pico.set.layer(world)
@@ -137,7 +137,7 @@ do {
 
 do {
     print "video layer"
-    pin vid1 = pico.layer.video [ path="../c/res/video.y4m" ]
+    pin vid1 = pico.layer.video <- [ path="../c/res/video.y4m" ]
     pico.set.layer(vid1)
     assert(pico.set.video(vid1, 0) == true)
     val f = pico.output.screenshot(nil, OUT ++ "shot-video.png")
@@ -151,7 +151,7 @@ do {
 ;; 1. capture an existing layer into a new layer; reuses empty1's reference
 do {
     print "screenshot layer - reuse empty1"
-    pin snap = pico.layer.screenshot [ sup=empty1 ]
+    pin snap = pico.layer.screenshot <- [ sup=empty1 ]
     pico.set.layer(snap)
     val f = pico.output.screenshot(nil, OUT ++ "shot-snap-empty.png")
     pico.set.layer(world)
@@ -163,18 +163,18 @@ do {
 do {
     print "screenshot layer - scene round-trip"
 
-    pin red = pico.layer.empty [ dim=['!', w=20, h=20] ]
+    pin red = pico.layer.empty <- [ dim=['!', w=20, h=20] ]
     pico.set.layer(red)
-    pico.set.effect [ color=['!', r=0xFF, g=0, b=0] ]
+    pico.set.effect <- [ color=['!', r=0xFF, g=0, b=0] ]
     pico.output.clear()
 
-    pin blue = pico.layer.empty [ dim=['!', w=20, h=20] ]
+    pin blue = pico.layer.empty <- [ dim=['!', w=20, h=20] ]
     pico.set.layer(blue)
-    pico.set.effect [ color=['!', r=0, g=0, b=0xFF] ]
+    pico.set.effect <- [ color=['!', r=0, g=0, b=0xFF] ]
     pico.output.clear()
 
     pico.set.layer(world)
-    pico.set.effect [ color=['!', r=0x20, g=0x20, b=0x20] ]
+    pico.set.effect <- [ color=['!', r=0x20, g=0x20, b=0x20] ]
     pico.output.clear()
     pico.output.draw.layer(red,  ['!', x=20, y=20, w=20, h=20, anchor=:NW])
     pico.output.draw.layer(blue, ['!', x=50, y=40, w=20, h=20, anchor=:NW])
@@ -182,7 +182,7 @@ do {
     val f1 = pico.output.screenshot(world, OUT ++ "shot-scene.png")
     check(f1, ASR ++ "shot-scene.png")
 
-    pin snap = pico.layer.screenshot [ sup=world ]
+    pin snap = pico.layer.screenshot <- [ sup=world ]
     pico.output.clear()
     pico.output.draw.layer(snap)
     val f2 = pico.output.screenshot(world, OUT ++ "shot-scene-2.png")
@@ -192,7 +192,7 @@ do {
 ;; 3. capture a relative crop; resolves against the source layer (64x32)
 do {
     print "screenshot layer - crop (pct)"
-    pin snap = pico.layer.screenshot [ sup=empty1,
+    pin snap = pico.layer.screenshot <- [ sup=empty1,
         crop=['%', x=0, y=0, w=0.5, h=1.0, anchor=:NW] ]
     pico.set.layer(snap)
     val f = pico.output.screenshot(nil, OUT ++ "shot-snap-half.png")
@@ -207,7 +207,7 @@ do {
 do {
     print "screenshot layer - target (+ crop)"
     val r = ['%', x=1, y=1, w=0.5, h=0.5, anchor=:SE]
-    pin snap = pico.layer.screenshot [ sup=empty1,
+    pin snap = pico.layer.screenshot <- [ sup=empty1,
         crop=['%', x=0, y=0, w=0.5, h=1.0, anchor=:NW], target=r ]
     pico.set.layer(snap)
     val s = pico.get.scene()
@@ -215,7 +215,7 @@ do {
     assert(s.target.x==1 && s.target.y==1)
     assert(s.target.w==0.5 && s.target.h==0.5)
     pico.set.layer(world)
-    pico.set.effect [ color=:black ]
+    pico.set.effect <- [ color=:black ]
     pico.output.clear()
     pico.output.draw.layer(snap)
     val f = pico.output.screenshot(world, OUT ++ "shot-snap-target.png")

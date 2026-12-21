@@ -5,8 +5,8 @@ pico.open &[
     dim   = ['!', w=640, h=480],
 ]
 
-pin up = pico.layer.image [ path="res/bird-up.png" ]
-pin dn = pico.layer.image [ path="res/bird-dn.png" ]
+pin up = pico.layer.image <- [ path="res/bird-up.png" ]
+pin dn = pico.layer.image <- [ path="res/bird-dn.png" ]
 pin dim = pico.get.image(up, ['%', h=0.15])
 
 task Bird (y, speed) {

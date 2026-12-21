@@ -4,7 +4,7 @@
 ;; is an error. Arguments after the second are ignored.
 import vector
 
-pico.open [ title="Input Event" ]
+pico.open <- [ title="Input Event" ]
 pico.set.aids(false)        ;; :quit does not terminate the program
 
 func fails (msg, f) {

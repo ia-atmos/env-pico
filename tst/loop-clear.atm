@@ -4,17 +4,17 @@
 import io
 `setenv("PICO_ATM_FRAMES", "3:20", 0);`
 
-pico.open [ title="Loop clear" ]
+pico.open <- [ title="Loop clear" ]
 
 val OUT   = "../c/tst/out/"
 val world = pico.layer.world
 
 ;; two children of the world, and a detached layer
-pin acc = pico.layer.empty [ up=world, dim=['!',w=40,h=10],
+pin acc = pico.layer.empty <- [ up=world, dim=['!',w=40,h=10],
     target=['!', x=5, y=40, w=40, h=10, anchor=:NW] ]
-pin clr = pico.layer.empty [ up=world, clear=true, dim=['!',w=40,h=10],
+pin clr = pico.layer.empty <- [ up=world, clear=true, dim=['!',w=40,h=10],
     target=['!', x=55, y=40, w=40, h=10, anchor=:NW] ]
-pin other = pico.layer.empty [ dim=['!',w=40,h=10] ]
+pin other = pico.layer.empty <- [ dim=['!',w=40,h=10] ]
 
 func bytes (path) {
     pin f = io.open(path, "rb")

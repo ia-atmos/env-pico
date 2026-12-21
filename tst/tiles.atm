@@ -12,11 +12,11 @@ func mouse_w (x, y) {
 val phy  = ['!', w=160, h=160]
 val log  = ['#', w=4, h=4]
 val tile = ['!', w=4, h=4]
-pico.set.app [ title="Tiles" ]
+pico.set.app <- [ title="Tiles" ]
 pico.set.layer(pico.layer.window)
-pico.set.scene [ dim=phy ]
+pico.set.scene <- [ dim=phy ]
 pico.set.layer(pico.layer.world)
-pico.set.scene [ dim=log, tile=tile ]
+pico.set.scene <- [ dim=log, tile=tile ]
 
 ;; 4x4 pixel white tile
 val white = []
@@ -32,7 +32,7 @@ do {
     print "tile (1,1) NW anchor"
     pico.output.clear()
     val r = ['#', x=1, y=1, w=1, h=1, anchor=:NW]
-    pin buf = pico.layer.pixmap [ pixels=white ]
+    pin buf = pico.layer.pixmap <- [ pixels=white ]
     pico.output.draw.layer(buf, r)
     pico.check("tiles-01")
 }
@@ -42,7 +42,7 @@ do {
     print "tile (2,2) C anchor"
     pico.output.clear()
     val r = ['#', x=2, y=2, w=1, h=1, anchor=:C]
-    pin buf = pico.layer.pixmap [ pixels=white ]
+    pin buf = pico.layer.pixmap <- [ pixels=white ]
     pico.output.draw.layer(buf, r)
     pico.check("tiles-02")
 }
@@ -52,7 +52,7 @@ do {
     print "2x2 tiles (1,1) NW anchor"
     pico.output.clear()
     val r = ['#', x=1, y=1, w=2, h=2, anchor=:NW]
-    pin buf = pico.layer.pixmap [ pixels=white ]
+    pin buf = pico.layer.pixmap <- [ pixels=white ]
     pico.output.draw.layer(buf, r)
     pico.check("tiles-03")
 }
@@ -62,7 +62,7 @@ do {
     print "2x2 tiles (2.5,2.5) C anchor"
     pico.output.clear()
     val r = ['#', x=2.5, y=2.5, w=2, h=2, anchor=:C]
-    pin buf = pico.layer.pixmap [ pixels=white ]
+    pin buf = pico.layer.pixmap <- [ pixels=white ]
     pico.output.draw.layer(buf, r)
     pico.check("tiles-04")
 }

@@ -13,14 +13,14 @@ assert(layer == pico.layer.world)
 
 ;; create bg layer (32x32)
 print "create and switch to layer"
-pin background = pico.layer.empty [ dim=['!', w=32, h=32] ]
+pin background = pico.layer.empty <- [ dim=['!', w=32, h=32] ]
 assert(pico.set.layer(background) == pico.layer.world)
 set layer = pico.get.layer()
 assert(layer == background)
 
 ;; create ui layer (48x48)
 print "switch to another layer"
-pin ui = pico.layer.empty [ dim=['!', w=48, h=48] ]
+pin ui = pico.layer.empty <- [ dim=['!', w=48, h=48] ]
 assert(pico.set.layer(ui) == background)
 set layer = pico.get.layer()
 assert(layer == ui)
@@ -28,7 +28,7 @@ assert(layer == ui)
 ;; draw on bg layer (red background)
 print "draw on layer (no auto-present)"
 pico.set.layer(background)
-pico.set.effect [ color=['!', r=0x80, g=0x00, b=0x00] ]
+pico.set.effect <- [ color=['!', r=0x80, g=0x00, b=0x00] ]
 pico.output.clear()
 pico.output.draw.rect(['%', x=0.5, y=0.5, w=0.5, h=0.5, anchor=:C])
 pico.set.layer(pico.layer.world)
@@ -39,9 +39,9 @@ pico.check("layers-01")
 ;; draw on ui layer (blue background)
 print "draw on ui layer"
 pico.set.layer(ui)
-pico.set.effect [ color=['!', r=0x00, g=0x00, b=0x80] ]
+pico.set.effect <- [ color=['!', r=0x00, g=0x00, b=0x80] ]
 pico.output.clear()
-pico.set.pencil [ color=:green ]
+pico.set.pencil <- [ color=:green ]
 pico.output.draw.rect(['%', x=0.5, y=0.5, w=0.5, h=0.5, anchor=:C])
 pico.set.layer(pico.layer.world)
 pico.output.clear()
@@ -56,7 +56,7 @@ assert(layer == pico.layer.world)
 
 ;; composite layers onto world
 print "draw layers onto world"
-pico.set.effect [ color=:black ]
+pico.set.effect <- [ color=:black ]
 pico.output.clear()
 pico.output.draw.layer(background, ['%', x=1.0/3, y=1.0/3, h=1.0/3, anchor=:C])
 pico.output.draw.layer(ui, ['%', x=2.0/3, y=2.0/3, w=1.0/3, anchor=:C])
@@ -68,21 +68,21 @@ pico.output.present()
 
 ;; layer.empty (content preserved)
 print "layer.empty"
-pin reuse = pico.layer.empty [ dim=['!', w=32, h=32] ]
+pin reuse = pico.layer.empty <- [ dim=['!', w=32, h=32] ]
 pico.set.layer(reuse)
-pico.set.effect [ color=['!', r=0x00, g=0x80, b=0x00] ]
+pico.set.effect <- [ color=['!', r=0x00, g=0x80, b=0x00] ]
 pico.output.clear()
-pico.set.pencil [ color=['!', r=0xFF, g=0xFF, b=0x00] ]
+pico.set.pencil <- [ color=['!', r=0xFF, g=0xFF, b=0x00] ]
 pico.output.draw.rect(['%', x=0.5, y=0.5, w=0.5, h=0.5, anchor=:C])
 pico.set.layer(pico.layer.world)
-pico.set.effect [ color=:black ]
+pico.set.effect <- [ color=:black ]
 pico.output.clear()
 pico.output.draw.layer(reuse, ['%', x=0.5, y=0.5, w=1, h=1, anchor=:C])
 pico.check("layers-04")
 
 ;; layer.pixmap
 print "layer.pixmap"
-pin mybuf = pico.layer.pixmap [ pixels=[
+pin mybuf = pico.layer.pixmap <- [ pixels=[
     [ ['!',r=255,g=0,b=0], ['!',r=0,g=255,b=0]   ],
     [ ['!',r=0,g=0,b=255], ['!',r=255,g=255,b=0] ],
 ] ]
@@ -95,7 +95,7 @@ print "layer.empty: target as dim"
 do {
     ;; world is 100x100; '%' w=0.5,h=0.5 -> 50x50 layer
     val r = ['%', x=0.25, y=0.75, w=0.5, h=0.5, anchor=:C]
-    pin l = pico.layer.empty [ up=pico.layer.world, clear=true, target=r ]
+    pin l = pico.layer.empty <- [ up=pico.layer.world, clear=true, target=r ]
     pico.set.layer(l)
     val s = pico.get.scene()
     assert(s.dim.w==50 && s.dim.h==50)
@@ -111,7 +111,7 @@ do {
     val r = ['%', x=0.5, y=0.5, w=0.25, h=0.25, anchor=:C]
     val px = [ [ ['!',r=0xFF,g=0,b=0], ['!',r=0,g=0xFF,b=0]    ],
                [ ['!',r=0,g=0,b=0xFF], ['!',r=0xFF,g=0xFF,b=0] ] ]
-    pin l = pico.layer.pixmap [ up=pico.layer.world, pixels=px, target=r ]
+    pin l = pico.layer.pixmap <- [ up=pico.layer.world, pixels=px, target=r ]
     pico.set.layer(l)
     val s = pico.get.scene()
     assert(s.target@0 == '%')

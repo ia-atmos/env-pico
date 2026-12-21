@@ -33,7 +33,7 @@ func redraw (name) {
 
 func fill (l, clr) {
     val old = pico.set.layer(l)
-    pico.set.effect [ color=clr ]
+    pico.set.effect <- [ color=clr ]
     pico.output.clear()
     pico.set.layer(old)
 }
@@ -74,8 +74,8 @@ val empty = shot("empty")
 
 print "1. parent dropped before its child"
 do {
-    var parent = pico.layer.empty [ up=world, dim=['!',w=20,h=20], target=HALF ]
-    pin child  = pico.layer.empty [ up=parent, dim=['!',w=4,h=4], target=HALF ]
+    var parent = pico.layer.empty <- [ up=world, dim=['!',w=20,h=20], target=HALF ]
+    pin child  = pico.layer.empty <- [ up=parent, dim=['!',w=4,h=4], target=HALF ]
     fill(parent, :blue)
     fill(child, :red)
     val both = redraw("1-both")
@@ -92,16 +92,16 @@ do {
     pin out = []
     var both
     do {
-        pin parent = pico.layer.empty [ up=world, dim=['!',w=20,h=20], target=HALF ]
+        pin parent = pico.layer.empty <- [ up=world, dim=['!',w=20,h=20], target=HALF ]
         ;; the table of arguments holds a pinned value, with no pin
-        pin child = pico.layer.empty [ up=parent, dim=['!',w=4,h=4], target=HALF ]
+        pin child = pico.layer.empty <- [ up=parent, dim=['!',w=4,h=4], target=HALF ]
         fill(parent, :blue)
         fill(child, :red)
         set both = redraw("2-both")
         assert(both !? empty)
         ;; a child cannot leave the block of its parent
         fails("invalid escape : native pinned at", \{
-            set out.child = pico.layer.empty [ up=parent, dim=['!',w=4,h=4] ]
+            set out.child = pico.layer.empty <- [ up=parent, dim=['!',w=4,h=4] ]
         })
         assert(redraw("2-fail") ?? both)
     }                               ;; the child goes, then the parent
@@ -110,8 +110,8 @@ do {
         ;; the table is pinned before the parent of what it holds: the
         ;; parent is finalized first, and postponed until the child goes
         pin ts = []
-        pin parent = pico.layer.empty [ up=world, dim=['!',w=20,h=20], target=HALF ]
-        set ts.child = pico.layer.empty [ up=parent, dim=['!',w=4,h=4], target=HALF ]
+        pin parent = pico.layer.empty <- [ up=world, dim=['!',w=20,h=20], target=HALF ]
+        set ts.child = pico.layer.empty <- [ up=parent, dim=['!',w=4,h=4], target=HALF ]
         fill(parent, :blue)
         fill(ts.child, :red)
         assert(redraw("2-order") ?? both)
@@ -122,7 +122,7 @@ do {
 print "3. current layer dropped"
 do {
     ;; never pinned: it is only alive as the current layer
-    pico.set.layer(pico.layer.empty [ dim=['!',w=8,h=8] ])
+    pico.set.layer(pico.layer.empty <- [ dim=['!',w=8,h=8] ])
     assert(pico.get.layer() != nil)
     assert(pico.get.layer() != world)
     fails("onto itself", \{ pico.output.draw.layer(pico.get.layer()) })
@@ -139,7 +139,7 @@ do {
 print "4. current layer pinned in a block that ends"
 do {
     do {
-        pin l = pico.layer.empty [ dim=['!',w=8,h=8] ]
+        pin l = pico.layer.empty <- [ dim=['!',w=8,h=8] ]
         val old = pico.set.layer(l)
         assert(old == world)
         assert(pico.get.layer() == l)
@@ -157,8 +157,8 @@ do {
     ;; the current layer is a child, in the block of its parent: the
     ;; child goes first, then the parent
     do {
-        pin parent = pico.layer.empty [ up=world, dim=['!',w=20,h=20], target=HALF ]
-        pin child  = pico.layer.empty [ up=parent, dim=['!',w=4,h=4], target=HALF ]
+        pin parent = pico.layer.empty <- [ up=world, dim=['!',w=20,h=20], target=HALF ]
+        pin child  = pico.layer.empty <- [ up=parent, dim=['!',w=4,h=4], target=HALF ]
         pico.set.layer(child)
     }
     assert(pico.get.layer() == world)
@@ -168,8 +168,8 @@ do {
     ;; (the table is pinned before it): it waits for the child
     do {
         pin ts = []
-        pin parent = pico.layer.empty [ up=world, dim=['!',w=20,h=20], target=HALF ]
-        set ts.child = pico.layer.empty [ up=parent, dim=['!',w=4,h=4], target=HALF ]
+        pin parent = pico.layer.empty <- [ up=world, dim=['!',w=20,h=20], target=HALF ]
+        set ts.child = pico.layer.empty <- [ up=parent, dim=['!',w=4,h=4], target=HALF ]
         pico.set.layer(parent)
     }
     assert(pico.get.layer() == world)
@@ -178,7 +178,7 @@ do {
     ;; the current layer leaves its table: the binding still refers to it,
     ;; as a name, until the end of the block of the table
     do {
-        pin ts = [ l = pico.layer.empty [ dim=['!',w=8,h=8] ] ]
+        pin ts = [ l = pico.layer.empty <- [ dim=['!',w=8,h=8] ] ]
         pico.set.layer(ts.l)
         set ts.l = nil
         assert(pico.get.layer() != world)
@@ -189,21 +189,21 @@ do {
 
     ;; the previous layer that `pico.set.layer` gives back is the world
     do {
-        pin l = pico.layer.empty [ dim=['!',w=8,h=8] ]
+        pin l = pico.layer.empty <- [ dim=['!',w=8,h=8] ]
         pico.set.layer(l)
     }
-    pin l2 = pico.layer.empty [ dim=['!',w=8,h=8] ]
+    pin l2 = pico.layer.empty <- [ dim=['!',w=8,h=8] ]
     assert(pico.set.layer(l2) == world)
     assert(pico.set.layer(world) == l2)
 }
 
 print "5. source of a sub-layer dropped"
 do {
-    pin t = [ src = pico.layer.empty [ dim=['!',w=8,h=8] ] ]
+    pin t = [ src = pico.layer.empty <- [ dim=['!',w=8,h=8] ] ]
     fill(t.src, :green)
-    pin sub = pico.layer.sub [ sup=t.src, crop=['!',x=0,y=0,w=4,h=4,anchor=:NW] ]
+    pin sub = pico.layer.sub <- [ sup=t.src, crop=['!',x=0,y=0,w=4,h=4,anchor=:NW] ]
     fails("sub-layer of a sub-layer", \{
-        pico.layer.sub [ sup=sub, crop=['!',x=0,y=0,w=2,h=2,anchor=:NW] ]
+        pico.layer.sub <- [ sup=sub, crop=['!',x=0,y=0,w=2,h=2,anchor=:NW] ]
     })
     pico.output.clear()
     pico.output.draw.layer(sub, HALF)
@@ -216,9 +216,9 @@ do {
     pico.output.clear()
     do {
         ;; a sub-layer cannot leave the block of its source
-        pin src = pico.layer.empty [ dim=['!',w=8,h=8] ]
+        pin src = pico.layer.empty <- [ dim=['!',w=8,h=8] ]
         fails("invalid escape : native pinned at", \{
-            set t.sub = pico.layer.sub [ sup=src, crop=['!',x=0,y=0,w=4,h=4,anchor=:NW] ]
+            set t.sub = pico.layer.sub <- [ sup=src, crop=['!',x=0,y=0,w=4,h=4,anchor=:NW] ]
         })
     }
 }
@@ -226,7 +226,7 @@ do {
 print "6. sprite sheet: the image lives while a sub-layer does"
 do {
     pin t = [
-        imgs = pico.layer.images [ path="../c/res/open.png", sheet=['#', w=2, h=2] ],
+        imgs = pico.layer.images <- [ path="../c/res/open.png", sheet=['#', w=2, h=2] ],
     ]
     assert(#t.imgs == 4)
     val one = t.imgs@3
@@ -236,7 +236,7 @@ do {
     assert(shot("6-one") !? empty)
     pico.output.clear()
 
-    pin named = pico.layer.images [ path="../c/res/open.png",
+    pin named = pico.layer.images <- [ path="../c/res/open.png",
         sheet=['!', a=['!',x=0,y=0,w=10,h=10,anchor=:NW],
                     b=['!',x=10,y=10,w=20,h=20,anchor=:NW]] ]
     assert(type(named.a) ?? :native && type(named.b) ?? :native && #named==0)
@@ -246,8 +246,8 @@ do {
 
     ;; the sub-layers of a sheet belong to the block of their parent
     do {
-        pin parent = pico.layer.empty [ dim=['!',w=20,h=20] ]
-        pin subs = pico.layer.images [ up=parent, path="../c/res/open.png", sheet=['#', w=2, h=2] ]
+        pin parent = pico.layer.empty <- [ dim=['!',w=20,h=20] ]
+        pin subs = pico.layer.images <- [ up=parent, path="../c/res/open.png", sheet=['#', w=2, h=2] ]
         assert(#subs == 4)
         fails("invalid escape : native pinned at", \{ set t.sub = subs@0 })
     }
@@ -261,16 +261,16 @@ do {
     assert(builtin !? empty)
     pico.output.clear()
     pin dv = pico.font.load("../c/res/DejaVuSans.ttf")
-    pico.set.pencil [ text=[font=dv] ]
+    pico.set.pencil <- [ text=[font=dv] ]
     pico.output.draw.text("abc", TXT)
     val dejavu = shot("7-dejavu")
     assert((dejavu !? empty) && (dejavu !? builtin))
-    pico.set.pencil [ text=[font=true] ]
+    pico.set.pencil <- [ text=[font=true] ]
     pico.output.clear()
 
     do {
         pin f = pico.font.load("../c/res/DejaVuSans.ttf")
-        pico.set.pencil [ text=[font=f] ]          ;; a pinned value in a table, with no pin
+        pico.set.pencil <- [ text=[font=f] ]          ;; a pinned value in a table, with no pin
         assert(pico.get.pencil().text.font == f)
     }                               ;; released: the pencil goes back to the built-in font
     assert(pico.get.pencil().text.font == nil)
@@ -280,12 +280,12 @@ do {
 
     ;; the font of the pencils of two layers, the current one and another
     do {
-        pin l = pico.layer.empty [ up=world, dim=['!',w=40,h=20], target=HALF ]
+        pin l = pico.layer.empty <- [ up=world, dim=['!',w=40,h=20], target=HALF ]
         do {
             pin f = pico.font.load("../c/res/DejaVuSans.ttf")
-            pico.set.pencil [ text=[font=f] ]
+            pico.set.pencil <- [ text=[font=f] ]
             val old = pico.set.layer(l)
-            pico.set.pencil [ text=[font=f] ]
+            pico.set.pencil <- [ text=[font=f] ]
             pico.set.layer(old)
         }
         assert(pico.get.pencil().text.font == nil)
@@ -298,10 +298,10 @@ do {
         pico.output.clear()
         pico.set.layer(l)
         pico.output.clear()
-        pico.set.pencil [ text=[font=true] ]
+        pico.set.pencil <- [ text=[font=true] ]
         pico.output.draw.text("abc", ['!', x=0, y=0, h=10, anchor=:NW])
         pico.set.layer(world)
-        pico.set.pencil [ text=[font=true] ]
+        pico.set.pencil <- [ text=[font=true] ]
         pico.output.draw.text("abc", TXT)
         assert(shot("7-two-true") ?? two)
         pico.output.clear()
@@ -310,27 +310,27 @@ do {
     ;; a current layer and the font of its pencil, in the same block, in
     ;; both orders: the font goes first, or the layer
     do {
-        pin l = pico.layer.empty [ dim=['!',w=40,h=20] ]
+        pin l = pico.layer.empty <- [ dim=['!',w=40,h=20] ]
         pin f = pico.font.load("../c/res/DejaVuSans.ttf")
         pico.set.layer(l)
-        pico.set.pencil [ text=[font=f] ]
+        pico.set.pencil <- [ text=[font=f] ]
     }
     assert(pico.get.layer() == world)
     assert(pico.get.pencil().text.font == nil)
     do {
         pin f = pico.font.load("../c/res/DejaVuSans.ttf")
-        pin l = pico.layer.empty [ dim=['!',w=40,h=20] ]
+        pin l = pico.layer.empty <- [ dim=['!',w=40,h=20] ]
         pico.set.layer(l)
-        pico.set.pencil [ text=[font=f] ]
+        pico.set.pencil <- [ text=[font=f] ]
     }
     assert(pico.get.layer() == world)
     assert(pico.get.pencil().text.font == nil)
 
     ;; the font of a layer that is dropped goes with it
     do {
-        pin l = pico.layer.empty [ dim=['!',w=40,h=20] ]
+        pin l = pico.layer.empty <- [ dim=['!',w=40,h=20] ]
         val old = pico.set.layer(l)
-        pico.set.pencil [ text=[font=pico.font.load("../c/res/DejaVuSans.ttf")] ]
+        pico.set.pencil <- [ text=[font=pico.font.load("../c/res/DejaVuSans.ttf")] ]
         pico.output.draw.text("abc", ['!', x=0, y=0, h=10, anchor=:NW])
         pico.set.layer(old)
     }
@@ -357,27 +357,27 @@ fails("invalid mode \"?\"",    \{ pico.output.draw.rect(["?", x=1, y=1]) })
 fails("expected a char",       \{ pico.output.draw.rect(["%", x=1, y=1]) })
 fails("expected numeric field 'x'", \{ pico.output.draw.rect(['!', y=1]) })
 fails("invalid anchor \"X\"",  \{ pico.output.draw.rect(['!', x=1, y=1, anchor="X"]) })
-fails("invalid color \"xxx\"", \{ pico.set.pencil [ color="xxx" ] })
-fails("invalid style",         \{ pico.set.pencil [ shape=[style="xxx"] ] })
-fails("invalid flip",          \{ pico.set.effect [ flip="xxx" ] })
+fails("invalid color \"xxx\"", \{ pico.set.pencil <- [ color="xxx" ] })
+fails("invalid style",         \{ pico.set.pencil <- [ shape=[style="xxx"] ] })
+fails("invalid flip",          \{ pico.set.effect <- [ flip="xxx" ] })
 fails("invalid event",         \{ pico.input.event("xxx") })
-fails("'dim' required",        \{ pico.layer.empty [] })
-fails("unexpected 'clear'",    \{ pico.layer.empty [ clear=true, dim=['!',w=1,h=1] ] })
-fails("required 'path'",       \{ pico.layer.image [] })
-fails("cannot open file",      \{ pico.layer.image [ path="no-such.png" ] })
-fails("required 'text'",       \{ pico.layer.text [ dim=['!',h=10] ] })
-fails("expected row tables",   \{ pico.layer.pixmap [ pixels=[1,2] ] })
+fails("'dim' required",        \{ pico.layer.empty <- [] })
+fails("unexpected 'clear'",    \{ pico.layer.empty <- [ clear=true, dim=['!',w=1,h=1] ] })
+fails("required 'path'",       \{ pico.layer.image <- [] })
+fails("cannot open file",      \{ pico.layer.image <- [ path="no-such.png" ] })
+fails("required 'text'",       \{ pico.layer.text <- [ dim=['!',h=10] ] })
+fails("expected row tables",   \{ pico.layer.pixmap <- [ pixels=[1,2] ] })
 fails("cannot host children",  \{
-    pin img = pico.layer.image [ path="../c/res/open.png" ]
-    pico.layer.empty [ up=img, dim=['!',w=1,h=1] ]
+    pin img = pico.layer.image <- [ path="../c/res/open.png" ]
+    pico.layer.empty <- [ up=img, dim=['!',w=1,h=1] ]
 })
 assert(redraw("8-none") ?? empty)
 
 print "9. use after pico.close"
-pin kept  = pico.layer.empty [ up=world, dim=['!',w=8,h=8] ]
+pin kept  = pico.layer.empty <- [ up=world, dim=['!',w=8,h=8] ]
 pin kfont = pico.font.load("../c/res/DejaVuSans.ttf")
 pin ksnd  = pico.sound.load("../c/res/start.wav")
-pin ksub  = pico.layer.sub [ sup=kept, crop=['!',x=0,y=0,w=4,h=4,anchor=:NW] ]
+pin ksub  = pico.layer.sub <- [ sup=kept, crop=['!',x=0,y=0,w=4,h=4,anchor=:NW] ]
 pico.set.layer(kept)
 pico.close()
 fails("pico is not open", \{ pico.set.layer(kept) })
@@ -385,13 +385,13 @@ fails("pico is not open", \{ pico.output.draw.layer(kept) })
 fails("pico is not open", pico.get.layer)
 
 print "10. open again: the values from before are invalid"
-pico.open [ title="Life", show=true ]
+pico.open <- [ title="Life", show=true ]
 assert(pico.get.app().title ?? ("Life"))
 fails("invalid layer", \{ pico.set.layer(kept) })
 fails("invalid layer", \{ pico.set.layer(world) })
 fails("invalid layer", \{ pico.output.draw.layer(ksub) })
-fails("invalid layer", \{ pico.layer.empty [ up=kept, dim=['!',w=1,h=1] ] })
-fails("invalid font",  \{ pico.set.pencil [ text=[font=kfont] ] })
+fails("invalid layer", \{ pico.layer.empty <- [ up=kept, dim=['!',w=1,h=1] ] })
+fails("invalid font",  \{ pico.set.pencil <- [ text=[font=kfont] ] })
 fails("invalid sound", \{ pico.output.sound(ksnd) })
 set world = pico.layer.world
 assert(pico.get.layer() == world)
@@ -399,10 +399,10 @@ pico.output.clear()
 assert(shot("10-empty") ?? empty)
 
 print "11. termination with values alive and pico open"
-pin last1 = pico.layer.empty [ up=world, dim=['!',w=8,h=8] ]
-pin last2 = pico.layer.empty [ up=last1, dim=['!',w=2,h=2] ]
-pin last3 = pico.layer.sub [ sup=last1, crop=['!',x=0,y=0,w=4,h=4,anchor=:NW] ]
+pin last1 = pico.layer.empty <- [ up=world, dim=['!',w=8,h=8] ]
+pin last2 = pico.layer.empty <- [ up=last1, dim=['!',w=2,h=2] ]
+pin last3 = pico.layer.sub <- [ sup=last1, crop=['!',x=0,y=0,w=4,h=4,anchor=:NW] ]
 pin last4 = pico.font.load("../c/res/DejaVuSans.ttf")
 pico.set.layer(last2)
-pico.set.pencil [ text=[font=last4] ]
+pico.set.pencil <- [ text=[font=last4] ]
 print "ok"

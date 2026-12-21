@@ -6,9 +6,9 @@ pico.open()
 val phy = ['!', w=200, h=200]
 val log = ['!', w=100, h=100]
 pico.set.layer(pico.layer.window)
-pico.set.scene [ dim=phy ]
+pico.set.scene <- [ dim=phy ]
 pico.set.layer(pico.layer.world)
-pico.set.scene [ dim=log ]
+pico.set.scene <- [ dim=log ]
 
 print "pico.vs.pos.rect (cur vs cur, 2-arg)"
 do {
@@ -50,7 +50,7 @@ do {
 }
 
 print "child layer projection (4-arg)"
-pin sub_vs = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
+pin sub_vs = pico.layer.empty <- [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
 
     print("", "pos in sub vs rect in cur")
@@ -70,8 +70,8 @@ do {
 }
 
 print "rect_rect bounds (2-string)"
-pin sub_a = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
-pin sub_b = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
+pin sub_a = pico.layer.empty <- [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
+pin sub_b = pico.layer.empty <- [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
     ;; two direct children of world; cur is world
     ;; both default scene.dst fills world; bounds overlap
@@ -169,7 +169,7 @@ do {
 }
 
 print "deep descendant (grandchild)"
-pin sub_sub_vs = pico.layer.empty [ up=sub_vs, clear=true, dim=['!', w=25, h=25] ]
+pin sub_sub_vs = pico.layer.empty <- [ up=sub_vs, clear=true, dim=['!', w=25, h=25] ]
 do {
     ;; sub_sub:10,10 -> sub_vs:20,20 -> world:40,40 (scale 4x)
     val p1 = ['!', x=10, y=10, anchor=:NW]
@@ -221,7 +221,7 @@ print "deep descendant w/ NON-full scene.dst (default-r vs explicit-r)"
 ;; sub_vs (50x50) fills world (100x100), scale 2x.
 ;; sub_sub_tight covers only top-left 10x10 of sub_vs ->
 ;; top-left 20x20 of world after projection.
-pin sub_sub_tight = pico.layer.empty [ up=sub_vs, clear=true,
+pin sub_sub_tight = pico.layer.empty <- [ up=sub_vs, clear=true,
     target=['!', x=0, y=0, w=10, h=10, anchor=:NW] ]
 do {
 
@@ -247,14 +247,14 @@ do {
 }
 
 print "detached layer w/ target (reference = current layer)"
-pin det_vs = pico.layer.empty [ dim=['!', w=50, h=50] ]
-pin att_vs = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
+pin det_vs = pico.layer.empty <- [ dim=['!', w=50, h=50] ]
+pin att_vs = pico.layer.empty <- [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
     ;; det 50x50, target = world (10,10,40,40); the reference frame is
     ;; resolved at vs time against the current layer (world). Mirrors a
     ;; manual draw.layer(det, target) blit.
     pico.set.layer(det_vs)
-    pico.set.scene [ target = ['!', x=10, y=10, w=40, h=40, anchor=:NW] ]
+    pico.set.scene <- [ target = ['!', x=10, y=10, w=40, h=40, anchor=:NW] ]
     pico.set.layer(pico.layer.world)
 
     print("", "p in world vs det bounds (r2=nil)")
@@ -271,7 +271,7 @@ do {
 
     print("", "detached matches attached sibling")
     pico.set.layer(att_vs)
-    pico.set.scene [ target = ['!', x=10, y=10, w=40, h=40, anchor=:NW] ]
+    pico.set.scene <- [ target = ['!', x=10, y=10, w=40, h=40, anchor=:NW] ]
     pico.set.layer(pico.layer.world)
     assert(pico.vs.pos.rect(nil, p_in,  det_vs, nil) ==
            pico.vs.pos.rect(nil, p_in,  att_vs, nil))
@@ -280,13 +280,13 @@ do {
 }
 
 print "detached target: lazy aspect-fill and '%' mode"
-pin det_asp = pico.layer.empty [ dim=['!', w=50, h=50] ]
-pin det_pct = pico.layer.empty [ dim=['!', w=50, h=50] ]
+pin det_asp = pico.layer.empty <- [ dim=['!', w=50, h=50] ]
+pin det_pct = pico.layer.empty <- [ dim=['!', w=50, h=50] ]
 do {
     print("", "h=0 aspect-fills lazily from the layer dim")
     ;; det_asp dim 50x50 (1:1): (10,10,40,0) fills to (10,10,40,40)
     pico.set.layer(det_asp)
-    pico.set.scene [ target = ['!', x=10, y=10, w=40, h=0, anchor=:NW] ]
+    pico.set.scene <- [ target = ['!', x=10, y=10, w=40, h=0, anchor=:NW] ]
     pico.set.layer(pico.layer.world)
     val p_in  = ['!', x=20, y=20, anchor=:NW]
     val p_out = ['!', x=20, y=60, anchor=:NW]
@@ -296,7 +296,7 @@ do {
     print("", "'%' target resolves against the current layer")
     ;; world 100x100: (0.5,0.5,0.4,0.4) C -> (30,30,40,40)
     pico.set.layer(det_pct)
-    pico.set.scene [ target = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=:C] ]
+    pico.set.scene <- [ target = ['%', x=0.5, y=0.5, w=0.4, h=0.4, anchor=:C] ]
     pico.set.layer(pico.layer.world)
     val q_in  = ['!', x=35, y=35, anchor=:NW]
     val q_out = ['!', x=75, y=75, anchor=:NW]
@@ -305,16 +305,16 @@ do {
 }
 
 print "attached target re-resolves on parent resize (lazy)"
-pin att_lazy = pico.layer.empty [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
+pin att_lazy = pico.layer.empty <- [ up=pico.layer.world, clear=true, dim=['!', w=50, h=50] ]
 do {
     ;; world 100x100: (0,0,50,50); p (75,75) outside
     pico.set.layer(att_lazy)
-    pico.set.scene [ target = ['%', x=0, y=0, w=0.5, h=0, anchor=:NW] ]
+    pico.set.scene <- [ target = ['%', x=0, y=0, w=0.5, h=0, anchor=:NW] ]
     pico.set.layer(pico.layer.world)
     val p = ['!', x=75, y=75, anchor=:NW]
     assert(!   pico.vs.pos.rect(nil, p, att_lazy, nil))
     ;; world 200x200: same target now (0,0,100,100); p inside
-    pico.set.scene [ dim = ['!', w=200, h=200] ]
+    pico.set.scene <- [ dim = ['!', w=200, h=200] ]
     assert(pico.vs.pos.rect(nil, p, att_lazy, nil))
 }
 

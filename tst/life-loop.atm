@@ -4,7 +4,7 @@
 import io
 `setenv("PICO_ATM_FRAMES", "4:20", 0);`
 
-pico.open [ title="Life loop" ]
+pico.open <- [ title="Life loop" ]
 
 val OUT   = "../c/tst/out/"
 val FONT  = "../c/res/DejaVuSans.ttf"
@@ -29,16 +29,16 @@ par :any {
         set frames = frames + 1
         assert(pico.get.layer() == world, "current layer not the world")
         do {
-            pin l = pico.layer.empty [ dim=['!',w=40,h=20] ]
+            pin l = pico.layer.empty <- [ dim=['!',w=40,h=20] ]
             pin f = pico.font.load(FONT)
             pico.set.layer(l)
-            pico.set.pencil [ text=[font=f] ]
+            pico.set.pencil <- [ text=[font=f] ]
             pico.output.draw.text("abc", ['!', x=0, y=0, h=10, anchor=:NW])
         }
         assert(pico.get.layer() == world)
         do {
             pin f = pico.font.load(FONT)
-            pico.set.pencil [ text=[font=f] ]
+            pico.set.pencil <- [ text=[font=f] ]
             assert(pico.get.pencil().text.font == f)
         }
         assert(pico.get.pencil().text.font == nil)
@@ -47,7 +47,7 @@ par :any {
 } with {
     ;; current from the start, released in the first `:frame`
     do {
-        pin l = pico.layer.empty [ dim=['!',w=8,h=8] ]
+        pin l = pico.layer.empty <- [ dim=['!',w=8,h=8] ]
         pico.set.layer(l)
         await :frame
     }

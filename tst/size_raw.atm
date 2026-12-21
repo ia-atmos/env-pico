@@ -1,5 +1,5 @@
 pico.open()
-pico.set.app [ title="Size - Fullscreen" ]
+pico.set.app <- [ title="Size - Fullscreen" ]
 
 pico.set.layer(pico.layer.window)
 val phy = pico.get.scene().dim
@@ -16,7 +16,7 @@ print "WINDOW"
 do {
     print "normal"
     pico.set.layer(pico.layer.window)
-    pico.set.scene [ dim=phy ]
+    pico.set.scene <- [ dim=phy ]
     pico.set.layer(pico.layer.world)
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -27,7 +27,7 @@ do {
     print "double"
     val dim = ['!', w=phy.w*2, h=phy.h*2]
     pico.set.layer(pico.layer.window)
-    pico.set.scene [ dim=dim ]
+    pico.set.scene <- [ dim=dim ]
     pico.set.layer(pico.layer.world)
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -38,7 +38,7 @@ do {
     print "half"
     val dim = ['!', w=phy.w/2, h=phy.h/2]
     pico.set.layer(pico.layer.window)
-    pico.set.scene [ dim=dim ]
+    pico.set.scene <- [ dim=dim ]
     pico.set.layer(pico.layer.world)
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -48,7 +48,7 @@ do {
 do {
     print "normal"
     pico.set.layer(pico.layer.window)
-    pico.set.scene [ dim=phy ]
+    pico.set.scene <- [ dim=phy ]
     pico.set.layer(pico.layer.world)
     pico.output.clear()
     pico.output.draw.rect(r)
@@ -58,7 +58,7 @@ do {
 ;; phy: normal -> full -> normal
 do {
     print "full"
-    pico.set.app [ fullscreen=true ]
+    pico.set.app <- [ fullscreen=true ]
     ;; the window layer follows the display
     pico.set.layer(pico.layer.window)
     val d = pico.get.scene().dim
@@ -72,7 +72,7 @@ do {
 
 do {
     print "normal"
-    pico.set.app [ fullscreen=false ]
+    pico.set.app <- [ fullscreen=false ]
     ;; and gets its previous dim back
     pico.set.layer(pico.layer.window)
     val d = pico.get.scene().dim
@@ -89,7 +89,7 @@ do {
 print "WORLD"
 do {
     print "normal"
-    pico.set.scene [ dim=log ]
+    pico.set.scene <- [ dim=log ]
     pico.output.clear()
     pico.output.draw.rect(r)
     pico.check("size_raw-07")
@@ -98,7 +98,7 @@ do {
 do {
     print "double"
     val dim = ['!', w=log.w*2, h=log.h*2]
-    pico.set.scene [ dim=dim ]
+    pico.set.scene <- [ dim=dim ]
     pico.output.clear()
     val r2 = ['!', x=log.w-25, y=log.h-25, w=50, h=50, anchor=:NW]
     pico.output.draw.rect(r2)
@@ -108,7 +108,7 @@ do {
 do {
     print "half"
     val dim = ['!', w=log.w/2, h=log.h/2]
-    pico.set.scene [ dim=dim ]
+    pico.set.scene <- [ dim=dim ]
     pico.output.clear()
     val r2 = ['!', x=log.w/4-25, y=log.w/4-25, w=50, h=50, anchor=:NW]
     pico.output.draw.rect(r2)
@@ -117,7 +117,7 @@ do {
 
 do {
     print "normal"
-    pico.set.scene [ dim=log ]
+    pico.set.scene <- [ dim=log ]
     pico.output.clear()
     pico.output.draw.rect(r)
     pico.check("size_raw-10")

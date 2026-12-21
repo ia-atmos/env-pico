@@ -4,7 +4,7 @@
 `setenv("PICO_ATM_FRAMES", "8:20", 0);`
 `setenv("PICO_ATM_RESIZE", "3:400:200,6:300:300", 0);`
 
-pico.open [ title="Env Resize" ]
+pico.open <- [ title="Env Resize" ]
 val window = pico.layer.window
 
 func wdim () {

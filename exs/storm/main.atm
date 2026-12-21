@@ -4,7 +4,7 @@ pico.open &[
     title = "Storm",
     dim   = ['!', w=640, h=480],
 ]
-pico.set.effect [ color=[ r=0x21, g=0x2C, b=0x34 ] ]
+pico.set.effect <- [ color=[ r=0x21, g=0x2C, b=0x34 ] ]
 
 math.randomseed()
 

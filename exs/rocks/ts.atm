@@ -1,13 +1,13 @@
 import math
 
-pin meteors = pico.layer.images [
+pin meteors = pico.layer.images <- [
     path  = "imgs/meteor.gif",
     sheet = ['#', w=6, h=1],
 ]
 
 pin ships = [
     L = [
-        frames = pico.layer.images [
+        frames = pico.layer.images <- [
             path  = "imgs/ship-L.gif",
             sheet = ['#', w=1, h=4],
         ],
@@ -23,7 +23,7 @@ pin ships = [
         ],
     ],
     R = [
-        frames = pico.layer.images [
+        frames = pico.layer.images <- [
             path  = "imgs/ship-R.gif",
             sheet = ['#', w=1, h=4],
         ],
@@ -146,7 +146,7 @@ task Ship (shots) {
     watching :collided {
         par {
             loop on :key.dn &[key=V.ctl.shot] {
-                spawn @shots Shot [
+                spawn @shots Shot <- [
                     me  = me,
                     pos = pub.rect,
                     vy  = vel.y,
@@ -180,7 +180,7 @@ task Ship (shots) {
         } with {
             loop on :draw {
                 pico.set.pencil &[ color=:red ]
-                pico.output.draw.oval [ '%', x=pub.rect.x, y=pub.rect.y, w=d, h=d ]
+                pico.output.draw.oval <- [ '%', x=pub.rect.x, y=pub.rect.y, w=d, h=d ]
             }
         }
     }

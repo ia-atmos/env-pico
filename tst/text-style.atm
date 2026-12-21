@@ -1,35 +1,35 @@
 ;; bold and italic synthesized from one font file
 pico.open()
-pico.set.app [ title="Text Style" ]
-pico.set.pencil [ text=[font="../c/res/DejaVuSans.ttf", smooth=true] ]
+pico.set.app <- [ title="Text Style" ]
+pico.set.pencil <- [ text=[font="../c/res/DejaVuSans.ttf", smooth=true] ]
 
 val p = pico.get.pencil()
 assert(p.text.bold==false && p.text.italic==false && p.shape.style==:fill)
 pico.output.clear()
 pico.output.draw.text("Plain", ['%', x=0.5, y=0.2, w=0, h=0.12, anchor=:C])
-pico.set.pencil [ text=[bold=true] ]
+pico.set.pencil <- [ text=[bold=true] ]
 assert(pico.get.pencil().text.bold == true)
 pico.output.draw.text("Bold", ['%', x=0.5, y=0.4, w=0, h=0.12, anchor=:C])
-pico.set.pencil [ text=[bold=false, italic=true] ]
+pico.set.pencil <- [ text=[bold=false, italic=true] ]
 assert(pico.get.pencil().text.italic == true)
 pico.output.draw.text("Italic", ['%', x=0.5, y=0.6, w=0, h=0.12, anchor=:C])
-pico.set.pencil [ text=[bold=true] ]
+pico.set.pencil <- [ text=[bold=true] ]
 pico.output.draw.text("Both", ['%', x=0.5, y=0.8, w=0, h=0.12, anchor=:C])
 pico.check("text-style-01")
 
 ;; bold is wider; plain again is unchanged
-pico.set.pencil [ text=[bold=false, italic=false] ]
+pico.set.pencil <- [ text=[bold=false, italic=false] ]
 val a = pico.get.text("Width", ['!', h=20])
-pico.set.pencil [ text=[bold=true] ]
+pico.set.pencil <- [ text=[bold=true] ]
 val b = pico.get.text("Width", ['!', h=20])
 assert(b.w>a.w && b.h==a.h)
-pico.set.pencil [ text=[bold=false] ]
+pico.set.pencil <- [ text=[bold=false] ]
 val c = pico.get.text("Width", ['!', h=20])
 assert(c.w==a.w && c.h==a.h)
 
 ;; a text layer takes them too
-pico.set.pencil [ text=[italic=true] ]
-pin l = pico.layer.text [ dim=['!', h=20], text="Width" ]
+pico.set.pencil <- [ text=[italic=true] ]
+pin l = pico.layer.text <- [ dim=['!', h=20], text="Width" ]
 pico.set.layer(l)
 val d = pico.get.scene().dim
 pico.set.layer(pico.layer.world)

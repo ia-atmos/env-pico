@@ -3,8 +3,8 @@
 ;; `:prelude.h` of the environment.
 val draw = import "mod/draw.atm"
 
-pico.open [ title="Import" ]
-pico.set.pencil [ color=:red ]
+pico.open <- [ title="Import" ]
+pico.set.pencil <- [ color=:red ]
 draw.square(20, 20)                 ;; native, in the module
 draw.dot(70, 70)                    ;; Atmos, in the module
 pico.check("import-01")

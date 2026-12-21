@@ -3,7 +3,7 @@ import is, vector
 val IMG = "../c/res/open.png"
 
 pico.open()
-pico.set.app [ title="Get - Pixmap" ]
+pico.set.app <- [ title="Get - Pixmap" ]
 
 ;; an image file: [w=, h=, data=bytes], RGBA, rows from top to bottom
 val img = pico.get.pixmap(IMG)
@@ -23,20 +23,20 @@ do {
 
 ;; the layer of the same image: the same pixels, alpha included
 do {
-    pin l = pico.layer.image [ path=IMG ]
+    pin l = pico.layer.image <- [ path=IMG ]
     assert(is.deep(pico.get.pixmap(l).data, img.data))
 }
 
 ;; layer.pixmap takes what get.pixmap gives: the round trip is exact
 do {
-    pin l = pico.layer.pixmap [ pixels=img ]
+    pin l = pico.layer.pixmap <- [ pixels=img ]
     val p = pico.get.pixmap(l)
     assert(p.w==48 && p.h==48 && is.deep(p.data, img.data))
 }
 
 ;; a matrix of colors gives its bytes
 do {
-    pin l = pico.layer.pixmap [ pixels=[
+    pin l = pico.layer.pixmap <- [ pixels=[
         [:red, pico.color.alpha(:blue, 0x80)],
     ] ]
     val p = pico.get.pixmap(l)
@@ -47,7 +47,7 @@ do {
 
 ;; the world: what was drawn
 do {
-    pico.set.pencil [ color=:red ]
+    pico.set.pencil <- [ color=:red ]
     pico.output.clear()
     pico.output.draw.rect(['!', x=0, y=0, w=2, h=2, anchor=:NW])
     val p = pico.get.pixmap(pico.layer.world, ['!', x=0, y=0, w=3, h=1, anchor=:NW])
@@ -59,7 +59,7 @@ do {
 
 ;; errors
 do {
-    val ok1, err1 = catch true { pico.layer.pixmap [ pixels=[w=2, h=2, data="abc"] ] }
+    val ok1, err1 = catch true { pico.layer.pixmap <- [ pixels=[w=2, h=2, data="abc"] ] }
     assert(!ok1 && vector.find(err1, "expected w*h*4 bytes"))
     val ok2, err2 = catch true { pico.get.pixmap(['!', w=1, h=1], IMG) }
     assert(!ok2)

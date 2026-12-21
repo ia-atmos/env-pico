@@ -1,5 +1,5 @@
 pico.open()
-pico.set.scene [ dim=['!', w=100, h=100] ]
+pico.set.scene <- [ dim=['!', w=100, h=100] ]
 
 val world  = pico.layer.world
 val window = pico.layer.window
@@ -46,7 +46,7 @@ do {
 
 print "pico.cv.* sub-layer 2-hop walk"
 ;; (declared outside the block: the layer is used by the next sections)
-pin sub_cv = pico.layer.empty [ up=world, clear=true, dim=['!', w=50, h=50] ]
+pin sub_cv = pico.layer.empty <- [ up=world, clear=true, dim=['!', w=50, h=50] ]
 do {
     pico.set.layer(sub_cv)
 
@@ -115,8 +115,8 @@ print "pico.cv.* sibling projection (via cur)"
 ;; Default scene.dst fills cur, so they overlap entirely.
 ;; A point at (5,10) in sub_a maps to (10,20) in world maps to (5,10) in sub_b.
 ;; (declared outside the block: the layers remain attached, as in Lua)
-pin sib_a = pico.layer.empty [ up=world, clear=true, dim=['!', w=50, h=50] ]
-pin sib_b = pico.layer.empty [ up=world, clear=true, dim=['!', w=50, h=50] ]
+pin sib_a = pico.layer.empty <- [ up=world, clear=true, dim=['!', w=50, h=50] ]
+pin sib_b = pico.layer.empty <- [ up=world, clear=true, dim=['!', w=50, h=50] ]
 do {
     print("", "pos sib_a -> sib_b")
     val p = pico.cv.pos(sib_b, '!', sib_a, ['!', x=5, y=10])
@@ -135,9 +135,9 @@ print "pico.cv.* deep 4-layer (window > world > A > B), default anchor C"
 ;; (+25) -> 47,57; through window (5x) -> 235,285. Reported as 235.5,285.5
 ;; after the +0.5 C echo.
 ;; (declared outside the block: the layers remain attached, as in Lua)
-pin A = pico.layer.empty [ up=world, clear=true,
+pin A = pico.layer.empty <- [ up=world, clear=true,
     target=['%', x=0.5, y=0.5, w=0.5, h=0.5] ]
-pin B = pico.layer.empty [ up=A, clear=true,
+pin B = pico.layer.empty <- [ up=A, clear=true,
     target=['%', x=0.5, y=0.5, w=0.5, h=0.5] ]
 do {
     pico.set.layer(B)
@@ -204,7 +204,7 @@ do {
     ;; world 10x20 -> window px 50x100 -> window tiles 5x10
     print("", "dim with '#'")
     pico.set.layer(window)
-    pico.set.scene [ tile=['!', w=10, h=10] ]
+    pico.set.scene <- [ tile=['!', w=10, h=10] ]
     pico.set.layer(world)
     set out = pico.cv.dim(window, '#', ['!', w=10, h=20])
     assert(out && out@0=='#' && out.w==5 && out.h==10)

@@ -1,21 +1,21 @@
 import vector
 pico.open()
-pico.set.app [ title="Get-Set" ]
+pico.set.app <- [ title="Get-Set" ]
 pico.set.layer(pico.layer.window)
-pico.set.scene [ dim=['!', w=640, h=480] ]
+pico.set.scene <- [ dim=['!', w=640, h=480] ]
 pico.set.layer(pico.layer.world)
-pico.set.scene [ dim=['!', w=64, h=48] ]
+pico.set.scene <- [ dim=['!', w=64, h=48] ]
 
 ;; color_clear
 print "color_clear"
 do {
-    pico.set.effect [ color=:red ]
+    pico.set.effect <- [ color=:red ]
     var c = pico.get.effect().color
     assert(c.r==255 && c.g==0 && c.b==0 && c.a==255)
-    pico.set.effect [ color=:blue ]
+    pico.set.effect <- [ color=:blue ]
     set c = pico.get.effect().color
     assert(c.r==0 && c.g==0 && c.b==255 && c.a==255)
-    pico.set.effect [ color=:black ]
+    pico.set.effect <- [ color=:black ]
     set c = pico.get.effect().color
     assert(c.r==0 && c.g==0 && c.b==0 && c.a==255)
 }
@@ -23,10 +23,10 @@ do {
 ;; color_clear with alpha
 print "color_clear_alpha"
 do {
-    pico.set.effect [ color=['!', r=0, g=0, b=255, a=128] ]
+    pico.set.effect <- [ color=['!', r=0, g=0, b=255, a=128] ]
     var c = pico.get.effect().color
     assert(c.r==0 && c.g==0 && c.b==255 && c.a==128)
-    pico.set.effect [ color=['!', r=255, g=0, b=0, a=0] ]
+    pico.set.effect <- [ color=['!', r=255, g=0, b=0, a=0] ]
     set c = pico.get.effect().color
     assert(c.r==255 && c.g==0 && c.b==0 && c.a==0)
 }
@@ -34,13 +34,13 @@ do {
 ;; color_draw
 print "color_draw"
 do {
-    pico.set.pencil [ color=:green ]
+    pico.set.pencil <- [ color=:green ]
     var c = pico.get.pencil().color
     assert(c.r==0 && c.g==255 && c.b==0)
-    pico.set.pencil [ color=:yellow ]
+    pico.set.pencil <- [ color=:yellow ]
     set c = pico.get.pencil().color
     assert(c.r==255 && c.g==255 && c.b==0)
-    pico.set.pencil [ color=:white ]
+    pico.set.pencil <- [ color=:white ]
     set c = pico.get.pencil().color
     assert(c.r==255 && c.g==255 && c.b==255)
 }
@@ -48,34 +48,34 @@ do {
 ;; style
 print "style"
 do {
-    pico.set.pencil [ shape=[style=:fill] ]
+    pico.set.pencil <- [ shape=[style=:fill] ]
     assert(pico.get.pencil().shape.style == :fill)
-    pico.set.pencil [ shape=[style=:stroke] ]
+    pico.set.pencil <- [ shape=[style=:stroke] ]
     assert(pico.get.pencil().shape.style == :stroke)
-    pico.set.pencil [ shape=[style=:fill] ]
+    pico.set.pencil <- [ shape=[style=:fill] ]
     assert(pico.get.pencil().shape.style == :fill)
 }
 
 ;; pencil: the parts `shape` and `text`, fields not given keep their values
 print "pencil parts"
 do {
-    pico.set.pencil [ color=:red, shape=[style=:stroke], text=[bold=true, smooth=true] ]
-    pico.set.pencil [ text=[italic=true] ]          ;; only italic changes
+    pico.set.pencil <- [ color=:red, shape=[style=:stroke], text=[bold=true, smooth=true] ]
+    pico.set.pencil <- [ text=[italic=true] ]          ;; only italic changes
     val p = pico.get.pencil()
     assert(p.color.r==255 && p.color.g==0)
     assert(p.shape.style == :stroke)
     assert(p.text.bold==true && p.text.italic==true && p.text.smooth==true)
     assert(p.text.font == nil)
-    pico.set.pencil [ color=:white, shape=[style=:fill], text=[bold=false, italic=false, smooth=false] ]
+    pico.set.pencil <- [ color=:white, shape=[style=:fill], text=[bold=false, italic=false, smooth=false] ]
 
     ;; the fields of before the split say where they went
     val func fails (msg, f) {
         val ok, err = catch true { f() }
         assert(!ok && vector.find(err, msg), "expected error : " ++ msg)
     }
-    fails("unexpected field 'style' : expected in 'shape'", \{ pico.set.pencil [ style=:fill ] })
-    fails("unexpected field 'bold' : expected in 'text'",   \{ pico.set.pencil [ bold=true ] })
-    fails("expected", \{ pico.set.pencil [ text=10 ] })
+    fails("unexpected field 'style' : expected in 'shape'", \{ pico.set.pencil <- [ style=:fill ] })
+    fails("unexpected field 'bold' : expected in 'text'",   \{ pico.set.pencil <- [ bold=true ] })
+    fails("expected", \{ pico.set.pencil <- [ text=10 ] })
     assert(pico.get.pencil().shape.style == :fill)  ;; nothing changed on an error
 }
 
@@ -89,16 +89,16 @@ do {
     assert(v.source@0=='%' && v.source.x==0.5 && v.source.y==0.5 && v.source.w==1 && v.source.h==1)
     assert(v.clip@0=='%' && v.clip.x==0.5 && v.clip.y==0.5 && v.clip.w==1 && v.clip.h==1)
 
-    pico.set.scene [ target=['%', x=0.5, y=0.5, w=0.5, h=0.5, anchor=:C] ]
+    pico.set.scene <- [ target=['%', x=0.5, y=0.5, w=0.5, h=0.5, anchor=:C] ]
     set v = pico.get.scene()
     assert(v.target.w==0.5 && v.target.h==0.5)
 
-    pico.set.scene [ source=['%', x=0.6, y=0.4, w=0.8, h=0.8, anchor=:C] ]
+    pico.set.scene <- [ source=['%', x=0.6, y=0.4, w=0.8, h=0.8, anchor=:C] ]
     set v = pico.get.scene()
     assert(pico.equal(v.source.x,0.6) && pico.equal(v.source.y,0.4))
 
     ;; restore
-    pico.set.scene [
+    pico.set.scene <- [
         target=['%', x=0.5, y=0.5, w=1, h=1, anchor=:C],
         source=['%', x=0.5, y=0.5, w=1, h=1, anchor=:C],
     ]
@@ -108,7 +108,7 @@ do {
 print "window roundtrip"
 do {
     pico.set.layer(pico.layer.window)
-    pico.set.effect [ color=['!', r=0x12, g=0x34, b=0x56, a=0x78] ]
+    pico.set.effect <- [ color=['!', r=0x12, g=0x34, b=0x56, a=0x78] ]
     pico.set.layer(pico.layer.world)
     val w1 = pico.get.app()
     pico.set.app(w1)

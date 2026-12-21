@@ -35,7 +35,7 @@ task Wheel (car_phy, offset) {
         loop on :draw {
             pico.set.pencil &[ color=[ r=0xFF, g=0x9D, b=0x46 ] ]
             loop i in 12 {
-                pico.output.draw.rect [
+                pico.output.draw.rect <- [
                     '%',
                     x = car_phy.x.pst + offset.x
                         + (radius.x * math.cos(

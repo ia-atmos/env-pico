@@ -3,10 +3,10 @@ pico.open()
 
 ;; TITLE
 print "title: set and get"
-pico.set.app [ title="Test Title" ]
+pico.set.app <- [ title="Test Title" ]
 val win = pico.get.app()
 assert(win.title ?? ("Test Title"), "title mismatch: " ++ to.string(win.title))
-pico.set.app [ title="View Raw" ]
+pico.set.app <- [ title="View Raw" ]
 
 pico.set.layer(pico.layer.window)
 val window = pico.get.scene().dim
@@ -22,16 +22,16 @@ set world@0 = '!'
 pico.set.dim(window)
 set all = pico.get.scene()
 assert(all.dim.w==window.w && all.dim.h==window.h)
-pico.set.scene [ dim=world ]   ;; fallback after test
+pico.set.scene <- [ dim=world ]   ;; fallback after test
 
 ;; WORLD - bigger
 print "shows lower-left X, center rect, center/up-right line"
 loop i in (0, 50) {
     set world.w = world.w + 1
     set world.h = world.h + 1
-    pico.set.scene [ dim = world ]
+    pico.set.scene <- [ dim = world ]
     pico.output.clear()
-    pico.set.pencil [ color=:white ]
+    pico.set.pencil <- [ color=:white ]
     pico.output.draw.rect(['!',
         x = world.w//2 - 5,
         y = world.h//2 - 5,
@@ -39,7 +39,7 @@ loop i in (0, 50) {
         h = 10,
         anchor = :NW
     ])
-    pico.set.pencil [ color=:red ]
+    pico.set.pencil <- [ color=:red ]
     pico.output.draw.line(
         ['%', x=0.5, y=0.5],
         ['%', x=1.0, y=0]
@@ -54,7 +54,7 @@ loop i in (0, 50) {
 ;; SCROLL - left/up
 print "scrolls left/up"
 loop i in (0, 50) {
-    pico.set.scene [
+    pico.set.scene <- [
         source = ['!', x=i, y=i, w=100, h=100, anchor=:NW]
     ]
     pico.output.clear()

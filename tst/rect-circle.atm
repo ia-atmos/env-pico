@@ -1,6 +1,6 @@
 pico.open()
-pico.set.app [ title="Rect-Circle" ]
-pico.set.dim ['!', w=200, h=100]
+pico.set.app <- [ title="Rect-Circle" ]
+pico.set.dim <- ['!', w=200, h=100]
 
 do {
     print "square from w only (pct)"
@@ -34,7 +34,7 @@ do {
     print "both given: rect and oval unchanged"
     pico.output.clear()
     pico.output.draw.rect(['%', x=0.5, y=0.5, w=0.8, h=0.4])
-    pico.set.pencil [ color=:red ]
+    pico.set.pencil <- [ color=:red ]
     pico.output.draw.oval(['%', x=0.5, y=0.5, w=0.8, h=0.4])
     pico.check("rect-circle-05")
 }

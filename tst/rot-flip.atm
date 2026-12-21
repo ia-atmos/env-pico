@@ -1,16 +1,16 @@
 pico.open()
-pico.set.app [ title="Rotate / Flip" ]
-pico.set.effect [ color=:white ]
+pico.set.app <- [ title="Rotate / Flip" ]
+pico.set.effect <- [ color=:white ]
 
 ;; Create a layer from image for rotate/flip tests
-pin img = pico.layer.image [ path="../c/res/open.png" ]
+pin img = pico.layer.image <- [ path="../c/res/open.png" ]
 
 ;; ROTATION - center anchor
 do {
     print "rotate 0 degrees (no rotate)"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ rotate=[angle=0, anchor=:C] ]
+    pico.set.effect <- [ rotate=[angle=0, anchor=:C] ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -20,7 +20,7 @@ do {
     print "rotate 45 degrees"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ rotate=[angle=45, anchor=:C] ]
+    pico.set.effect <- [ rotate=[angle=45, anchor=:C] ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -30,7 +30,7 @@ do {
     print "rotate 90 degrees"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ rotate=[angle=90, anchor=:C] ]
+    pico.set.effect <- [ rotate=[angle=90, anchor=:C] ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -40,7 +40,7 @@ do {
     print "rotate 180 degrees"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ rotate=[angle=180, anchor=:C] ]
+    pico.set.effect <- [ rotate=[angle=180, anchor=:C] ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -52,7 +52,7 @@ do {
     print "rotate 45 degrees, anchor NW"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ rotate=[angle=45, anchor=:NW] ]
+    pico.set.effect <- [ rotate=[angle=45, anchor=:NW] ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -62,7 +62,7 @@ do {
 ;; Reset rotate for flip tests
 do {
     val old = pico.set.layer(img)
-    pico.set.effect [ rotate=[angle=0, anchor=:C] ]
+    pico.set.effect <- [ rotate=[angle=0, anchor=:C] ]
     pico.set.layer(old)
 }
 
@@ -71,7 +71,7 @@ do {
     print "flip horizontal"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ flip=:horizontal ]
+    pico.set.effect <- [ flip=:horizontal ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -81,7 +81,7 @@ do {
     print "flip vertical"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ flip=:vertical ]
+    pico.set.effect <- [ flip=:vertical ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -91,7 +91,7 @@ do {
     print "flip both"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ flip=:both ]
+    pico.set.effect <- [ flip=:both ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -103,7 +103,7 @@ do {
     print "rotate 45 + flip horizontal"
     pico.output.clear()
     val old = pico.set.layer(img)
-    pico.set.effect [ rotate=[angle=45, anchor=:C], flip=:horizontal ]
+    pico.set.effect <- [ rotate=[angle=45, anchor=:C], flip=:horizontal ]
     pico.set.layer(old)
     val r = ['!', x=50, y=50, w=48, h=48, anchor=:C]
     pico.output.draw.layer(img, r)
@@ -118,7 +118,7 @@ do {
         val angle = i * 5
         pico.output.clear()
         val old = pico.set.layer(img)
-        pico.set.effect [ rotate=[angle=angle, anchor=:C] ]
+        pico.set.effect <- [ rotate=[angle=angle, anchor=:C] ]
         pico.set.layer(old)
         pico.output.draw.layer(img, r)
         if angle == 180 {
@@ -136,7 +136,7 @@ do {
         val angle = i * 5
         pico.output.clear()
         val old = pico.set.layer(img)
-        pico.set.effect [ rotate=[angle=angle, anchor=[x=1.1, y=1.1]] ]
+        pico.set.effect <- [ rotate=[angle=angle, anchor=[x=1.1, y=1.1]] ]
         pico.set.layer(old)
         pico.output.draw.layer(img, r)
         if angle == 180 {
@@ -154,7 +154,7 @@ do {
         val angle = i * 5
         pico.output.clear()
         val old = pico.set.layer(img)
-        pico.set.effect [ rotate=[angle=angle, anchor=[x=-0.1, y=-0.1]] ]
+        pico.set.effect <- [ rotate=[angle=angle, anchor=[x=-0.1, y=-0.1]] ]
         pico.set.layer(old)
         pico.output.draw.layer(img, r)
         if angle == 180 {
