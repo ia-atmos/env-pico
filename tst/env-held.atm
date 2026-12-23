@@ -1,0 +1,49 @@
+;; pico.get.keyboard(): the keys held now, by `key`, `char`, `key` of the
+;; keypad, and `raw`, with the scripted keys.
+`setenv("PICO_ATM_FRAMES", "8:20", 0);`
+`setenv("PICO_ATM_KEYS", "2:dn:Ctrl.Left,2:dn:A,2:dn:Arrow.Left,2:dn:Keypad 1,2:dn:ç,4:up:A,4:up:Ctrl.Left,5:dn:Lock.Num,6:up:Arrow.Left,6:up:Keypad 1,6:up:ç,6:up:Lock.Num", 0);`
+
+pico.open()
+
+func size (t) {
+    var n = 0
+    loop _ in t {
+        set n += 1
+    }
+    n
+}
+
+;; no key held
+val kb0 = pico.get.keyboard()
+assert(!kb0.ctrl && !kb0.shift && !kb0.alt)
+assert(size(kb0.keys)==0 && size(kb0.chars)==0 && size(kb0.keypads)==0 && size(kb0.raws)==0)
+
+pin at = []
+par :any {
+    loop f on :frame {       ;; idiom-ok step-on-clock: counts the frames of the environment
+        set at[f.n] = pico.get.keyboard()
+    }
+} with {
+    await :quit
+}
+
+val all = at[3]
+assert(all.ctrl && !all.shift)
+assert(all.keys[:Ctrl.Left] && all.keys['a'] && all.keys[:Arrow.Left] && all.keys['1'])
+assert(size(all.keys) == 4)
+assert(all.chars['a'] && all.chars['1'] && size(all.chars)==2)
+assert(all.keypads['1'] && size(all.keypads)==1)
+assert(all.raws['a'] && all.raws[`:number SDLK_KP_1`] && all.raws[`:number SDLK_LEFT`])
+assert(all.raws[231] && size(all.raws)==5, "no key and no char: only raw")
+
+;; released
+val up = at[4]
+assert(!up.ctrl && !up.keys['a'] && !up.chars['a'] && up.keys[:Arrow.Left])
+
+;; NumLock off: the keypad is navigation
+val nav = at[5]
+assert(nav.keypads[:End] && nav.keys[:End] && !nav.chars['1'])
+
+val none = at[7]
+assert(size(none.keys)==0 && size(none.raws)==0)
+print "ok"

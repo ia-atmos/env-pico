@@ -308,12 +308,21 @@ In alphabetical order:
             - `pico.get.image("cat.png", '%')` — percent
             - `pico.get.image("cat.png", ['%', w=0.5])` — fills `h`
             - `pico.get.image(cat, '%')` — percent, of the layer `cat`
-    - **pico.get.keyboard**: Gets keyboard modifier state.
+    - **pico.get.keyboard**: Gets the state of the keyboard: the keys held now.
         - `pico.get.keyboard () ->
-          [ raw: integer, ctrl: boolean, shift: boolean, alt: boolean, caps: boolean ]`
-        - `char`, `key` and `keypad` are always `nil`, and `raw` is `0`: the call polls the modifiers
-          only, and the key itself only comes in the events `:key.dn` and
-          `:key.up`.
+          [ ctrl: boolean, shift: boolean, alt: boolean, caps: boolean,
+          keys: Set, chars: Set, keypads: Set, raws: Set ]`
+        - Each set has `true` at the value of a field of a key event (see
+          [Event](#types)), for each key held, and `nil` elsewhere:
+            - `keys`: the `key`, as in
+              `pico.get.keyboard().keys[:Arrow.Left]`
+            - `chars`: the `char`, of the keys that have one
+            - `keypads`: the `key`, of the keys of the keypad
+            - `raws`: the `raw`
+        - A modifier is in `keys` with its side, as `:Ctrl.Left`; use `ctrl`
+          for any side.
+        - A key pressed and released between two frames is not in the state,
+          only in the events `:key.dn` and `:key.up`.
     - **pico.get.layer**: Gets the current layer.
         - `pico.get.layer () -> Layer`
         - When the current layer is released, the world is the current
@@ -923,7 +932,7 @@ interaction:
 | Variable | Description |
 |----------|-------------|
 | `PICO_ATM_FRAMES=n:ms` | runs `n` frames, then emits `:quit`; if `ms` is not `0`, each frame lasts exactly `ms` milliseconds and does not wait |
-| `PICO_ATM_KEYS=f:dn:a,...` | presses (`dn`) or releases (`up`) keys at the given frames, as `:key.dn` and `:key.up` events; a key is one ASCII character (`a`, `A` is also `a`, `-`), a name of `key` (`Enter`, `Arrow.Left`, `Function.5`, `Ctrl.Left`), or a name of SDL (`Keypad 1`, `Left Ctrl`); a `dn`/`up` of a modifier holds or releases it, and a `dn` of `Lock.Caps` or `Lock.Num` toggles it (NumLock starts on), so that the following scripted keys carry `ctrl`, `shift`, `alt`, `caps` (also in `pico.get.keyboard()`); e.g. `5:dn:Ctrl.Left,6:dn:r,7:up:Ctrl.Left` |
+| `PICO_ATM_KEYS=f:dn:a,...` | presses (`dn`) or releases (`up`) keys at the given frames, as `:key.dn` and `:key.up` events; a key is one ASCII character (`a`, `A` is also `a`, `-`), a name of `key` (`Enter`, `Arrow.Left`, `Function.5`, `Ctrl.Left`), or a name of SDL (`Keypad 1`, `Left Ctrl`); a `dn`/`up` of a modifier holds or releases it, and a `dn` of `Lock.Caps` or `Lock.Num` toggles it (NumLock starts on), so that the following scripted keys carry `ctrl`, `shift`, `alt`, `caps` (`pico.get.keyboard()` has the modifiers and the keys held); e.g. `5:dn:Ctrl.Left,6:dn:r,7:up:Ctrl.Left` |
 | `PICO_ATM_MOUSE=f:dn:x:y,...` | presses (`dn`) or releases (`up`) the left button, or only moves the mouse (`mv`), at the pixel `(x,y)` of the window at the given frames, as `:mouse.button.dn`, `:mouse.button.up`, and `:mouse.motion` events |
 | `PICO_ATM_RESIZE=f:w:h,...` | resizes the window to `w`x`h` pixels at the given frames, as by the user: the window layer follows, and one `:window.resize` event is emitted |
 | `PICO_ATM_SHOT=f:x.png,...` | saves the window to the given files at the given frames, after the present |
