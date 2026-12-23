@@ -179,6 +179,30 @@ int main (void) {
         }
     }
 
+    // OUT OF THE BOUNDS - the part that is out is taken after the rotation/flip
+    {
+        puts("rotate 90 degrees, half out at the right");
+        pico_output_clear();
+        Pico_Layer* old = pico_set_layer(img);
+        pico_set_effect_rotate((Pico_Rot){90, PICO_ANCHOR_C});
+        pico_set_effect_flip(PICO_FLIP_NONE);
+        pico_set_layer(old);
+        Pico_Rel_Rect r = {'!', {100, 50, 48, 48}, PICO_ANCHOR_C};
+        pico_output_draw_layer(img, &r);
+        _pico_check("rot-flip-13");
+    }
+    {
+        puts("flip horizontal, half out at the right");
+        pico_output_clear();
+        Pico_Layer* old = pico_set_layer(img);
+        pico_set_effect_rotate((Pico_Rot){0, PICO_ANCHOR_C});
+        pico_set_effect_flip(PICO_FLIP_HORIZONTAL);
+        pico_set_layer(old);
+        Pico_Rel_Rect r = {'!', {100, 50, 48, 48}, PICO_ANCHOR_C};
+        pico_output_draw_layer(img, &r);
+        _pico_check("rot-flip-14");
+    }
+
     pico_layer_free(img);
     pico_close();
     return 0;

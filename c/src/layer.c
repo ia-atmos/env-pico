@@ -305,16 +305,20 @@ void _pico_layer_output (
         dst = (SDL_Rect){ roundf(f.x), roundf(f.y), roundf(f.w), roundf(f.h) };
     }
 
-    // clip dst to current layer (parent) bounds, propagate to src
+    // clip dst to current layer (parent) bounds, propagate to src; not for a
+    // rotated or flipped layer: what is out of the bounds is not at the same
+    // side of src, so the renderer clips it
+    int plain = (layer->effect.rotate.angle%360 == 0) &&
+                (layer->effect.flip == PICO_FLIP_NONE);
     {
         int max_w, max_h;
         SDL_QueryTexture(SDL_GetRenderTarget(G.window.ren), NULL, NULL, &max_w, &max_h);
 
         // fully off-screen: nothing to do
-        if (
+        if (plain && (
             dst.x+dst.w <= 0 || dst.y+dst.h <= 0 ||
             dst.x >= max_w || dst.y >= max_h
-        ) {
+        )) {
             return;
         }
 
@@ -323,7 +327,9 @@ void _pico_layer_output (
             return;
         }
 
-        _clip_aux(&dst, &src, max_w, max_h);
+        if (plain) {
+            _clip_aux(&dst, &src, max_w, max_h);
+        }
         if (src.w<=0 || src.h<=0) {
             return; // dst-clip may have shrunk src to nothing
         }
