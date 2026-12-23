@@ -35,6 +35,8 @@ Layout:
       `PICO_ATM_MOUSE`, `PICO_ATM_RESIZE`, `PICO_ATM_SHOT`
 - a rotated or flipped layer that crosses the bounds of the target: the part
   that is out is taken after the rotation or flip (was before: the wrong part)
+- a rotated or flipped layer whose `src` crosses its own bounds: the empty part
+  turns and flips with the rest (was out of place)
 - resizing a layer with live sub-layers is an error
 - fullscreen: the window layer follows the display (its `dim` is the
   display size); the previous `dim` is restored on leave

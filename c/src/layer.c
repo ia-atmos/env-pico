@@ -310,6 +310,7 @@ void _pico_layer_output (
     // side of src, so the renderer clips it
     int plain = (layer->effect.rotate.angle%360 == 0) &&
                 (layer->effect.flip == PICO_FLIP_NONE);
+    SDL_Rect full;  // dst before the clip of src: the rotation is around it
     {
         int max_w, max_h;
         SDL_QueryTexture(SDL_GetRenderTarget(G.window.ren), NULL, NULL, &max_w, &max_h);
@@ -333,13 +334,23 @@ void _pico_layer_output (
         if (src.w<=0 || src.h<=0) {
             return; // dst-clip may have shrunk src to nothing
         }
+        full = dst;
         _clip_aux(&src, &dst, sup->w, sup->h);
+
+        // the empty part of src turns and flips with the rest: a flip takes
+        // what is left of dst to the other side of the full dst
+        if (layer->effect.flip & PICO_FLIP_HORIZONTAL) {
+            dst.x = full.x + (full.x+full.w) - (dst.x+dst.w);
+        }
+        if (layer->effect.flip & PICO_FLIP_VERTICAL) {
+            dst.y = full.y + (full.y+full.h) - (dst.y+dst.h);
+        }
     }
 
     SDL_SetTextureAlphaMod(layer->tex, G.layer->pencil.color.a*layer->effect.alpha/255);
     SDL_Point center = {
-        dst.w * layer->effect.rotate.anchor.x,
-        dst.h * layer->effect.rotate.anchor.y
+        (full.x - dst.x) + (full.w * layer->effect.rotate.anchor.x),
+        (full.y - dst.y) + (full.h * layer->effect.rotate.anchor.y)
     };
     SDL_RenderCopyEx(G.window.ren, layer->tex, &src, &dst,
                      layer->effect.rotate.angle, &center,

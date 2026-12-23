@@ -203,6 +203,31 @@ int main (void) {
         _pico_check("rot-flip-14");
     }
 
+    // SRC OUT OF THE LAYER - the empty part of src turns/flips with the rest:
+    // src starts at the middle, so that its right half is out of the layer
+    {
+        Pico_Layer* old = pico_set_layer(img);
+        pico_set_scene_src((Pico_Rel_Rect){'%', {0.5, 0, 1, 1}, PICO_ANCHOR_NW});
+        pico_set_layer(old);
+        Pico_Rel_Rect r = {'!', {50, 50, 48, 48}, PICO_ANCHOR_C};
+        struct { const char* msg; int angle; PICO_FLIP flip; const char* chk; } T[] = {
+            { "src out, plain",               0, PICO_FLIP_NONE,       "rot-flip-15" },
+            { "src out, rotate 90 degrees",  90, PICO_FLIP_NONE,       "rot-flip-16" },
+            { "src out, flip horizontal",     0, PICO_FLIP_HORIZONTAL, "rot-flip-17" },
+            { "src out, rotate 90 and flip", 90, PICO_FLIP_HORIZONTAL, "rot-flip-18" },
+        };
+        for (int i=0; i<4; i++) {
+            puts(T[i].msg);
+            pico_output_clear();
+            old = pico_set_layer(img);
+            pico_set_effect_rotate((Pico_Rot){T[i].angle, PICO_ANCHOR_C});
+            pico_set_effect_flip(T[i].flip);
+            pico_set_layer(old);
+            pico_output_draw_layer(img, &r);
+            _pico_check(T[i].chk);
+        }
+    }
+
     pico_layer_free(img);
     pico_close();
     return 0;
