@@ -21,7 +21,7 @@ jobs:
       uses: actions/checkout@v3
       with:
         repository: ia-atmos/lang
-        ref: 362e041a83167bcd5f81701281fc45f188b5ce05
+        ref: c51a0f13f418986d1169f738cdfc2f39ef9eaef3
         path: lang
     - name: Build Atmos compiler
       run: make -C lang
