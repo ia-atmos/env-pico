@@ -5,7 +5,7 @@ import math
 pico.open &[ title="test", dim=['!', w=640, h=480] ]
 
 val ts     = import "ts.atm"
-val Battle = import "battle.atm"
+val Battle = import task "battle.atm"
 
 ;; is the ship accelerating, in x and in y?
 func accel (ship) {

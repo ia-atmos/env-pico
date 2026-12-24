@@ -7,7 +7,7 @@ pico.open &[
 
 math.randomseed()
 
-val Battle = import "battle.atm"
+val Battle = import task "battle.atm"
 
 ;; BACKGROUND
 spawn {

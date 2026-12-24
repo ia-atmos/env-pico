@@ -1,53 +1,49 @@
 import math
 val ts = import "ts.atm"
 
-task Battle () {
-    pin meteors = tasks()
-    spawn {
-        loop {
-            val dt = math.random(1000, 5001)
-            await (dt * 1ms)
-            spawn @meteors :M ts.Meteor <- [
-                x = math.random <- [:W,:E],
-                y = math.random <- [:N,:S],
-            ]
-        }
+pin meteors = tasks()
+spawn {
+    loop {
+        val dt = math.random(1000, 5001)
+        await (dt * 1ms)
+        spawn @meteors :M ts.Meteor <- [
+            x = math.random <- [:W,:E],
+            y = math.random <- [:N,:S],
+        ]
     }
+}
 
-    ;; max of 3 simultaneous shots
-    pin shots = [
-        L = tasks(3),
-        R = tasks(3),
-    ]
+;; max of 3 simultaneous shots
+pin shots = [
+    L = tasks(3),
+    R = tasks(3),
+]
 
-    pin ships = [
-        L = spawn :L ts.Ship(shots.L),
-        R = spawn :R ts.Ship(shots.R),
-    ]
+pin ships = [
+    L = spawn :L ts.Ship(shots.L),
+    R = spawn :R ts.Ship(shots.R),
+]
 
-    ;; collisions
-    spawn {
-        loop on :clock {
-            pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
-            loop _,t1 in objs {
-                loop _,t2 in objs {
-                    if tag(t1)!=tag(t2) && pico.vs.rect.rect(t1.rect,t2.rect) {
-                        emit @t1 :collided
-                        emit @t2 :collided
-                    }
+;; collisions
+spawn {
+    loop on :clock {
+        pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
+        loop _,t1 in objs {
+            loop _,t2 in objs {
+                if tag(t1)!=tag(t2) && pico.vs.rect.rect(t1.rect,t2.rect) {
+                    emit @t1 :collided
+                    emit @t2 :collided
                 }
             }
         }
     }
-
-    ;; waits dead ship: the other one wins, none on a tie
-    await <ships.L || ships.R>
-    val l, r = (ships.L ?? ::done::, ships.R ?? ::done::)
-    ifs {
-        l && r => nil
-        l => :R
-        r => :L
-    }
 }
 
-Battle
+;; waits dead ship: the other one wins, none on a tie
+await <ships.L || ships.R>
+val l, r = (ships.L ?? ::done::, ships.R ?? ::done::)
+ifs {
+    l && r => nil
+    l => :R
+    r => :L
+}
