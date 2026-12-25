@@ -33,6 +33,7 @@ Layout:
       `e.key || e.char`)
     - `pico.get.keyboard()`: the keys held now, as the sets `keys`, `chars`,
       `keypads`, and `raws` (was the modifiers only, with `raw` always 0)
+    - `pico.get.lines(texts, rect)`: the rects of texts one below the other
     - headless runs: `PICO_ATM_FRAMES`, `PICO_ATM_KEYS`,
       `PICO_ATM_MOUSE`, `PICO_ATM_RESIZE`, `PICO_ATM_SHOT`
 - a rotated or flipped layer that crosses the bounds of the target: the part

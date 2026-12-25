@@ -327,6 +327,16 @@ In alphabetical order:
         - `pico.get.layer () -> Layer`
         - When the current layer is released, the world is the current
           layer again (see [Lifetimes](#lifetimes)).
+    - **pico.get.lines**: Gets the rects of texts one below the other.
+        - `pico.get.lines (texts: [string], rect: Rect) ->
+          [ [text: string, rect: Rect] ]`
+        - `rect`: `x` and `y` place the whole block, by its `anchor`, and `h`
+          is **required** and is the height of one line.
+        - An empty text takes the space of a line, and is not in the result.
+        - It only computes: each result goes to `pico.output.draw.text`, or to
+          a task that draws or animates it:
+          `loop _,o in objs { pico.output.draw.text(o.text, o.rect) }`
+        - A text may also be a number.
     - **pico.get.mouse**: Gets mouse position and button state in
       `layer`'s frame. `layer` defaults to cur when omitted or `nil`.
         - `pico.get.mouse ([layer: Layer?,] mode: char) -> Mouse`

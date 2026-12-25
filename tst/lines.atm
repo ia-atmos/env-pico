@@ -1,0 +1,54 @@
+;; pico.get.lines: texts one below the other. The block, of n lines of height
+;; h, is placed by its anchor as one rect of height n*h.
+import math
+import is
+
+pico.open &[dim=['!', w=100, h=100]]
+pico.set.scene &[tile=['!', w=10, h=10]]
+
+val TXTS = ["one", "", "three", 4]
+
+;; the pixels of the top and of the height of a rect
+func top (rect) {
+    val r = pico.cv.rect(nil, ['!', anchor=:NW], nil, rect)
+    (r.y, r.h)
+}
+
+loop _,mode in ['!', '%', '#'] {
+    val h, x, y = ifs {
+        mode == '!' => (10, 50, 50)
+        mode == '%' => (0.1, 0.5, 0.5)
+        else => (1, 5, 5)
+    }
+    loop _,anc in [:NW, :N, :NE, :W, :C, :E, :SW, :S, :SE, [x=0.5, y=0.25]] {
+        val rect = [mode, x=x, y=y, w=h, h=h, anchor=anc]
+        val objs = pico.get.lines(TXTS, rect)
+        assert(rect.y == y, "the rect of the caller is not changed")
+
+        ;; the empty text is not there
+        assert(#objs == 3)
+        assert(is.deep(objs[0].text, "one") && is.deep(objs[1].text, "three") && objs[2].text==4)
+
+        val y0, _ = top([mode, x=x, y=y, w=h, h=4*h, anchor=anc])
+        loop i,n in [0, 2, 3] {
+            val yi, hi = top(objs[i].rect)
+            assert(math.abs(yi - (y0 + (n*10))) <= 1)
+            assert(hi == 10)
+        }
+    }
+}
+
+;; no anchor: the center
+do {
+    val objs = pico.get.lines(["a", "b"]) <- &['%', x=0.5, y=0.5, h=0.2]
+    assert(pico.equal(objs[0].rect.y, 0.4) && pico.equal(objs[1].rect.y, 0.6))
+}
+
+assert(#pico.get.lines([], ['%', x=0.5, y=0.5, h=0.2]) == 0)
+
+pico.output.clear()
+loop _,o in pico.get.lines(["Game Over", "", "Score: 10", "UP to restart"], ['%', x=0.5, y=1, h=0.15, anchor=:S]) {
+    pico.output.draw.text(o.text, o.rect)
+}
+pico.check("lines-01")
+print "ok"
