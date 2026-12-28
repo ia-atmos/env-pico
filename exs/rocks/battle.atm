@@ -24,20 +24,9 @@ pin ships = [
     R = spawn :R ts.Ship(shots.R),
 ]
 
-;; collisions
-spawn {
-    loop on :clock {
-        pin objs = [ships.L, ships.R] ++ shots.L ++ shots.R ++ meteors
-        loop _,t1 in objs {
-            loop _,t2 in objs {
-                if tag(t1)!=tag(t2) && pico.vs.rect.rect(t1.rect,t2.rect) {
-                    emit @t1 :collided
-                    emit @t2 :collided
-                }
-            }
-        }
-    }
-}
+;; collisions: a side against the other, and both against the meteors
+spawn pico.Collisions([[ships.L], shots.L], [[ships.R], shots.R])
+spawn pico.Collisions([[ships.L, ships.R], shots.L, shots.R], [meteors])
 
 ;; waits dead ship: the other one wins, none on a tie
 await <ships.L || ships.R>

@@ -208,6 +208,16 @@ In alphabetical order:
   sounds.
     - `pico.close ()`
     - A program that terminates with pico open closes it automatically.
+- **pico.Collisions**: A task that emits the collisions between two sides.
+    - `spawn pico.Collisions (as: [Group], bs: [Group])`
+    - `Group`: a pool, or a list of tasks; each task has a `rect` (`pub.rect`)
+    - At each `:clock`, for each task `a` of `as` and `b` of `bs` whose rects
+      overlap (as in `pico.vs.rect.rect`, relative to cur), emits
+      `:collided, b` at `a`, and then `:collided, a` at `b`.
+    - A task that ends does not collide any more, not even in the same instant.
+    - A task in both sides does not collide with itself, but two tasks that are
+      both in both sides collide twice.
+    - e.g. `spawn pico.Collisions([[player]], [enemies, bullets])`
 - **pico.color**
     - **pico.color.alpha**: Returns a copy of the color with alpha set.
         - `pico.color.alpha (clr: Color, a: integer) -> Color`

@@ -1,0 +1,48 @@
+;; pico.Collisions: each pair of the two sides once, `other` as the value, a
+;; task that ends does not collide again, and no pair inside a side.
+`setenv("PICO_ATM_FRAMES", "3:20", 0);`
+
+pico.open()
+
+pin log = []
+
+;; collides at most `n` times
+task Obj (id, x, n) {
+    set pub.id   = id
+    set pub.rect = ['%', x=x, y=0.5, w=0.1, h=0.1]
+    loop in n {
+        val _, other = await :collided
+        set log[+] = (id * 10) + other.id
+    }
+}
+
+pin shots = tasks()
+pin rocks = tasks()
+pin ship  = spawn Obj(1, 0.2, 100)
+
+spawn @shots Obj(2, 0.5, 1)         ;; ends at the first rock
+spawn @rocks Obj(3, 0.5, 1)
+spawn @rocks Obj(4, 0.52, 100)      ;; over the rock 3 and the shot
+spawn @rocks Obj(5, 0.9, 100)       ;; far
+spawn @rocks Obj(6, 0.2, 1)         ;; over the ship
+
+pin cs = spawn pico.Collisions([[ship], shots], [rocks])
+await :clock
+await :clock
+
+;; 1x6, 2x3; the shot 2 ended, and does not hit the rock 4
+assert(#log == 4)
+loop i,v in [16, 61, 23, 32] {
+    assert(log[i] == v)
+}
+assert(#shots==0 && #rocks==2)
+
+;; the same pool in both sides: no task with itself
+pin same = tasks()
+spawn @same Obj(7, 0.7, 1)
+spawn @same Obj(8, 0.7, 1)
+pin c2 = spawn pico.Collisions([same], [same])
+await :clock
+await :clock
+assert(#log==6 && log[4]==78 && log[5]==87)
+print "ok"
